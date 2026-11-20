@@ -1,0 +1,3963 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>로봇 코딩 키오스크 (구글 드라이브 실시간 연동)</title>
+    <style>
+        html { font-size: 16px; } 
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none; 
+            -webkit-user-select: none;
+        }
+
+        body {
+            font-family: 'Pretendard', 'Malgun Gothic', sans-serif;
+            background-color: #ffffff;
+            color: #333333;
+            overflow: hidden;
+            width: 100vw;
+            height: 100vh;
+            height: 100dvh;
+        }
+
+        .screen {
+            width: 100%;
+            height: 100%;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease-in-out;
+            position: relative;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        /* ⚙️ 관리자 화면 스타일 */
+        #screen-admin {
+            justify-content: flex-start;
+            padding-top: 30px;
+            overflow-y: auto;
+        }
+        .admin-container {
+            width: 92%; max-width: 780px; background: #f9f9f9; padding: 2rem; 
+            border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); 
+            margin-bottom: 120px; 
+        }
+        .admin-container h2 { margin-bottom: 1.2rem; text-align: center; font-size: 1.6rem; }
+        .admin-section {
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 2px solid #ddd;
+        }
+        .admin-section-header {
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.8rem;
+        }
+        .admin-section h3 { font-size: 1.3rem; color: #222; }
+        .admin-section p { font-size: 0.9rem; color: #666; margin-bottom: 1rem; line-height: 1.5; }
+
+        .input-group { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.8rem; margin-bottom: 1.2rem; }
+        .input-group input { padding: 0.8rem; font-size: 1.1rem; border: 2px solid #ddd; border-radius: 10px; outline: none; width: 100%; }
+        .btn-save { width: 100%; padding: 0.9rem; font-size: 1.3rem; font-weight: bold; background-color: #333; color: #fff; border: none; border-radius: 10px; cursor: pointer; }
+        .btn-save:active { transform: scale(0.98); }
+        .btn-upload { background-color: #4CAF50; } 
+        .btn-reset-default {
+            background-color: #607d8b; color: #fff; border: none; padding: 0.5rem 0.9rem; border-radius: 8px; font-size: 0.9rem; font-weight: bold; cursor: pointer;
+        }
+
+        /* ☁️ 구글 드라이브 실시간 연동 설정 카드 */
+        .cloud-sync-card {
+            background: #f0fdf4;
+            border: 2px solid #16a34a;
+            border-radius: 14px;
+            padding: 1.2rem;
+            margin-bottom: 1.2rem;
+        }
+        .cloud-url-row {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.6rem;
+            margin-bottom: 0.8rem;
+            flex-wrap: wrap;
+        }
+        .cloud-url-row input {
+            flex: 1;
+            min-width: 220px;
+            padding: 0.75rem;
+            font-size: 0.95rem;
+            border: 2px solid #86efac;
+            border-radius: 10px;
+            outline: none;
+            background: #fff;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+        .btn-cloud-save {
+            padding: 0.75rem 1.2rem;
+            background: #16a34a;
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .btn-cloud-sync-now {
+            padding: 0.75rem 1rem;
+            background: #0284c7;
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: bold;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .cloud-status-pill {
+            display: inline-block;
+            padding: 0.25rem 0.7rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            background: #dcfce7;
+            color: #166534;
+        }
+        .cloud-status-pill.offline {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        /* 📂 저장 경로 및 백업 안내 박스 스타일 */
+        .storage-info-card {
+            background: #ffffff;
+            border: 2px solid #005BAC;
+            border-radius: 14px;
+            padding: 1.2rem;
+            margin-bottom: 1rem;
+        }
+        .storage-path-item {
+            margin-bottom: 0.8rem;
+            padding-bottom: 0.8rem;
+            border-bottom: 1px dashed #e0e0e0;
+        }
+        .storage-path-item:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+        .storage-badge {
+            display: inline-block;
+            background: #e3f2fd;
+            color: #005BAC;
+            font-weight: bold;
+            font-size: 0.85rem;
+            padding: 0.2rem 0.6rem;
+            border-radius: 6px;
+            margin-bottom: 0.3rem;
+        }
+        .storage-path-code {
+            display: block;
+            background: #f1f5f9;
+            color: #0f172a;
+            padding: 0.6rem 0.8rem;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 0.95rem;
+            font-weight: bold;
+            margin-top: 0.3rem;
+            word-break: break-all;
+            border-left: 4px solid #005BAC;
+        }
+        .storage-toggle-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #f1f8e9;
+            border: 1px solid #c5e1a5;
+            padding: 0.8rem 1rem;
+            border-radius: 10px;
+            margin-top: 0.8rem;
+            font-weight: bold;
+            font-size: 0.98rem;
+            gap: 10px;
+        }
+        .storage-toggle-row input[type="checkbox"] {
+            width: 22px;
+            height: 22px;
+            cursor: pointer;
+        }
+        .backup-btn-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.6rem;
+            margin-top: 0.8rem;
+        }
+        .btn-backup-action {
+            padding: 0.85rem;
+            font-size: 1rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            color: #fff;
+            background-color: #005BAC;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .btn-backup-action.green { background-color: #2e7d32; }
+        .btn-backup-action.orange { background-color: #e65100; }
+        .btn-backup-action:active { transform: scale(0.98); }
+
+        /* ⚡ 관리자: 학생 개별 추가/삭제 및 기존 진도 빠른 체크 UI */
+        .admin-progress-card {
+            background: #ffffff;
+            border: 2px solid #cbd5e1;
+            border-radius: 15px;
+            padding: 1.2rem;
+        }
+        .admin-filter-row {
+            display: flex;
+            gap: 0.6rem;
+            margin-bottom: 0.8rem;
+            flex-wrap: wrap;
+        }
+        .admin-select {
+            padding: 0.65rem 0.85rem;
+            font-size: 1rem;
+            font-weight: bold;
+            border: 2px solid #cbd5e1;
+            border-radius: 10px;
+            background: #fff;
+            outline: none;
+            cursor: pointer;
+        }
+        .admin-add-student-bar {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            align-items: center;
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            padding: 0.75rem;
+            border-radius: 12px;
+            margin-bottom: 1rem;
+        }
+        .admin-add-student-bar input {
+            padding: 0.6rem 0.7rem;
+            font-size: 0.95rem;
+            font-weight: bold;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            outline: none;
+            background: #fff;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+        .btn-add-single-stu {
+            padding: 0.6rem 1rem;
+            background: #16a34a;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: bold;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .btn-add-single-stu:active { transform: scale(0.97); }
+
+        .admin-student-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
+            gap: 0.5rem;
+            max-height: 220px;
+            overflow-y: auto;
+            padding: 0.6rem;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+        }
+        .btn-admin-stu {
+            position: relative;
+            padding: 0.6rem 0.4rem 0.5rem 0.4rem;
+            background: #ffffff;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+        }
+        .btn-admin-stu small {
+            font-size: 0.75rem;
+            color: #64748b;
+            font-weight: normal;
+        }
+        .btn-admin-stu.selected {
+            background: #FFBC0D;
+            border-color: #f59e0b;
+            color: #000;
+        }
+        .btn-admin-stu.selected small {
+            color: #222;
+            font-weight: bold;
+        }
+        .btn-admin-stu-del-x {
+            position: absolute;
+            top: 3px;
+            right: 4px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: none;
+            background: transparent;
+            color: #ef4444;
+            font-size: 0.85rem;
+            font-weight: 900;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+        }
+        .btn-admin-stu-del-x:hover {
+            background: #fee2e2;
+        }
+
+        .admin-stu-editor {
+            border-top: 2px dashed #e2e8f0;
+            padding-top: 1rem;
+        }
+        .admin-batch-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            padding: 0.8rem 1rem;
+            border-radius: 12px;
+            margin-bottom: 1rem;
+        }
+        .btn-batch-action {
+            padding: 0.55rem 0.9rem;
+            border-radius: 8px;
+            border: none;
+            font-size: 0.9rem;
+            font-weight: bold;
+            cursor: pointer;
+            background: #1976d2;
+            color: #fff;
+        }
+        .btn-batch-action.secondary { background: #64748b; }
+        .btn-batch-action.danger { background: #ef4444; }
+        .btn-batch-action:active { transform: scale(0.97); }
+
+        .admin-level-tabs {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.4rem;
+            margin-bottom: 0.8rem;
+        }
+        .btn-admin-lvl-tab {
+            padding: 0.55rem 0.3rem;
+            font-size: 0.95rem;
+            font-weight: bold;
+            background: #f1f5f9;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: center;
+        }
+        .btn-admin-lvl-tab.completed-level {
+            background: #e8f5e9;
+            border-color: #4caf50;
+            color: #1b5e20;
+        }
+        .btn-admin-lvl-tab.selected {
+            background: #0f172a;
+            border-color: #0f172a;
+            color: #fff;
+        }
+        .admin-robot-check-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.5rem;
+        }
+        .btn-admin-robot-chk {
+            padding: 0.65rem 0.3rem;
+            font-size: 0.88rem;
+            font-weight: bold;
+            background: #ffffff;
+            border: 2px solid #cbd5e1;
+            border-radius: 10px;
+            cursor: pointer;
+            text-align: center;
+            word-break: keep-all;
+        }
+        .btn-admin-robot-chk.checked {
+            background: #dbeafe;
+            border-color: #2563eb;
+            color: #1e3a8a;
+        }
+
+        /* 커리큘럼(단계 & 로봇) 관리 UI */
+        .level-add-bar {
+            display: flex; gap: 0.5rem; margin-bottom: 1.2rem;
+        }
+        .level-add-bar input {
+            flex: 1; padding: 0.8rem; font-size: 1.1rem; border: 2px solid #ddd; border-radius: 10px; outline: none;
+            user-select: text; -webkit-user-select: text;
+        }
+        .btn-add-level {
+            padding: 0 1.2rem; background-color: #FFBC0D; color: #000; font-weight: bold; font-size: 1.1rem; border: none; border-radius: 10px; cursor: pointer; white-space: nowrap;
+        }
+        .curriculum-list {
+            display: flex; flex-direction: column; gap: 1rem;
+        }
+        .level-card {
+            background: #ffffff; border: 2px solid #e0e0e0; border-radius: 15px; padding: 1.2rem;
+        }
+        .level-card-header {
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.8rem; padding-bottom: 0.6rem; border-bottom: 2px solid #f0f0f0;
+        }
+        .level-card-title { font-size: 1.2rem; font-weight: bold; color: #333; }
+        .level-card-actions { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+        .btn-edit-level {
+            background: #e3f2fd; color: #1976d2; border: 1px solid #90caf9; padding: 0.35rem 0.7rem; border-radius: 8px; font-size: 0.85rem; font-weight: bold; cursor: pointer;
+        }
+        .btn-del-level {
+            background: #ffebee; color: #d32f2f; border: 1px solid #ef9a9a; padding: 0.35rem 0.7rem; border-radius: 8px; font-size: 0.85rem; font-weight: bold; cursor: pointer;
+        }
+        .robot-chip-list {
+            display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.8rem;
+        }
+        .robot-chip {
+            background: #f0f4f8; border: 1px solid #d0d7de; border-radius: 20px; padding: 0.4rem 0.75rem; font-size: 0.95rem; display: flex; align-items: center; gap: 0.4rem; font-weight: bold;
+        }
+        .robot-chip-name {
+            cursor: pointer; display: flex; align-items: center; gap: 0.25rem;
+        }
+        .robot-chip-name:hover { color: #1976d2; text-decoration: underline; }
+        .robot-chip .btn-del-chip {
+            background: none; border: none; color: #ff5252; font-weight: bold; font-size: 1rem; cursor: pointer; line-height: 1; margin-left: 2px;
+        }
+        .robot-add-bar {
+            display: flex; gap: 0.5rem;
+        }
+        .robot-add-bar input {
+            flex: 1; padding: 0.6rem 0.8rem; font-size: 1rem; border: 1px solid #ccc; border-radius: 8px; outline: none;
+            user-select: text; -webkit-user-select: text;
+        }
+        .btn-add-robot {
+            padding: 0 1rem; background: #2196F3; color: #fff; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; white-space: nowrap;
+        }
+
+        /* 공통 네비게이션 */
+        .bottom-nav {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            display: flex;
+            gap: 15px;
+            z-index: 100;
+        }
+
+        .btn-nav {
+            width: 70px;
+            height: 70px;
+            background-color: #f0f0f0;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: all 0.2s;
+        }
+        .btn-nav:active { transform: scale(0.95); background-color: #e0e0e0; }
+
+        .btn-admin {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 70px;
+            height: 70px;
+            background-color: transparent; 
+            border: none;
+            border-radius: 50%;
+            font-size: 2.5rem;
+            cursor: pointer;
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .btn-admin:active { background-color: #f0f0f0; }
+
+        /* 💾 인트로 화면 좌측 상단 클라우드/백업 상태 배지 버튼 */
+        .btn-backup-status {
+            position: absolute;
+            top: 24px;
+            left: 24px;
+            background: #f1f5f9;
+            color: #334155;
+            border: 2px solid #cbd5e1;
+            border-radius: 14px;
+            padding: 10px 16px;
+            font-size: 0.95rem;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 999;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            transition: all 0.2s;
+        }
+        .btn-backup-status.needs-backup {
+            background: #fff8e1;
+            border-color: #ffbc0d;
+            color: #b45309;
+        }
+        .btn-backup-status.done-backup {
+            background: #e8f5e9;
+            border-color: #81c784;
+            color: #1b5e20;
+        }
+        .btn-backup-status:active { transform: scale(0.96); }
+
+        /* 🎥 카메라 화면 상단 고정 컨트롤 바 */
+        .camera-top-bar {
+            width: 92%;
+            max-width: 550px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 12px;
+            z-index: 10;
+            flex-wrap: wrap;
+        }
+        .camera-device-select {
+            flex: 1;
+            min-width: 160px;
+            padding: 10px 12px;
+            font-size: 1rem;
+            font-weight: bold;
+            background-color: #222;
+            color: #fff;
+            border: 2px solid #FFBC0D;
+            border-radius: 12px;
+            outline: none;
+            cursor: pointer;
+        }
+        .btn-cam-tool {
+            background-color: #333;
+            color: #fff;
+            border: 1px solid #555;
+            border-radius: 12px;
+            padding: 10px 14px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            white-space: nowrap;
+        }
+        .btn-cam-tool:active { transform: scale(0.95); }
+
+        /* ① 인트로 화면 - 로보티즈 스팀컵 로고 영역 */
+        #screen-intro .robot-illustration {
+            width: 21rem;
+            height: 21rem;
+            background: radial-gradient(circle at 30% 30%, #ffffff 0%, #f0f6ff 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 2.5rem;
+            box-shadow: 0 14px 30px rgba(0, 91, 172, 0.15), inset 0 0 0 6px #005BAC;
+            cursor: pointer;
+            overflow: hidden;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            position: relative;
+        }
+        #screen-intro .robot-illustration:active {
+            transform: scale(0.96);
+        }
+        #screen-intro .robot-illustration svg {
+            width: 92%;
+            height: 92%;
+            display: block;
+        }
+        #screen-intro .robot-illustration img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            padding: 12px;
+        }
+
+        .btn-start {
+            background-color: #FFBC0D; color: #000000; font-size: 3rem; font-weight: bold;
+            padding: 1.2rem 5rem; border-radius: 50px; border: none;
+            box-shadow: 0 8px 15px rgba(255, 188, 13, 0.4); cursor: pointer;
+            transition: transform 0.15s;
+        }
+        .btn-start:active { transform: scale(0.95); }
+
+        /* ② 학교 선택 화면 */
+        #screen-school h1 { margin-bottom: 2rem; font-size: 2.5rem; }
+        .school-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; width: 90%; max-width: 800px; }
+        .btn-school { background-color: #ffffff; border: 3px solid #f0f0f0; padding: 2.5rem 1rem; font-size: 2rem; font-weight: bold; border-radius: 20px; cursor: pointer; box-shadow: 0 8px 15px rgba(0,0,0,0.05); }
+        .btn-school:active { background-color: #f9f9f9; transform: scale(0.98); }
+
+        /* ③ 학생 개인 확인 화면 */
+        .student-layout { display: flex; width: 100%; height: 100%; background-color: #f9f9f9; flex-direction: row; }
+        .left-panel { width: 38%; background-color: #ffffff; border-right: 2px solid #eee; display: flex; flex-direction: column; padding: 1.2rem; overflow-y: auto; padding-bottom: 100px; }
+        .left-panel-header { display: flex; justify-content: center; margin-bottom: 0.8rem; border-bottom: 3px solid #FFBC0D; padding-bottom: 0.5rem; }
+        .left-panel h2 { font-size: 1.7rem; color: #333; margin: 0; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        /* 🔍 초성 검색창 & 초성 터치 키패드 */
+        .search-box-wrap {
+            margin-bottom: 0.9rem;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 0.6rem;
+        }
+        .search-input-row {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 0.5rem;
+        }
+        .search-input-row input {
+            flex: 1;
+            padding: 0.55rem 0.75rem;
+            font-size: 1rem;
+            font-weight: bold;
+            border: 2px solid #cbd5e1;
+            border-radius: 8px;
+            outline: none;
+            background: #fff;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+        .search-input-row input:focus {
+            border-color: #005BAC;
+        }
+        .btn-search-clear {
+            padding: 0 0.75rem;
+            background: #64748b;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            font-weight: bold;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .chosung-pad {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 4px;
+        }
+        .btn-chosung {
+            padding: 0.35rem 0;
+            font-size: 0.9rem;
+            font-weight: bold;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            cursor: pointer;
+            color: #334155;
+            text-align: center;
+        }
+        .btn-chosung:active {
+            background: #FFBC0D;
+            border-color: #FFBC0D;
+            color: #000;
+        }
+        .btn-chosung.btn-cho-del {
+            background: #fee2e2;
+            color: #b91c1c;
+            border-color: #fca5a5;
+        }
+
+        /* 📗 학년별 구분 헤더 및 4열 학생 그리드 */
+        .student-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        .grade-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.45rem;
+        }
+        .grade-section-header {
+            font-size: 1rem;
+            font-weight: 800;
+            color: #005BAC;
+            background: #e3f2fd;
+            padding: 0.35rem 0.75rem;
+            border-radius: 8px;
+            border-left: 5px solid #005BAC;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .grade-section-header span.grade-count {
+            font-size: 0.82rem;
+            color: #1e40af;
+            font-weight: bold;
+        }
+        .grade-student-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+        .btn-student { 
+            padding: 0.65rem 0.2rem; 
+            background-color: #ffffff; 
+            border: 2px solid #ddd; 
+            border-radius: 11px; 
+            cursor: pointer; 
+            text-align: center; 
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            overflow: hidden; 
+        }
+        .btn-student .stu-class-tag {
+            font-size: 0.74rem;
+            color: #64748b;
+            font-weight: bold;
+            line-height: 1.1;
+        }
+        .btn-student .stu-name-txt {
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: #222;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            width: 100%;
+        }
+        .btn-student.selected { background-color: #FFBC0D; border-color: #FFBC0D; }
+        .btn-student.selected .stu-class-tag { color: #333; }
+        .btn-student.selected .stu-name-txt { color: #000; }
+
+        /* 우측 상세 패널 */
+        .right-panel { width: 62%; padding: 2rem 2.2rem; display: flex; flex-direction: column; justify-content: flex-start; overflow-y: auto; padding-bottom: 130px; }
+        .student-header-row { display: flex; align-items: baseline; gap: 0.8rem; margin-bottom: 1.2rem; border-bottom: 2px solid #eee; padding-bottom: 0.8rem; flex-wrap: wrap; }
+        .right-panel h1 { font-size: 2.1rem; }
+        .right-panel .school-badge { font-size: 1.15rem; color: #555; font-weight: bold; background: #eee; padding: 0.25rem 0.7rem; border-radius: 8px; }
+
+        /* 단계 및 로봇 선택 영역 */
+        .selection-box {
+            background: #ffffff;
+            border-radius: 15px;
+            padding: 1.2rem;
+            margin-bottom: 1.2rem;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.03);
+            border: 1px solid #eee;
+        }
+        .selection-title {
+            font-size: 1.15rem;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 0.4rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+        }
+        .selection-subtitle {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 0.8rem;
+            line-height: 1.4;
+        }
+
+        .level-btn-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.65rem;
+        }
+        .btn-select-level {
+            padding: 0.85rem 0.3rem;
+            background: #f5f5f5;
+            border: 2px solid #e0e0e0;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.15s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+        }
+        .btn-select-level .lvl-title-txt {
+            font-size: 1.4rem;
+            font-weight: 900;
+            color: #222;
+            line-height: 1.1;
+        }
+        .btn-select-level .lvl-count {
+            font-size: 0.85rem;
+            color: #666;
+            font-weight: bold;
+        }
+        .btn-select-level.completed-level {
+            background: linear-gradient(135deg, #43a047 0%, #2e7d32 100%);
+            border-color: #1b5e20;
+            color: #ffffff;
+        }
+        .btn-select-level.completed-level .lvl-title-txt {
+            color: #ffffff;
+        }
+        .btn-select-level.completed-level .lvl-count {
+            color: #e8f5e9;
+        }
+        .btn-select-level.selected {
+            background: #2196F3;
+            border-color: #1565c0;
+            color: #ffffff;
+            box-shadow: 0 0 0 3px rgba(33, 150, 243, 0.35);
+            transform: translateY(-2px);
+        }
+        .btn-select-level.selected .lvl-title-txt {
+            color: #ffffff;
+        }
+        .btn-select-level.selected .lvl-count {
+            color: #e3f2fd;
+        }
+        .btn-select-level.completed-level.selected {
+            background: linear-gradient(135deg, #2e7d32 0%, #1b5e20 100%);
+            border-color: #FFBC0D;
+            box-shadow: 0 0 0 4px rgba(255, 188, 13, 0.65);
+        }
+
+        .robot-btn-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.6rem;
+        }
+        .btn-select-robot {
+            padding: 0.8rem 0.4rem;
+            font-size: 0.95rem;
+            font-weight: bold;
+            background: #ffffff;
+            border: 2px solid #ddd;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.15s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            word-break: keep-all;
+            text-align: center;
+        }
+        .btn-select-robot .robot-status-tag {
+            font-size: 0.75rem;
+            padding: 1px 6px;
+            border-radius: 10px;
+            background: #eee;
+            color: #666;
+        }
+        .btn-select-robot.completed-photo {
+            border-color: #4CAF50;
+            background-color: #f1f8e9;
+            color: #1b5e20;
+        }
+        .btn-select-robot.completed-photo .robot-status-tag {
+            background: #4CAF50;
+            color: #fff;
+        }
+        .btn-select-robot.completed-legacy {
+            border-color: #64b5f6;
+            background-color: #e3f2fd;
+            color: #0d47a1;
+        }
+        .btn-select-robot.completed-legacy .robot-status-tag {
+            background: #1976d2;
+            color: #fff;
+        }
+        .btn-select-robot.selected {
+            border-color: #FF9800;
+            box-shadow: 0 0 0 3px rgba(255, 152, 0, 0.35);
+            transform: translateY(-2px);
+        }
+
+        /* 진도율 프로그레스 바 */
+        .progress-section {
+            background: #ffffff;
+            border-radius: 15px;
+            padding: 1.2rem;
+            margin-bottom: 1.2rem;
+            border: 1px solid #eee;
+        }
+        .progress-box { margin-bottom: 1rem; }
+        .progress-box:last-child { margin-bottom: 0; }
+        .progress-label { display: flex; justify-content: space-between; font-size: 1.1rem; font-weight: bold; margin-bottom: 0.4rem; flex-wrap: wrap; }
+        .progress-track { width: 100%; height: 2.2rem; background-color: #e0e0e0; border-radius: 20px; overflow: hidden; box-shadow: inset 0 3px 5px rgba(0,0,0,0.1); }
+        .progress-fill { height: 100%; background-color: #4CAF50; border-radius: 20px; display: flex; align-items: center; justify-content: flex-end; padding-right: 1rem; color: white; font-weight: bold; font-size: 1rem; transition: width 0.4s ease-in-out; white-space: nowrap; min-width: 3rem; }
+        .progress-fill.total { background-color: #2196F3; }
+
+        .action-buttons { display: flex; gap: 1.2rem; margin-top: 0.5rem; }
+        .btn-action { flex: 1; padding: 1.4rem 1rem; font-size: 1.4rem; font-weight: bold; border: none; border-radius: 20px; cursor: pointer; box-shadow: 0 6px 12px rgba(0,0,0,0.08); display: flex; flex-direction: column; align-items: center; gap: 0.5rem; background-color: #ffffff; border: 2px solid #eee; }
+        .btn-action.btn-camera-highlight {
+            background-color: #FFF8E1;
+            border-color: #FFBC0D;
+        }
+        .btn-action:active { transform: scale(0.96); background-color: #f9f9f9; }
+        .btn-action .icon { font-size: 2.4rem; }
+
+        /* 📸 카메라 & 미리보기 화면 */
+        #screen-camera { background: #000; color: #fff; }
+        .video-container { width: 90%; max-width: 500px; aspect-ratio: 3/4; background: #222; border-radius: 20px; overflow: hidden; display: flex; justify-content: center; align-items: center; position: relative; margin-bottom: 1.2rem; }
+        #camera-stream { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+        .btn-capture { background-color: #FFBC0D; color: #000; font-size: 2rem; font-weight: bold; padding: 1rem 3rem; border-radius: 50px; border: none; cursor: pointer; display: flex; align-items: center; gap: 10px; }
+        .btn-capture:active { transform: scale(0.95); }
+
+        .preview-container { width: 90%; max-width: 600px; background: #ffffff; padding: 2rem; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); text-align: center; margin-bottom: 60px; }
+        .preview-container h2 { font-size: 1.6rem; margin-bottom: 0.5rem; }
+        .preview-robot-badge { font-size: 1.2rem; color: #4CAF50; font-weight: bold; margin-bottom: 1rem; }
+        .image-wrapper { width: 100%; aspect-ratio: 3/4; max-height: 48vh; background-color: #f0f0f0; border-radius: 15px; margin-bottom: 1.5rem; display: flex; overflow: hidden; }
+        .image-wrapper img { width: 100%; height: 100%; object-fit: cover; }
+        .preview-buttons { display: flex; gap: 1rem; }
+        .btn-preview { flex: 1; padding: 1.2rem; font-size: 1.3rem; font-weight: bold; border: none; border-radius: 15px; cursor: pointer; }
+        .btn-retake { background-color: #e0e0e0; color: #333; }
+        .btn-submit { background-color: #4CAF50; color: #fff; }
+        .btn-submit:disabled { background-color: #9e9e9e; cursor: wait; }
+
+        /* 📁 ④ 갤러리(파일) 화면 */
+        #screen-gallery { background-color: #f9f9f9; padding: 2rem 0; justify-content: flex-start; padding-bottom: 100px; }
+        .gallery-header { font-size: 2rem; margin-bottom: 1rem; text-align: center; color: #333; }
+        .gallery-container { 
+            width: 90%; max-width: 800px; height: calc(100dvh - 180px); 
+            background: #ffffff; padding: 1.5rem; border-radius: 20px; 
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05); overflow-y: auto; 
+        }
+        .gallery-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+        .gallery-item { 
+            position: relative; width: 100%; aspect-ratio: 1; 
+            border-radius: 10px; overflow: hidden; cursor: pointer; 
+            box-shadow: 0 3px 6px rgba(0,0,0,0.1); transition: transform 0.1s;
+        }
+        .gallery-item:active { transform: scale(0.95); }
+        .gallery-item img { width: 100%; height: 100%; object-fit: cover; }
+        .gallery-badge { 
+            position: absolute; bottom: 5px; right: 5px; left: 5px;
+            background: rgba(0,0,0,0.75); color: #fff; 
+            padding: 4px 8px; border-radius: 8px; font-size: 0.9rem; font-weight: bold;
+            text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        
+        .photo-modal { 
+            display: none; position: absolute; top: 0; left: 0; 
+            width: 100vw; height: 100dvh; background: rgba(0,0,0,0.9); 
+            z-index: 9999; flex-direction: column; align-items: center; justify-content: center; 
+        }
+        .photo-modal.active { display: flex; animation: fadeIn 0.2s; }
+        .photo-modal img { max-width: 90%; max-height: 65vh; border-radius: 15px; object-fit: contain; }
+        .modal-info { color: #fff; font-size: 1.4rem; margin-top: 15px; text-align: center; line-height: 1.5; }
+        .modal-actions { display: flex; gap: 12px; margin-top: 15px; }
+        .btn-delete-photo {
+            background: #ff5252; color: #fff; border: none; padding: 0.7rem 1.4rem; border-radius: 10px; font-size: 1.1rem; font-weight: bold; cursor: pointer;
+        }
+        .btn-close-modal { 
+            position: absolute; top: 30px; right: 30px; 
+            background: #FFBC0D; color: #000; border: none; border-radius: 50%; 
+            width: 60px; height: 60px; font-size: 2rem; cursor: pointer; font-weight: bold;
+        }
+
+        /* 🔄 동기화 토스트 알림 */
+        .sync-toast {
+            position: fixed;
+            bottom: 24px;
+            left: 24px;
+            background: rgba(15, 23, 42, 0.9);
+            color: #fff;
+            padding: 10px 18px;
+            border-radius: 30px;
+            font-size: 0.95rem;
+            font-weight: bold;
+            z-index: 99999;
+            display: none;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+        }
+
+        @media (max-width: 768px) {
+            html { font-size: 12px; } 
+            .bottom-nav { bottom: 40px; right: 20px; gap: 10px; }
+            .btn-nav { width: 55px; height: 55px; font-size: 1.5rem; }
+            
+            .student-layout { flex-direction: column; }
+            .left-panel { width: 100%; height: 38%; border-right: none; border-bottom: 2px solid #eee; padding: 0.9rem; padding-bottom: 0.9rem; }
+            .right-panel { width: 100%; height: 62%; padding: 1.1rem; padding-bottom: 110px; justify-content: flex-start; }
+            
+            .level-btn-grid { grid-template-columns: repeat(4, 1fr); }
+            .robot-btn-grid { grid-template-columns: repeat(3, 1fr); }
+            .admin-robot-check-grid { grid-template-columns: repeat(3, 1fr); }
+            .backup-btn-grid { grid-template-columns: 1fr; }
+            #student-detail-placeholder { margin-top: 30px !important; font-size: 1.5rem; }
+            
+            .gallery-grid { gap: 8px; }
+            .gallery-container { width: 95%; padding: 1rem; height: calc(100dvh - 120px); }
+            .gallery-badge { font-size: 0.8rem; padding: 2px 5px; }
+        }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <input type="file" id="camera-fallback-input" accept="image/*" capture="user" style="display: none;" onchange="handleFallbackPhoto(event)">
+    <input type="file" id="backup-restore-input" accept=".json" style="display: none;" onchange="handleRestoreBackupFile(event)">
+    <canvas id="camera-canvas" style="display: none;"></canvas>
+    <div id="sync-toast" class="sync-toast">☁️ 구글 드라이브 동기화 중...</div>
+
+    <!-- ① 인트로 화면 -->
+    <div id="screen-intro" class="screen active">
+        <button class="btn-backup-status" id="intro-backup-badge" onclick="handleIntroStatusClick()" title="클릭하면 구글 드라이브 최신 데이터를 불러오거나 백업합니다.">
+            💾 데이터 상태 확인 중...
+        </button>
+        <button class="btn-admin" onclick="openAdminScreen()">⚙️</button>
+        <div class="robot-illustration" id="intro-logo-container" onclick="goToSchoolSelection()">
+            <!-- JS에서 로보티즈 스팀컵 SVG 로고 렌더링 -->
+        </div>
+        <button class="btn-start" onclick="goToSchoolSelection()">START</button>
+    </div>
+
+    <!-- ⚙️ 관리자 모드 화면 -->
+    <div id="screen-admin" class="screen">
+        <div class="admin-container">
+            <h2>⚙️ 관리자 설정</h2>
+
+            <!-- 0. ☁️ 구글 드라이브 & 스프레드시트 실시간 연동 설정 -->
+            <div class="cloud-sync-card">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
+                    <h3 style="font-size:1.25rem; color:#14532d;">☁️ 구글 드라이브 & 스프레드시트 실시간 연동</h3>
+                    <span class="cloud-status-pill offline" id="cloud-conn-badge">미연동 (로컬 저장 모드)</span>
+                </div>
+                <p style="font-size:0.9rem; color:#166534; margin-bottom:0.5rem; line-height:1.45;">
+                    구글 스프레드시트에서 배포한 <b>Apps Script 웹 앱 URL</b>을 붙여넣고 저장하면, 어느 기기에서 접속하든 <b>학생 진도는 시트에, 완성 사진은 구글 드라이브 폴더(로봇교실_인증사진)에 실시간 자동 저장</b>됩니다.
+                </p>
+                <div class="cloud-url-row">
+                    <input type="text" id="google-webapp-url-input" placeholder="https://script.google.com/macros/s/.../exec 주소 붙여넣기">
+                    <button class="btn-cloud-save" onclick="saveGoogleWebAppUrl()">🔗 연동 저장</button>
+                    <button class="btn-cloud-sync-now" onclick="pullFromGoogleCloud(true)">🔄 최신 불러오기</button>
+                    <button class="btn-cloud-sync-now" style="background:#0f766e;" onclick="pushAllToGoogleCloud(true)">⬆️ 전체 시트로 올리기</button>
+                </div>
+                <div style="font-size:0.85rem; color:#15803d;" id="cloud-last-sync-text">마지막 클라우드 동기화: 기록 없음</div>
+            </div>
+            
+            <!-- 1. 출강 학교 등록 -->
+            <div>
+                <h3 style="margin-bottom: 0.8rem; font-size: 1.3rem;">1. 출강 학교 등록 (최대 6개)</h3>
+                <div class="input-group" id="admin-inputs"></div>
+                <button class="btn-save" onclick="saveSchools()">학교 정보 저장</button>
+            </div>
+
+            <!-- 2. 사진 파일 저장 위치 및 수업 종료 후 일일 자동 백업 관리 -->
+            <div class="admin-section">
+                <div class="admin-section-header">
+                    <h3>2. 📂 로컬 저장 폴더 안내 및 일일 백업 / 복원</h3>
+                    <button class="btn-edit-level" id="btn-pick-folder" onclick="selectCustomSaveFolder()" style="display:none;">📁 PC 저장 폴더 직접 변경</button>
+                </div>
+                <p>
+                    구글 드라이브 연동 중에도 오프라인 대비용으로 기기 내부 앨범(IndexedDB)에 이중 보관되며, 필요 시 기기 다운로드 폴더에도 <code>.jpg</code> 또는 <code>.json</code> 백업 파일을 저장할 수 있습니다.
+                </p>
+
+                <div class="storage-info-card">
+                    <div class="storage-path-item">
+                        <span class="storage-badge" id="detected-device-badge">현재 접속 기기 감지 중...</span>
+                        <div style="font-size: 0.95rem; font-weight: bold; color: #333; margin-top: 2px;">📌 로컬 사진(.jpg) 및 백업 파일(.json) 저장 경로:</div>
+                        <code class="storage-path-code" id="actual-folder-path-text">경로 확인 중...</code>
+                    </div>
+
+                    <div class="storage-path-item">
+                        <span class="storage-badge">일일 자동 백업 상태</span>
+                        <div style="font-size: 0.92rem; color: #333; margin-top: 4px; line-height: 1.5;" id="backup-status-admin-text">
+                            백업 기록 확인 중...
+                        </div>
+                    </div>
+
+                    <div class="storage-path-item">
+                        <span class="storage-badge">키오스크 앱 내부 앨범 DB (IndexedDB) 현황</span>
+                        <div style="font-size: 0.9rem; color: #333; margin-top: 4px;" id="indexeddb-status-text">
+                            저장된 사진 수 계산 중...
+                        </div>
+                    </div>
+                </div>
+
+                <label class="storage-toggle-row">
+                    <span>💾 사진 촬영 시 기기 실제 폴더(Download)에도 .jpg 파일 함께 저장하기</span>
+                    <input type="checkbox" id="chk-auto-download" onchange="toggleAutoDownloadSetting()">
+                </label>
+
+                <div class="storage-toggle-row" style="background:#eff6ff; border-color:#bfdbfe;">
+                    <span>⏰ 수업 종료 후 일일 로컬 자동 백업 대기 시간</span>
+                    <select id="select-auto-backup-mins" class="admin-select" style="padding:0.35rem 0.6rem;" onchange="changeAutoBackupMinutes()">
+                        <option value="1">1분 후 자동백업</option>
+                        <option value="3">3분 후 자동백업</option>
+                        <option value="5">5분 후 자동백업</option>
+                        <option value="10">10분 후 자동백업</option>
+                        <option value="0" selected>자동백업 끄기 (구글 드라이브 연동 시 권장)</option>
+                    </select>
+                </div>
+
+                <div class="backup-btn-grid">
+                    <button class="btn-backup-action" onclick="performFullBackup(false)">💾 지금 전체 데이터 백업받기 (.json)</button>
+                    <button class="btn-backup-action green" onclick="exportProgressCSV()">📊 전체 학생 진도표 엑셀(.csv) 저장</button>
+                    <button class="btn-backup-action orange" style="grid-column: 1 / -1;" onclick="document.getElementById('backup-restore-input').click()">🔄 백업 파일(.json) 불러와서 데이터 복원하기</button>
+                </div>
+            </div>
+
+            <!-- 3. 로봇 단계 및 예제 로봇 관리 -->
+            <div class="admin-section">
+                <div class="admin-section-header">
+                    <h3>3. 로봇 단계 및 예제 로봇 관리</h3>
+                    <button class="btn-reset-default" onclick="resetToDefaultCurriculum()">🔄 1~8단계 기본값 초기화</button>
+                </div>
+                <p>
+                    기본으로 <b>1~8단계(총 96개 실제 로봇 이름)</b>가 등록되어 있습니다.<br>
+                    💡 <b>수정 팁:</b> 등록된 로봇 이름을 클릭하면 <b>개별 수정</b>이 가능하며, <b>[📝 로봇 일괄수정]</b>을 누르면 12개 이름을 한 번에 수정할 수 있습니다.
+                </p>
+                <div class="level-add-bar">
+                    <input type="text" id="new-level-name" placeholder="새 단계 이름 추가 (예: 9단계, AI 심화)" onkeypress="if(event.key==='Enter') addLevel()">
+                    <button class="btn-add-level" onclick="addLevel()">+ 단계 추가</button>
+                </div>
+                <div class="curriculum-list" id="curriculum-list-container"></div>
+            </div>
+            
+            <!-- 4. 엑셀(CSV) 학생 일괄 등록 -->
+            <div class="admin-section">
+                <h3>4. 학생 명단 일괄 등록 (엑셀 CSV)</h3>
+                <p>
+                    • 엑셀에서 <b>[학교명, 학년, 반, 이름]</b> 4칸 순서로 작성 후 CSV로 저장해서 올려주세요. (예: <code>안락, 3, 2, 강동윤</code>)<br>
+                    • <b>기존 진도 자동 보존:</b> 명단을 다시 업로드해도 기존 학생에게 체크해 둔 이수 내역은 지워지지 않고 그대로 유지됩니다.
+                </p>
+                <input type="file" id="csv-file-input" accept=".csv" style="margin-bottom: 12px;">
+                <button class="btn-save btn-upload" onclick="uploadCSV()">엑셀 데이터 불러오기</button>
+            </div>
+
+            <!-- 5. ⚡ 학생 1명씩 개별 추가·삭제 및 기존 진도 빠른 체크 -->
+            <div class="admin-section">
+                <h3>5. ⚡ 학생 개별 추가·삭제 및 기존 진도 빠른 체크 (관리자 전용)</h3>
+                <p>
+                    학교를 선택한 뒤 <b>학생을 1명씩 추가·삭제</b>하거나, 학생을 클릭해 <b>이전에 만들었던 로봇</b>을 빠르게 이수 처리(<code>☑️ 기존이수</code>)할 수 있습니다.
+                </p>
+                <div class="admin-progress-card">
+                    <div class="admin-filter-row">
+                        <select id="admin-prog-school-select" class="admin-select" onchange="onAdminProgSchoolChange()">
+                            <option value="">🏫 학교 선택</option>
+                        </select>
+                        <input type="text" id="admin-prog-search" class="admin-select" style="flex:1; min-width:150px;" placeholder="🔍 학생 이름 또는 초성 검색 (예: ㄱㄷㅇ)" oninput="renderAdminProgStudentList()">
+                    </div>
+
+                    <div class="admin-add-student-bar">
+                        <span style="font-weight:bold; font-size:0.95rem; color:#166534;">➕ 개별 등록:</span>
+                        <input type="number" id="admin-new-stu-grade" min="1" max="6" placeholder="학년" style="width:72px; text-align:center;">
+                        <input type="number" id="admin-new-stu-class" min="1" max="20" placeholder="반" style="width:72px; text-align:center;">
+                        <input type="text" id="admin-new-stu-name" placeholder="학생 이름 입력" style="flex:1; min-width:120px;" onkeypress="if(event.key==='Enter') adminAddSingleStudent()">
+                        <button class="btn-add-single-stu" onclick="adminAddSingleStudent()">+ 학생 개별 추가</button>
+                    </div>
+
+                    <div class="admin-student-grid" id="admin-prog-student-list">
+                        <div style="grid-column: 1 / -1; color: #888; text-align: center; padding: 1rem;">학교를 먼저 선택해주세요.</div>
+                    </div>
+
+                    <div id="admin-prog-editor" class="admin-stu-editor" style="display: none;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.8rem;">
+                            <div style="font-size:1.15rem; font-weight:bold; color:#0f172a;" id="admin-prog-selected-title">학생 이름</div>
+                            <div style="display:flex; align-items:center; gap:0.4rem; flex-wrap:wrap;">
+                                <span style="font-size:0.95rem; font-weight:bold; color:#1976d2; margin-right:4px;" id="admin-prog-selected-summary">총 이수: 0 / 96</span>
+                                <button class="btn-batch-action secondary" style="padding:0.4rem 0.7rem; font-size:0.82rem;" onclick="adminEditSelectedStudentInfo()">✏️ 정보 수정</button>
+                                <button class="btn-batch-action danger" style="padding:0.4rem 0.7rem; font-size:0.82rem;" onclick="adminDeleteSelectedStudent()">🗑️ 학생 삭제</button>
+                            </div>
+                        </div>
+
+                        <div class="admin-batch-bar">
+                            <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+                                <label style="font-weight:bold; font-size:0.95rem;">📌 학생 기본 시작 단계:</label>
+                                <select id="admin-stu-start-level" class="admin-select" style="padding:0.4rem 0.6rem; font-size:0.95rem;" onchange="onAdminChangeStudentStartLevel()"></select>
+                            </div>
+                            <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+                                <button class="btn-batch-action" onclick="adminCompleteAllPreviousLevels()">⚡ 이전 단계(1~N-1) 전체 완료 처리</button>
+                                <button class="btn-batch-action danger" onclick="adminResetStudentLegacy()">진도 초기화</button>
+                            </div>
+                        </div>
+
+                        <div style="font-size:0.9rem; font-weight:bold; color:#475569; margin-bottom:0.4rem;">👇 아래에서 단계를 고르고 기존에 만든 로봇을 클릭해 체크/해제하세요:</div>
+                        <div class="admin-level-tabs" id="admin-prog-level-tabs"></div>
+
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.6rem; flex-wrap:wrap; gap:0.4rem;">
+                            <span style="font-size:0.95rem; font-weight:bold; color:#333;" id="admin-prog-cur-level-label">1단계 로봇 목록</span>
+                            <div style="display:flex; gap:0.4rem;">
+                                <button class="btn-batch-action" style="padding:0.35rem 0.7rem; font-size:0.82rem;" onclick="adminToggleCurrentLevelAll(true)">이 단계 전체 완료</button>
+                                <button class="btn-batch-action secondary" style="padding:0.35rem 0.7rem; font-size:0.82rem;" onclick="adminToggleCurrentLevelAll(false)">이 단계 전체 해제</button>
+                            </div>
+                        </div>
+
+                        <div class="admin-robot-check-grid" id="admin-prog-robot-grid"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 6. 인트로 로고 이미지 변경 -->
+            <div class="admin-section">
+                <div class="admin-section-header">
+                    <h3>6. 인트로 로고 이미지 변경 (선택사항)</h3>
+                    <button class="btn-reset-default" onclick="resetIntroLogo()">🔄 기본 스팀컵 로고로 복원</button>
+                </div>
+                <p>
+                    기본 제공되는 <b>로보티즈 스팀컵 로봇 로고</b> 대신 보유하신 이미지 파일(PNG, JPG)을 넣으시려면 아래에서 선택해주세요.
+                </p>
+                <input type="file" id="logo-file-input" accept="image/*" onchange="uploadCustomLogo(event)">
+            </div>
+        </div>
+        <div class="bottom-nav">
+            <div class="btn-nav" onclick="showScreen('screen-intro')">🏠</div>
+        </div>
+    </div>
+
+    <!-- ② 소속(학교) 선택 화면 -->
+    <div id="screen-school" class="screen">
+        <h1>소속 학교를 선택하세요</h1>
+        <div class="school-grid" id="school-list"></div>
+        <div class="bottom-nav">
+            <div class="btn-nav" onclick="showScreen('screen-intro')">🏠</div>
+        </div>
+    </div>
+
+    <!-- ③ 학생 개인 확인 화면 -->
+    <div id="screen-student" class="screen">
+        <div class="student-layout">
+            <div class="left-panel">
+                <div class="left-panel-header">
+                    <h2 id="current-school-title">학교명</h2>
+                </div>
+
+                <div class="search-box-wrap">
+                    <div class="search-input-row">
+                        <input type="text" id="student-search-input" placeholder="🔍 이름 또는 초성 검색 (예: ㄱㄷㅇ)" oninput="onStudentSearchInput()">
+                        <button class="btn-search-clear" onclick="clearStudentSearch()">전체보기</button>
+                    </div>
+                    <div class="chosung-pad" id="student-chosung-pad"></div>
+                </div>
+
+                <div class="student-list" id="student-list-container"></div>
+            </div>
+
+            <div class="right-panel">
+                <div id="student-detail-placeholder" style="text-align: center; color: #999; font-size: 2rem; margin-top: 100px;">
+                    👈 자신의 이름을 선택해주세요!
+                </div>
+                
+                <div id="student-detail-content" style="display: none;">
+                    <div class="student-header-row">
+                        <h1 id="detail-name">학생이름</h1>
+                        <div class="school-badge" id="detail-school">소속 학교 · 학년 반</div>
+                    </div>
+
+                    <div class="selection-box">
+                        <div class="selection-title">
+                            <span>1️⃣ 현재 진행 중인 단계를 선택하세요</span>
+                        </div>
+                        <div class="level-btn-grid" id="student-level-list"></div>
+                    </div>
+
+                    <div class="selection-box" id="robot-selection-box" style="display: none;">
+                        <div class="selection-title">
+                            <span>2️⃣ 오늘 완성한 로봇을 선택하고 사진을 찍어 인증하세요!</span>
+                        </div>
+                        <div class="selection-subtitle">
+                            💡 순서에 상관없이 오늘 만든 로봇을 선택한 뒤 아래 <b>[📸 로봇 촬영]</b>을 눌러 사진을 저장하면 진도율에 반영됩니다.
+                        </div>
+                        <div class="robot-btn-grid" id="student-robot-list"></div>
+                    </div>
+
+                    <div class="progress-section">
+                        <div class="progress-box">
+                            <div class="progress-label">
+                                <span id="label-current-level">현재 단계 진도율</span>
+                                <span id="text-current-level">0 / 12 (0%)</span>
+                            </div>
+                            <div class="progress-track">
+                                <div class="progress-fill" id="bar-current-level" style="width: 0%;">0%</div>
+                            </div>
+                        </div>
+
+                        <div class="progress-box">
+                            <div class="progress-label">
+                                <span id="label-total-level">전체 마스터 진도율</span>
+                                <span id="text-total-level">0 / 96 (0%)</span>
+                            </div>
+                            <div class="progress-track">
+                                <div class="progress-fill total" id="bar-total-level" style="width: 0%;">0%</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="action-buttons">
+                        <button class="btn-action" id="btn-take-photo-action" onclick="openCameraScreen()">
+                            <span class="icon">📸</span>
+                            <span id="btn-take-photo-label">로봇 촬영</span>
+                        </button>
+                        <button class="btn-action" onclick="openGalleryScreen()">
+                            <span class="icon">📁</span>
+                            <span id="btn-gallery-label">내 앨범(파일)</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="bottom-nav">
+            <div class="btn-nav" onclick="showScreen('screen-school')">⬅️</div>
+            <div class="btn-nav" onclick="showScreen('screen-intro')">🏠</div>
+        </div>
+    </div>
+
+    <!-- 📸 내장 카메라 화면 -->
+    <div id="screen-camera" class="screen">
+        <div class="camera-top-bar">
+            <select id="camera-device-select" class="camera-device-select" onchange="onCameraSelectChange(this.value)">
+                <option value="">🎥 카메라 장비 자동 연결 중...</option>
+            </select>
+            <button class="btn-cam-tool" onclick="switchCamera()">🔄 카메라 전환</button>
+            <button class="btn-cam-tool" id="btn-mirror-toggle" onclick="toggleCameraMirror()">🪞 좌우반전: ON</button>
+        </div>
+        
+        <h2 id="camera-guide-title" style="margin-bottom: 12px; text-align: center; font-size: 1.4rem;">화면을 보고 사진을 찍어보세요!</h2>
+        <div class="video-container">
+            <video id="camera-stream" autoplay playsinline></video>
+        </div>
+        <button class="btn-capture" onclick="takeSnapshot()">
+            <span class="icon">📸</span> 찰칵!
+        </button>
+        <div class="bottom-nav">
+            <div class="btn-nav" onclick="stopCamera(); showScreen('screen-student')">⬅️</div>
+            <div class="btn-nav" onclick="stopCamera(); showScreen('screen-intro')">🏠</div>
+        </div>
+    </div>
+
+    <!-- 💾 사진 미리보기 및 저장 화면 -->
+    <div id="screen-preview" class="screen">
+        <div class="preview-container">
+            <h2>멋지게 잘 나왔나요?</h2>
+            <div class="preview-robot-badge" id="preview-robot-info">선택한 로봇 정보</div>
+            <div class="image-wrapper">
+                <img id="preview-image" src="" alt="미리보기">
+            </div>
+            <div class="preview-buttons">
+                <button class="btn-preview btn-retake" onclick="openCameraScreen()">다시 찍기</button>
+                <button class="btn-preview btn-submit" id="btn-save-photo-submit" onclick="savePhoto()">저장하기 (완성 인증)</button>
+            </div>
+        </div>
+        <div class="bottom-nav">
+            <div class="btn-nav" onclick="showScreen('screen-intro')">🏠</div>
+        </div>
+    </div>
+
+    <!-- 📁 ④ 파일(갤러리) 화면 -->
+    <div id="screen-gallery" class="screen">
+        <h2 class="gallery-header" id="gallery-header-title">학생이름의 로봇 앨범</h2>
+        <div class="gallery-container">
+            <div class="gallery-grid" id="gallery-grid-container"></div>
+        </div>
+        <div class="bottom-nav">
+            <div class="btn-nav" onclick="showScreen('screen-student')">⬅️</div>
+            <div class="btn-nav" onclick="showScreen('screen-intro')">🏠</div>
+        </div>
+    </div>
+
+    <!-- 🔍 갤러리 사진 확대 모달 -->
+    <div id="photo-modal" class="photo-modal">
+        <button class="btn-close-modal" onclick="closePhotoModal()">✖</button>
+        <img id="modal-display-img" src="" alt="확대 사진">
+        <div class="modal-info" id="modal-display-info">날짜 및 정보</div>
+        <div class="modal-actions">
+            <button class="btn-delete-photo" id="btn-modal-delete" onclick="deleteCurrentModalPhoto()">🗑️ 이 사진 삭제 (인증 취소)</button>
+        </div>
+    </div>
+
+    <script>
+        let currentSelectedSchool = "";
+        let mockStudents = []; 
+        let currentStudentInfo = null;
+        let currentStudentPhotos = [];
+        let currentModalPhotoId = null;
+        let currentPhotoBase64 = "";
+        let videoStream = null; 
+
+        let currentFacingMode = "user"; 
+        let availableVideoDevices = [];
+        let isCameraMirrored = localStorage.getItem('preferredCameraMirror') !== 'false';
+
+        let selectedLevelIdx = -1;
+        let selectedRobotIdx = -1;
+        let curriculumData = [];
+
+        let adminProgSelectedStuIdx = -1;
+        let adminProgEditingLevelIdx = 0;
+
+        let customDirectoryHandle = null;
+        let customDirectoryName = "";
+
+        let lastUserInteractionTime = Date.now();
+        let isBackupInProgress = false;
+
+        // ==========================================
+        // ☁️ 구글 드라이브 & 스프레드시트 실시간 연동 엔진
+        // ==========================================
+        let cloudSyncTimer = null;
+
+        function getGoogleWebAppUrl() {
+            return (localStorage.getItem('googleAppsScriptUrl') || "").trim();
+        }
+
+        function showSyncToast(msg, durationMs = 0) {
+            const toast = document.getElementById('sync-toast');
+            if (!toast) return;
+            toast.innerText = msg;
+            toast.style.display = 'flex';
+            if (durationMs > 0) {
+                setTimeout(() => { toast.style.display = 'none'; }, durationMs);
+            }
+        }
+
+        function hideSyncToast() {
+            const toast = document.getElementById('sync-toast');
+            if (toast) toast.style.display = 'none';
+        }
+
+        function updateCloudStatusUI() {
+            const url = getGoogleWebAppUrl();
+            const input = document.getElementById('google-webapp-url-input');
+            const badge = document.getElementById('cloud-conn-badge');
+            const lastText = document.getElementById('cloud-last-sync-text');
+
+            if (input && !input.value && url) {
+                input.value = url;
+            }
+            if (badge) {
+                if (url) {
+                    badge.classList.remove('offline');
+                    badge.innerText = "✅ 구글 드라이브 실시간 연동됨";
+                } else {
+                    badge.classList.add('offline');
+                    badge.innerText = "미연동 (로컬 저장 모드)";
+                }
+            }
+            if (lastText) {
+                const t = localStorage.getItem('googleLastSyncStr') || "기록 없음";
+                lastText.innerText = `마지막 클라우드 동기화: ${t}`;
+            }
+        }
+
+        async function saveGoogleWebAppUrl() {
+            const input = document.getElementById('google-webapp-url-input');
+            const url = (input ? input.value : "").trim();
+            if (!url) {
+                localStorage.removeItem('googleAppsScriptUrl');
+                updateCloudStatusUI();
+                updateBackupStatusUI();
+                alert("구글 연동 URL이 해제되어 로컬 저장 모드로 전환되었습니다.");
+                return;
+            }
+            if (!url.startsWith("https://script.google.com/")) {
+                alert("올바른 Google Apps Script 웹 앱 URL(https://script.google.com/macros/s/.../exec)을 입력해주세요.");
+                return;
+            }
+            localStorage.setItem('googleAppsScriptUrl', url);
+            updateCloudStatusUI();
+            updateBackupStatusUI();
+
+            // 연결 직후 클라우드에 데이터가 있으면 받아오고, 비어있으면 현재 로컬 데이터를 올림
+            await pullFromGoogleCloud(true, true);
+        }
+
+        // 클라우드에서 최신 상태(학교, 커리큘럼, 학생진도, 사진목록) 받아오기
+        async function pullFromGoogleCloud(showAlert = false, pushIfEmpty = false) {
+            const url = getGoogleWebAppUrl();
+            if (!url) return false;
+
+            showSyncToast("☁️ 구글 드라이브에서 최신 데이터 불러오는 중...");
+            try {
+                const res = await fetch(url, { method: "GET", cache: "no-store" });
+                const data = await res.json();
+
+                if (data.status !== "ok") {
+                    throw new Error(data.message || "서버 응답 오류");
+                }
+
+                const hasCloudStudents = Array.isArray(data.students) && data.students.length > 0;
+                const hasCloudSchools = Array.isArray(data.schools) && data.schools.some(s => s !== "");
+
+                if (!hasCloudStudents && !hasCloudSchools && pushIfEmpty) {
+                    hideSyncToast();
+                    await pushAllToGoogleCloud(showAlert);
+                    return true;
+                }
+
+                if (Array.isArray(data.schools)) {
+                    localStorage.setItem('robotSchools', JSON.stringify(data.schools));
+                }
+                if (Array.isArray(data.curriculum) && data.curriculum.length > 0) {
+                    localStorage.setItem('robotCurriculum', JSON.stringify(data.curriculum));
+                    loadCurriculum();
+                }
+                if (Array.isArray(data.students)) {
+                    localStorage.setItem('robotStudents', JSON.stringify(data.students));
+                }
+                if (data.customIntroLogo) {
+                    localStorage.setItem('customIntroLogo', data.customIntroLogo);
+                    renderIntroLogo();
+                }
+
+                // 구글 드라이브 사진 기록을 로컬 IndexedDB와 병합 동기화
+                if (db && Array.isArray(data.photos)) {
+                    await syncCloudPhotosToLocalDB(data.photos);
+                }
+
+                const nowStr = new Date().toLocaleString();
+                localStorage.setItem('googleLastSyncStr', nowStr);
+                updateCloudStatusUI();
+                updateBackupStatusUI();
+
+                initAdminSchools();
+                renderAdminCurriculum();
+                initAdminProgSection();
+                updateAdminDBStatus();
+
+                hideSyncToast();
+                if (showAlert) {
+                    alert(`✅ 구글 드라이브 최신 데이터 동기화 완료!\n• 학생 수: ${(data.students || []).length}명\n• 인증 사진: ${(data.photos || []).length}장`);
+                }
+                return true;
+            } catch (err) {
+                console.error("클라우드 불러오기 오류:", err);
+                hideSyncToast();
+                if (showAlert) {
+                    alert("⚠️ 구글 드라이브 연결에 실패했습니다.\nURL이 정확한지, Apps Script 배포 시 '액세스 권한: 모든 사용자'로 설정했는지 확인해주세요.");
+                }
+                return false;
+            }
+        }
+
+        async function syncCloudPhotosToLocalDB(cloudPhotos) {
+            return new Promise((resolve) => {
+                const tx = db.transaction([storeName], "readwrite");
+                const store = tx.objectStore(storeName);
+                const getAllReq = store.getAll();
+                getAllReq.onsuccess = (e) => {
+                    const localPhotos = e.target.result || [];
+                    const cloudIds = new Set(cloudPhotos.map(p => Number(p.id)));
+
+                    // 클라우드에서 삭제된 사진 정리 (driveFileId가 있는 항목 중 클라우드에 없는 것)
+                    localPhotos.forEach(lp => {
+                        if (lp.driveFileId && !cloudIds.has(Number(lp.id))) {
+                            store.delete(lp.id);
+                        }
+                    });
+
+                    // 클라우드에 있는 사진 추가/업데이트
+                    cloudPhotos.forEach(cp => {
+                        const existing = localPhotos.find(lp => Number(lp.id) === Number(cp.id));
+                        if (!existing) {
+                            store.put(cp);
+                        } else if (cp.image && (!existing.image || !existing.driveFileId)) {
+                            store.put({ ...existing, ...cp });
+                        }
+                    });
+                };
+                tx.oncomplete = () => resolve();
+                tx.onerror = () => resolve();
+            });
+        }
+
+        // 상태 변경 시 구글 스프레드시트로 자동 푸시 (디바운스 적용)
+        function scheduleCloudStatePush() {
+            const url = getGoogleWebAppUrl();
+            if (!url) return;
+            if (cloudSyncTimer) clearTimeout(cloudSyncTimer);
+            cloudSyncTimer = setTimeout(() => {
+                pushAllToGoogleCloud(false);
+            }, 800);
+        }
+
+        async function pushAllToGoogleCloud(showAlert = false) {
+            const url = getGoogleWebAppUrl();
+            if (!url) return;
+
+            showSyncToast("☁️ 구글 스프레드시트에 진도 저장 중...");
+            try {
+                const payload = {
+                    action: "syncState",
+                    schools: JSON.parse(localStorage.getItem('robotSchools') || '[]'),
+                    curriculum: JSON.parse(localStorage.getItem('robotCurriculum') || '[]'),
+                    students: JSON.parse(localStorage.getItem('robotStudents') || '[]'),
+                    customIntroLogo: localStorage.getItem('customIntroLogo') || null
+                };
+
+                const res = await fetch(url, {
+                    method: "POST",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify(payload)
+                });
+                const result = await res.json();
+                if (result.status !== "ok") throw new Error(result.message);
+
+                const nowStr = new Date().toLocaleString();
+                localStorage.setItem('googleLastSyncStr', nowStr);
+                updateCloudStatusUI();
+                updateBackupStatusUI();
+                hideSyncToast();
+
+                if (showAlert) {
+                    alert("✅ 현재 기기의 모든 학교, 커리큘럼, 학생 진도가 구글 스프레드시트에 업로드되었습니다!");
+                }
+            } catch (err) {
+                console.error("클라우드 업로드 오류:", err);
+                hideSyncToast();
+                if (showAlert) {
+                    alert("⚠️ 구글 스프레드시트 저장 중 오류가 발생했습니다.");
+                }
+            }
+        }
+
+        async function uploadPhotoToGoogleDrive(photoObj, fileName) {
+            const url = getGoogleWebAppUrl();
+            if (!url) return null;
+
+            showSyncToast("☁️ 구글 드라이브 폴더에 사진 업로드 중...");
+            try {
+                const res = await fetch(url, {
+                    method: "POST",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({
+                        action: "uploadPhoto",
+                        fileName: fileName,
+                        photo: photoObj
+                    })
+                });
+                const result = await res.json();
+                hideSyncToast();
+                if (result.status === "ok") {
+                    const nowStr = new Date().toLocaleString();
+                    localStorage.setItem('googleLastSyncStr', nowStr);
+                    updateCloudStatusUI();
+                    return result;
+                }
+                return null;
+            } catch (err) {
+                console.error("사진 드라이브 업로드 오류:", err);
+                hideSyncToast();
+                return null;
+            }
+        }
+
+        async function deletePhotoFromGoogleDrive(photoId) {
+            const url = getGoogleWebAppUrl();
+            if (!url) return;
+
+            showSyncToast("☁️ 구글 드라이브에서 사진 삭제 중...");
+            try {
+                await fetch(url, {
+                    method: "POST",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({
+                        action: "deletePhoto",
+                        photoId: photoId
+                    })
+                });
+            } catch (err) {
+                console.error("클라우드 사진 삭제 오류:", err);
+            } finally {
+                hideSyncToast();
+            }
+        }
+
+        // ==========================================
+        // 🔤 한글 초성 추출용 상수 및 함수
+        // ==========================================
+        const CHOSUNG_LIST = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+
+        function getChosungString(str) {
+            let result = "";
+            for (let i = 0; i < (str || "").length; i++) {
+                const code = str.charCodeAt(i) - 0xAC00;
+                if (code > -1 && code < 11172) {
+                    result += CHOSUNG_LIST[Math.floor(code / 588)];
+                } else {
+                    result += str.charAt(i);
+                }
+            }
+            return result;
+        }
+
+        function normalizeChosung(str) {
+            return (str || "")
+                .replace(/ㄲ/g, 'ㄱ')
+                .replace(/ㄸ/g, 'ㄷ')
+                .replace(/ㅃ/g, 'ㅂ')
+                .replace(/ㅆ/g, 'ㅅ')
+                .replace(/ㅉ/g, 'ㅈ');
+        }
+
+        function matchesNameOrChosung(studentName, query) {
+            const q = (query || "").trim();
+            if (!q) return true;
+            if (studentName.includes(q)) return true;
+
+            const nameCho = normalizeChosung(getChosungString(studentName));
+            const queryCho = normalizeChosung(getChosungString(q));
+
+            if (q.length === 1 && /^[ㄱ-ㅎ]$/.test(q)) {
+                return nameCho.startsWith(queryCho);
+            }
+            return nameCho.includes(queryCho);
+        }
+
+        function initChosungPad() {
+            const pad = document.getElementById('student-chosung-pad');
+            if (!pad) return;
+            const consonants = ['ㄱ','ㄴ','ㄷ','ㄹ','ㅁ','ㅂ','ㅅ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+            let html = '';
+            consonants.forEach(c => {
+                html += `<button class="btn-chosung" onclick="appendChosungSearch('${c}')">${c}</button>`;
+            });
+            html += `<button class="btn-chosung btn-cho-del" style="grid-column: span 2;" onclick="backspaceChosungSearch()">⌫ 지움</button>`;
+            pad.innerHTML = html;
+        }
+
+        function appendChosungSearch(ch) {
+            const input = document.getElementById('student-search-input');
+            if (!input) return;
+            input.value += ch;
+            renderStudentList();
+        }
+
+        function backspaceChosungSearch() {
+            const input = document.getElementById('student-search-input');
+            if (!input) return;
+            input.value = input.value.slice(0, -1);
+            renderStudentList();
+        }
+
+        function clearStudentSearch() {
+            const input = document.getElementById('student-search-input');
+            if (input) input.value = '';
+            renderStudentList();
+        }
+
+        function onStudentSearchInput() {
+            renderStudentList();
+        }
+
+        // 🤖 로보티즈 스팀컵 로봇 벡터 로고 (SVG)
+        const DEFAULT_STEAMCUP_SVG = `
+        <svg viewBox="0 0 320 320" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#005BAC"/>
+                    <stop offset="100%" stop-color="#002B5B"/>
+                </linearGradient>
+                <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#FFE066"/>
+                    <stop offset="50%" stop-color="#FFBC0D"/>
+                    <stop offset="100%" stop-color="#E69500"/>
+                </linearGradient>
+            </defs>
+            <circle cx="160" cy="160" r="148" fill="url(#bgGrad)"/>
+            <circle cx="160" cy="160" r="138" fill="none" stroke="url(#goldGrad)" stroke-width="4" stroke-dasharray="10 6"/>
+            <g transform="translate(160, 48)">
+                <path d="M-26,10 L-18,-12 L-6,-4 L0,-20 L6,-4 L18,-12 L26,10 Z" fill="url(#goldGrad)" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+                <circle cx="0" cy="-23" r="5" fill="#FF5252"/>
+            </g>
+            <g fill="url(#goldGrad)" stroke="#002B5B" stroke-width="3">
+                <rect x="38" y="102" width="26" height="64" rx="10"/>
+                <rect x="256" y="102" width="26" height="64" rx="10"/>
+            </g>
+            <g fill="#003D7A">
+                <circle cx="51" cy="116" r="4.5"/><circle cx="51" cy="134" r="4.5"/><circle cx="51" cy="152" r="4.5"/>
+                <circle cx="269" cy="116" r="4.5"/><circle cx="269" cy="134" r="4.5"/><circle cx="269" cy="152" r="4.5"/>
+            </g>
+            <rect x="64" y="72" width="192" height="122" rx="34" fill="#ffffff" stroke="#E2E8F0" stroke-width="4"/>
+            <rect x="132" y="64" width="56" height="20" rx="8" fill="#0072BC" stroke="#ffffff" stroke-width="2"/>
+            <circle cx="145" cy="74" r="3.5" fill="#ffffff"/>
+            <circle cx="160" cy="74" r="3.5" fill="#FFBC0D"/>
+            <circle cx="175" cy="74" r="3.5" fill="#ffffff"/>
+            <rect x="82" y="94" width="156" height="72" rx="22" fill="#0F172A" stroke="#0072BC" stroke-width="3"/>
+            <g fill="#00E5FF">
+                <rect x="104" y="114" width="32" height="24" rx="10"/>
+                <rect x="184" y="114" width="32" height="24" rx="10"/>
+            </g>
+            <g fill="#ffffff">
+                <circle cx="114" cy="122" r="4"/>
+                <circle cx="194" cy="122" r="4"/>
+            </g>
+            <path d="M142,146 Q160,158 178,146" fill="none" stroke="#00E5FF" stroke-width="5" stroke-linecap="round"/>
+            <path d="M96,198 L224,198 L210,242 L110,242 Z" fill="#0072BC" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/>
+            <circle cx="125" cy="218" r="5" fill="#ffffff" opacity="0.8"/>
+            <circle cx="195" cy="218" r="5" fill="#ffffff" opacity="0.8"/>
+            <polygon points="160,204 165,214 176,215 168,223 170,234 160,228 150,234 152,223 144,215 155,214" fill="url(#goldGrad)"/>
+            <rect x="44" y="232" width="232" height="34" rx="17" fill="url(#goldGrad)" stroke="#ffffff" stroke-width="2.5"/>
+            <text x="160" y="255" font-family="'Pretendard', 'Malgun Gothic', Arial, sans-serif" font-size="20" font-weight="900" fill="#002B5B" text-anchor="middle" letter-spacing="1">STEAMCUP</text>
+            <text x="160" y="286" font-family="'Pretendard', 'Malgun Gothic', Arial, sans-serif" font-size="14" font-weight="800" fill="#ffffff" text-anchor="middle" letter-spacing="3">ROBOTIS</text>
+        </svg>`;
+
+        function renderIntroLogo() {
+            const container = document.getElementById('intro-logo-container');
+            if (!container) return;
+            const customLogo = localStorage.getItem('customIntroLogo');
+            if (customLogo) {
+                container.innerHTML = `<img src="${customLogo}" alt="로보티즈 스팀컵 로고">`;
+            } else {
+                container.innerHTML = DEFAULT_STEAMCUP_SVG;
+            }
+        }
+
+        function uploadCustomLogo(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.getElementById('camera-canvas');
+                    const MAX_SIZE = 500;
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > MAX_SIZE || h > MAX_SIZE) {
+                        if (w > h) { h = Math.round(h * (MAX_SIZE / w)); w = MAX_SIZE; }
+                        else { w = Math.round(w * (MAX_SIZE / h)); h = MAX_SIZE; }
+                    }
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.clearRect(0, 0, w, h);
+                    ctx.drawImage(img, 0, 0, w, h);
+                    const dataUrl = canvas.toDataURL('image/png');
+                    try {
+                        localStorage.setItem('customIntroLogo', dataUrl);
+                        renderIntroLogo();
+                        markDataChanged();
+                        alert("인트로 로고 이미지가 성공적으로 변경되었습니다!");
+                    } catch (err) {
+                        alert("이미지 용량이 너무 커서 저장할 수 없습니다.");
+                    }
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function resetIntroLogo() {
+            localStorage.removeItem('customIntroLogo');
+            const logoInput = document.getElementById('logo-file-input');
+            if (logoInput) logoInput.value = '';
+            renderIntroLogo();
+            markDataChanged();
+            alert("기본 로보티즈 스팀컵 로봇 로고로 복원되었습니다.");
+        }
+
+        // ==========================================
+        // 📂 기기별 실제 저장 폴더 경로 감지 및 파일 저장 로직
+        // ==========================================
+        function detectDeviceAndStoragePath() {
+            const ua = navigator.userAgent || "";
+            const badgeEl = document.getElementById('detected-device-badge');
+            const pathEl = document.getElementById('actual-folder-path-text');
+            const pickBtn = document.getElementById('btn-pick-folder');
+
+            if ('showDirectoryPicker' in window) {
+                pickBtn.style.display = 'inline-block';
+            }
+
+            if (customDirectoryHandle && customDirectoryName) {
+                badgeEl.innerText = "💻 사용자 지정 로컬 폴더 연결됨";
+                pathEl.innerText = `선택된 폴더: [${customDirectoryName}]`;
+                return;
+            }
+
+            if (/android/i.test(ua)) {
+                badgeEl.innerText = "📱 현재 접속 기기: Android 스마트폰 / 태블릿";
+                pathEl.innerText = "내 파일(또는 갤러리) > 내장 메모리 > Download (/storage/emulated/0/Download/)";
+            } else if (/iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) {
+                badgeEl.innerText = "📱 현재 접속 기기: iPad / iPhone (iOS)";
+                pathEl.innerText = "파일(Files) 앱 > 나의 iPad/iPhone > 다운로드 (Downloads)";
+            } else if (/Win/i.test(ua)) {
+                badgeEl.innerText = "💻 현재 접속 기기: Windows PC";
+                pathEl.innerText = "C:\\Users\\[현재 윈도우 계정명]\\Downloads (파일 탐색기 > 다운로드 폴더)";
+            } else if (/Mac/i.test(ua)) {
+                badgeEl.innerText = "💻 현재 접속 기기: Mac PC";
+                pathEl.innerText = "/Users/[사용자명]/Downloads (Finder > 다운로드 폴더)";
+            } else {
+                badgeEl.innerText = "🌐 현재 접속 기기: 웹 브라우저";
+                pathEl.innerText = "브라우저 기본 다운로드 폴더 (Downloads)";
+            }
+        }
+
+        async function selectCustomSaveFolder() {
+            if (!('showDirectoryPicker' in window)) {
+                alert("이 브라우저는 폴더 직접 선택 기능을 지원하지 않아 기본 Download 폴더에 저장됩니다.");
+                return;
+            }
+            try {
+                const handle = await window.showDirectoryPicker({ mode: 'readwrite' });
+                customDirectoryHandle = handle;
+                customDirectoryName = handle.name;
+                detectDeviceAndStoragePath();
+                alert(`앞으로 로컬 파일은 [${customDirectoryName}] 폴더에 바로 저장됩니다!`);
+            } catch (err) {}
+        }
+
+        function loadAutoDownloadSetting() {
+            const saved = localStorage.getItem('autoDownloadPhotoFile');
+            const chk = document.getElementById('chk-auto-download');
+            // 구글 드라이브가 연동되어 있으면 기본값을 false로 두어 태블릿 다운로드 폭주 방지
+            const defaultVal = getGoogleWebAppUrl() ? false : true;
+            const isEnabled = saved === null ? defaultVal : (saved === 'true');
+            if (chk) chk.checked = isEnabled;
+            return isEnabled;
+        }
+
+        function toggleAutoDownloadSetting() {
+            const chk = document.getElementById('chk-auto-download');
+            localStorage.setItem('autoDownloadPhotoFile', chk.checked ? 'true' : 'false');
+        }
+
+        async function saveActualFileToDevice(base64DataUrl, fileName) {
+            const isAutoSave = loadAutoDownloadSetting();
+            if (!isAutoSave) return "";
+
+            const safeFileName = fileName.replace(/[\\/:*?"<>|\s]+/g, '_');
+
+            try {
+                if (customDirectoryHandle) {
+                    const res = await fetch(base64DataUrl);
+                    const blob = await res.blob();
+                    const fileHandle = await customDirectoryHandle.getFileHandle(safeFileName, { create: true });
+                    const writable = await fileHandle.createWritable();
+                    await writable.write(blob);
+                    await writable.close();
+                    return `[${customDirectoryName}] 폴더 > ${safeFileName}`;
+                }
+            } catch (err) {}
+
+            const link = document.createElement('a');
+            link.href = base64DataUrl;
+            link.download = safeFileName;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            return `Download(다운로드) 폴더 > ${safeFileName}`;
+        }
+
+        // ==========================================
+        // 💾 백업 및 상태 표시 관리
+        // ==========================================
+        function getTodayDateString() {
+            const now = new Date();
+            return `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+        }
+
+        function markDataChanged() {
+            const now = Date.now();
+            localStorage.setItem('kioskLastChangeTime', String(now));
+            lastUserInteractionTime = now;
+            updateBackupStatusUI();
+            scheduleCloudStatePush();
+
+            if (customDirectoryHandle) {
+                performFullBackup(true, true);
+            }
+        }
+
+        function loadAutoBackupMinutesSetting() {
+            const saved = localStorage.getItem('autoBackupIdleMinutes');
+            const sel = document.getElementById('select-auto-backup-mins');
+            const defaultMins = getGoogleWebAppUrl() ? 0 : 3;
+            const mins = saved !== null ? parseInt(saved, 10) : defaultMins;
+            if (sel) sel.value = String(mins);
+            return mins;
+        }
+
+        function changeAutoBackupMinutes() {
+            const sel = document.getElementById('select-auto-backup-mins');
+            if (!sel) return;
+            localStorage.setItem('autoBackupIdleMinutes', sel.value);
+            updateBackupStatusUI();
+        }
+
+        function hasUnbackedUpChanges() {
+            const lastChange = parseInt(localStorage.getItem('kioskLastChangeTime') || '0', 10);
+            const lastBackup = parseInt(localStorage.getItem('kioskLastBackupTime') || '0', 10);
+            return lastChange > lastBackup;
+        }
+
+        function updateBackupStatusUI() {
+            const badge = document.getElementById('intro-backup-badge');
+            const adminText = document.getElementById('backup-status-admin-text');
+            const cloudUrl = getGoogleWebAppUrl();
+            const lastBackupTime = parseInt(localStorage.getItem('kioskLastBackupTime') || '0', 10);
+            const lastBackupDateStr = localStorage.getItem('kioskLastBackupDateStr') || '기록 없음';
+            const unbacked = hasUnbackedUpChanges();
+
+            if (badge) {
+                badge.classList.remove('needs-backup', 'done-backup');
+                if (cloudUrl) {
+                    badge.classList.add('done-backup');
+                    badge.innerHTML = `☁️ 구글 드라이브 실시간 연동 중 (터치 시 새로고침)`;
+                } else if (unbacked) {
+                    badge.classList.add('needs-backup');
+                    badge.innerHTML = `⚠️ 로컬 미백업 변경사항 있음 (터치 시 백업)`;
+                } else if (lastBackupTime > 0) {
+                    badge.classList.add('done-backup');
+                    badge.innerHTML = `✅ 로컬 백업 완료 (${lastBackupDateStr})`;
+                } else {
+                    badge.innerHTML = `💾 로컬 백업하기`;
+                }
+            }
+
+            if (adminText) {
+                const statusMsg = cloudUrl
+                    ? `<span style="color:#16a34a; font-weight:bold;">☁️ 구글 드라이브 실시간 연동 중이므로 별도 수동 백업 없이도 자동 저장됩니다.</span>`
+                    : (unbacked
+                        ? `<span style="color:#d97706; font-weight:bold;">⚠️ 아직 백업되지 않은 오늘 수업 변경사항이 있습니다.</span>`
+                        : `<span style="color:#1b5e20; font-weight:bold;">✅ 모든 최신 데이터가 백업되어 있습니다.</span>`);
+                adminText.innerHTML = `마지막 로컬 백업 일시: <b>${lastBackupDateStr}</b><br>현재 상태: ${statusMsg}`;
+            }
+        }
+
+        async function handleIntroStatusClick() {
+            if (getGoogleWebAppUrl()) {
+                await pullFromGoogleCloud(true, false);
+            } else {
+                performFullBackup(false, false);
+            }
+        }
+
+        function getAllPhotosFromDB() {
+            return new Promise((resolve) => {
+                if (!db) { resolve([]); return; }
+                const transaction = db.transaction([storeName], "readonly");
+                const store = transaction.objectStore(storeName);
+                const request = store.getAll();
+                request.onsuccess = (e) => resolve(e.target.result || []);
+                request.onerror = () => resolve([]);
+            });
+        }
+
+        async function performFullBackup(isAuto = false, silentFolderOnly = false) {
+            if (isBackupInProgress) return;
+            isBackupInProgress = true;
+
+            try {
+                const allPhotos = await getAllPhotosFromDB();
+                const now = new Date();
+                const dateStr = getTodayDateString();
+                const timeStr = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+
+                const backupPayload = {
+                    app: "RobotCodingKiosk",
+                    version: 3,
+                    backupTimestamp: now.getTime(),
+                    backupDateText: `${dateStr} ${timeStr}`,
+                    robotSchools: JSON.parse(localStorage.getItem('robotSchools') || '[]'),
+                    robotCurriculum: JSON.parse(localStorage.getItem('robotCurriculum') || '[]'),
+                    robotStudents: JSON.parse(localStorage.getItem('robotStudents') || '[]'),
+                    customIntroLogo: localStorage.getItem('customIntroLogo') || null,
+                    photos: allPhotos
+                };
+
+                const jsonString = JSON.stringify(backupPayload);
+                const blob = new Blob([jsonString], { type: 'application/json;charset=utf-8' });
+                const fileName = `로봇키오스크_일일백업_${dateStr}.json`;
+
+                let savedToCustomFolder = false;
+                if (customDirectoryHandle) {
+                    try {
+                        const fileHandle = await customDirectoryHandle.getFileHandle(fileName, { create: true });
+                        const writable = await fileHandle.createWritable();
+                        await writable.write(blob);
+                        await writable.close();
+                        savedToCustomFolder = true;
+                    } catch (folderErr) {}
+                }
+
+                if (!savedToCustomFolder && !silentFolderOnly) {
+                    const url = URL.createObjectURL(blob);
+                    const link = document.createElement('a');
+                    link.href = url;
+                    link.download = fileName;
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    setTimeout(() => URL.revokeObjectURL(url), 3000);
+                }
+
+                localStorage.setItem('kioskLastBackupTime', String(Date.now()));
+                localStorage.setItem('kioskLastBackupDateStr', `${dateStr} ${timeStr}`);
+                updateBackupStatusUI();
+
+                if (!isAuto && !silentFolderOnly) {
+                    alert(`💾 백업이 완료되었습니다!\n파일명: ${fileName}\n(총 학생 ${(backupPayload.robotStudents || []).length}명, 사진 ${allPhotos.length}장 포함)`);
+                }
+            } catch (err) {
+                if (!isAuto) alert("백업 파일 생성 중 오류가 발생했습니다.");
+            } finally {
+                isBackupInProgress = false;
+            }
+        }
+
+        async function exportProgressCSV() {
+            loadCurriculum();
+            let allStudents = [];
+            try { allStudents = JSON.parse(localStorage.getItem('robotStudents')) || []; } catch (e) {}
+            if (allStudents.length === 0) {
+                alert("등록된 학생 데이터가 없습니다.");
+                return;
+            }
+
+            const allPhotos = await getAllPhotosFromDB();
+            const totalRobotsAll = curriculumData.reduce((acc, l) => acc + l.robots.length, 0);
+
+            let csvRows = ["\uFEFF학교명,학년,반,이름,현재단계,완료로봇수,전체로봇수,전체진도율(%)"];
+
+            allStudents.forEach(stu => {
+                const sNorm = normalizeSchoolName(stu.school);
+                const stuKey = getStudentUniqueKey(stu);
+                const stuPhotos = allPhotos.filter(p => {
+                    const pNorm = normalizeSchoolName(p.school);
+                    const schoolMatched = (p.school === stu.school) || (pNorm && sNorm && (pNorm === sNorm || pNorm.includes(sNorm) || sNorm.includes(pNorm)));
+                    if (!schoolMatched) return false;
+                    if (p.studentKey && p.studentKey === stuKey) return true;
+                    return p.studentName === stu.name || (stu.displayName && p.studentName === stu.displayName);
+                });
+
+                let completedCnt = 0;
+                curriculumData.forEach((lvl, lIdx) => {
+                    lvl.robots.forEach((rName, rIdx) => {
+                        const legacyDone = Array.isArray(stu.legacyRobots) && stu.legacyRobots.includes(`L${lIdx}_R${rIdx}`);
+                        const photoDone = stuPhotos.some(p => {
+                            if (typeof p.levelIdx === 'number' && typeof p.robotIdx === 'number') return p.levelIdx === lIdx && p.robotIdx === rIdx;
+                            return stripOlloPrefix(p.levelName) === stripOlloPrefix(lvl.levelName) && p.robotName === rName;
+                        });
+                        if (legacyDone || photoDone) completedCnt++;
+                    });
+                });
+
+                const curLvlIdx = (typeof stu.savedLevelIdx === 'number' && curriculumData[stu.savedLevelIdx]) ? stu.savedLevelIdx : 0;
+                const curLvlName = curriculumData[curLvlIdx] ? curriculumData[curLvlIdx].levelName : "1단계";
+                const pct = totalRobotsAll > 0 ? Math.round((completedCnt / totalRobotsAll) * 100) : 0;
+
+                csvRows.push(`"${stu.school}","${stu.grade || ''}","${stu.classNum || ''}","${stu.name}","${curLvlName}",${completedCnt},${totalRobotsAll},${pct}`);
+            });
+
+            const blob = new Blob([csvRows.join('\n')], { type: 'text/csv;charset=utf-8' });
+            const fileName = `로봇키오스크_전체학생진도표_${getTodayDateString()}.csv`;
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = fileName;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            setTimeout(() => URL.revokeObjectURL(url), 3000);
+        }
+
+        function handleRestoreBackupFile(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = async (e) => {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (!data || (!data.robotStudents && !data.robotCurriculum)) {
+                        alert("올바른 로봇 키오스크 백업 파일(.json)이 아닙니다.");
+                        return;
+                    }
+
+                    const stuCount = Array.isArray(data.robotStudents) ? data.robotStudents.length : 0;
+                    const photoCount = Array.isArray(data.photos) ? data.photos.length : 0;
+
+                    if (!confirm(`백업 파일(${data.backupDateText || '날짜 미상'})을 불러와 복원하시겠습니까?\n\n• 학생 수: ${stuCount}명\n• 인증 사진: ${photoCount}장`)) {
+                        event.target.value = '';
+                        return;
+                    }
+
+                    if (Array.isArray(data.robotSchools)) localStorage.setItem('robotSchools', JSON.stringify(data.robotSchools));
+                    if (Array.isArray(data.robotCurriculum)) localStorage.setItem('robotCurriculum', JSON.stringify(data.robotCurriculum));
+                    if (Array.isArray(data.robotStudents)) localStorage.setItem('robotStudents', JSON.stringify(data.robotStudents));
+                    if (data.customIntroLogo) localStorage.setItem('customIntroLogo', data.customIntroLogo);
+
+                    if (db && Array.isArray(data.photos)) {
+                        await new Promise((resolve, reject) => {
+                            const tx = db.transaction([storeName], "readwrite");
+                            const store = tx.objectStore(storeName);
+                            store.clear();
+                            data.photos.forEach(p => store.put(p));
+                            tx.oncomplete = () => resolve();
+                            tx.onerror = (err) => reject(err);
+                        });
+                    }
+
+                    loadCurriculum();
+                    renderIntroLogo();
+                    initAdminSchools();
+                    renderAdminCurriculum();
+                    initAdminProgSection();
+                    updateAdminDBStatus();
+                    markDataChanged();
+
+                    alert(`🎉 복원이 완료되었습니다! (학생 ${stuCount}명, 사진 ${photoCount}장)`);
+                } catch (err) {
+                    alert("백업 파일을 읽는 중 오류가 발생했습니다.");
+                } finally {
+                    event.target.value = '';
+                }
+            };
+            reader.readAsText(file, "utf-8");
+        }
+
+        function startAutoBackupWatcher() {
+            ['pointerdown', 'keydown', 'touchstart'].forEach(evtName => {
+                window.addEventListener(evtName, () => {
+                    lastUserInteractionTime = Date.now();
+                }, { passive: true });
+            });
+
+            setInterval(() => {
+                const idleMins = loadAutoBackupMinutesSetting();
+                if (idleMins <= 0) return;
+                if (!hasUnbackedUpChanges()) return;
+
+                const idleMs = Date.now() - lastUserInteractionTime;
+                if (idleMs >= idleMins * 60 * 1000) {
+                    stopCamera();
+                    performFullBackup(true, false);
+                }
+            }, 15000);
+        }
+
+        function stripOlloPrefix(name) {
+            return (name || "").replace(/^올로\s*/g, '').trim();
+        }
+
+        function getDefaultCurriculum() {
+            return [
+                { levelName: "1단계", robots: ["활", "텀블링봇", "목도리도마뱀", "불도저", "로봇새", "복서봇", "애벌레", "황소", "트레일러", "사슴벌레", "팽이 로봇", "트리케라톱스"] },
+                { levelName: "2단계", robots: ["지게차", "집게차", "물개", "대포", "하키 로봇", "승마 로봇", "폭탄 제거 로봇", "먹보 도깨비", "드래곤", "청소 로봇", "로데오 로봇", "도미노 로봇"] },
+                { levelName: "3단계", robots: ["윙워킹", "로봇팔", "뿅망치", "농구로봇", "크레인", "탐사로봇", "티라노사우루스", "변신덤프 로봇", "계단 이동 로봇", "운반 로봇", "축구봇", "매머드"] },
+                { levelName: "4단계", robots: ["저금통", "두더지 게임", "청기홍기", "스마트 복서", "포클레인", "레이싱카", "디지털 활", "골프 로봇", "낚시 게임", "가위바위보", "탱크", "검투사"] },
+                { levelName: "5단계", robots: ["소방관", "빅독", "화성탐사로봇", "그리퍼봇", "거북선", "캐논봇", "폐기물처리봇", "버기카", "워리어봇", "파이터봇", "스네이크봇", "벨로시랩터"] },
+                { levelName: "6단계", robots: ["방귀벌레", "유령퇴치 총 게임", "배트바이크", "거미 로봇", "독수리", "익스플로러", "전갈로봇", "웨이터 로봇", "스파이더", "매니퓰레이터", "펀칭봇", "워킹봇"] },
+                { levelName: "7단계", robots: ["스피드 바이크", "배틀 버그", "로봇 핸드", "서프라이즈봇", "싱크로봇", "화물 운송 트럭", "트랜스포머", "수직이착륙 비행기", "스키드로더", "히어로", "폐기물처리차", "안전 운반 로봇"] },
+                { levelName: "8단계", robots: ["스매싱 배틀봇", "몬스터카", "크로커다일", "딜리버리봇", "오리봇", "4족 스파이더", "고소작업차", "울트라봇", "샤크봇", "아기 호랑이", "뚜벅이", "꼭두"] }
+            ];
+        }
+
+        // ==========================================
+        // 🗄️ IndexedDB 설정
+        // ==========================================
+        let db;
+        const dbName = "RobotKioskDB";
+        const storeName = "photos";
+
+        function initDB() {
+            return new Promise((resolve, reject) => {
+                const request = indexedDB.open(dbName, 1);
+                request.onupgradeneeded = (event) => {
+                    const db = event.target.result;
+                    if (!db.objectStoreNames.contains(storeName)) {
+                        db.createObjectStore(storeName, { keyPath: "id", autoIncrement: true });
+                    }
+                };
+                request.onsuccess = (event) => { db = event.target.result; resolve(db); };
+                request.onerror = (event) => { reject(event.target.error); };
+            });
+        }
+
+        function addPhotoToDB(photoData) {
+            return new Promise((resolve, reject) => {
+                const transaction = db.transaction([storeName], "readwrite");
+                const store = transaction.objectStore(storeName);
+                const request = store.put(photoData);
+                request.onsuccess = (e) => resolve(e.target.result);
+                request.onerror = (e) => reject(e.target.error);
+            });
+        }
+
+        function deletePhotoFromDB(id) {
+            return new Promise((resolve, reject) => {
+                const transaction = db.transaction([storeName], "readwrite");
+                const store = transaction.objectStore(storeName);
+                const request = store.delete(id);
+                request.onsuccess = () => resolve();
+                request.onerror = (e) => reject(e.target.error);
+            });
+        }
+
+        function getPhotosFromDB(school, studentObjOrName) {
+            return new Promise((resolve, reject) => {
+                const transaction = db.transaction([storeName], "readonly");
+                const store = transaction.objectStore(storeName);
+                const request = store.getAll();
+                request.onsuccess = (event) => {
+                    const allPhotos = event.target.result;
+                    const targetNorm = normalizeSchoolName(school);
+
+                    const dispName = typeof studentObjOrName === 'object' ? studentObjOrName.displayName : studentObjOrName;
+                    const rawName = typeof studentObjOrName === 'object' ? studentObjOrName.name : studentObjOrName;
+                    const stuKey = typeof studentObjOrName === 'object' ? getStudentUniqueKey(studentObjOrName) : "";
+
+                    const filteredPhotos = allPhotos
+                        .filter(p => {
+                            const pNorm = normalizeSchoolName(p.school);
+                            const schoolMatched = (p.school === school) || (pNorm && targetNorm && (pNorm === targetNorm || pNorm.includes(targetNorm) || targetNorm.includes(pNorm)));
+                            if (!schoolMatched) return false;
+                            if (stuKey && p.studentKey && p.studentKey === stuKey) return true;
+                            return p.studentName === dispName || p.studentName === rawName;
+                        })
+                        .sort((a, b) => b.id - a.id);
+                    resolve(filteredPhotos);
+                };
+                request.onerror = (e) => reject(e.target.error);
+            });
+        }
+
+        function updateAdminDBStatus() {
+            if (!db) return;
+            const statusEl = document.getElementById('indexeddb-status-text');
+            if (!statusEl) return;
+
+            const transaction = db.transaction([storeName], "readonly");
+            const store = transaction.objectStore(storeName);
+            const request = store.getAll();
+            request.onsuccess = (event) => {
+                const allPhotos = event.target.result || [];
+                let totalBytes = 0;
+                allPhotos.forEach(p => {
+                    if (p.image && p.image.startsWith('data:')) totalBytes += Math.round((p.image.length * 3) / 4);
+                });
+                const mb = (totalBytes / (1024 * 1024)).toFixed(2);
+                statusEl.innerHTML = `브라우저 내부 DB: <b>IndexedDB &gt; ${dbName}</b><br>현재 보관 중인 인증 사진: <b>${allPhotos.length}장</b> (로컬 캐시 약 ${mb} MB)`;
+            };
+        }
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+            if (screenId === 'screen-intro') {
+                updateBackupStatusUI();
+            }
+        }
+
+        function loadCurriculum() {
+            try {
+                const saved = localStorage.getItem('robotCurriculum');
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        const isOldPlaceholder = parsed.every(lvl => Array.isArray(lvl.robots) && lvl.robots.every(r => /^예제\s*\d+$/.test(r)));
+                        if (!isOldPlaceholder) {
+                            parsed.forEach(lvl => {
+                                lvl.levelName = stripOlloPrefix(lvl.levelName);
+                            });
+                            curriculumData = parsed;
+                            saveCurriculum();
+                            return;
+                        }
+                    }
+                }
+            } catch (e) {}
+            
+            curriculumData = getDefaultCurriculum();
+            saveCurriculum();
+        }
+
+        function saveCurriculum() {
+            localStorage.setItem('robotCurriculum', JSON.stringify(curriculumData));
+        }
+
+        function resetToDefaultCurriculum() {
+            if (!confirm("모든 단계와 예제를 [1~8단계 (96개 실제 로봇 이름)] 기본 상태로 초기화하시겠습니까?")) return;
+            curriculumData = getDefaultCurriculum();
+            saveCurriculum();
+            markDataChanged();
+            renderAdminCurriculum();
+            initAdminProgSection();
+            alert("1~8단계(96개 로봇) 기본 커리큘럼으로 초기화되었습니다.");
+        }
+
+        async function initApp() {
+            try { await initDB(); } catch (e) { console.error("IndexedDB 초기화 실패", e); }
+            renderIntroLogo();
+            initChosungPad();
+            loadCurriculum();
+            loadAutoDownloadSetting();
+            loadAutoBackupMinutesSetting();
+            detectDeviceAndStoragePath();
+            initAdminSchools();
+            renderAdminCurriculum();
+            updateCloudStatusUI();
+            updateBackupStatusUI();
+            startAutoBackupWatcher();
+
+            // 구글 드라이브 연동 URL이 등록되어 있으면 시작 시 최신 클라우드 데이터를 백그라운드 동기화
+            if (getGoogleWebAppUrl()) {
+                pullFromGoogleCloud(false, false);
+            }
+
+            if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) {
+                navigator.mediaDevices.addEventListener('devicechange', async () => {
+                    const camScreen = document.getElementById('screen-camera');
+                    if (camScreen && camScreen.classList.contains('active')) {
+                        await refreshCameraDeviceList();
+                    }
+                });
+            }
+        }
+
+        function openAdminScreen() {
+            updateCloudStatusUI();
+            initAdminSchools();
+            renderAdminCurriculum();
+            detectDeviceAndStoragePath();
+            loadAutoDownloadSetting();
+            loadAutoBackupMinutesSetting();
+            updateAdminDBStatus();
+            updateBackupStatusUI();
+            initAdminProgSection();
+            showScreen('screen-admin');
+        }
+
+        function initAdminSchools() {
+            const adminInputsContainer = document.getElementById('admin-inputs');
+            let savedSchools = ["", "", "", "", "", ""];
+            try { const data = localStorage.getItem('robotSchools'); if(data) savedSchools = JSON.parse(data); } catch(e) {}
+            
+            adminInputsContainer.innerHTML = '';
+            for(let i = 0; i < 6; i++) {
+                adminInputsContainer.innerHTML += `<input type="text" id="school-input-${i}" placeholder="${i+1}번째 학교 이름" value="${savedSchools[i] || ''}">`;
+            }
+        }
+
+        function saveSchools() {
+            let schools = [];
+            for(let i = 0; i < 6; i++) { schools.push(document.getElementById(`school-input-${i}`).value.trim()); }
+            localStorage.setItem('robotSchools', JSON.stringify(schools));
+            markDataChanged();
+            initAdminProgSection();
+            alert("출강 학교 정보가 저장되었습니다.");
+        }
+
+        // ==========================================
+        // ⚙️ 관리자: 로봇 단계 및 예제 로봇 추가·수정·삭제 로직
+        // ==========================================
+        function renderAdminCurriculum() {
+            const container = document.getElementById('curriculum-list-container');
+            container.innerHTML = '';
+
+            if (curriculumData.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align: center; padding: 1.5rem; background: #fff; border-radius: 12px; color: #888; border: 1px dashed #ccc;">
+                        등록된 로봇 단계가 없습니다. 위 입력창에서 단계를 추가하거나 초기화 버튼을 눌러주세요!
+                    </div>
+                `;
+                return;
+            }
+
+            curriculumData.forEach((levelObj, lIdx) => {
+                const card = document.createElement('div');
+                card.className = 'level-card';
+
+                let chipsHTML = '';
+                if (levelObj.robots.length === 0) {
+                    chipsHTML = `<span style="color: #999; font-size: 0.9rem;">등록된 예제 로봇이 없습니다. 아래에서 추가해주세요.</span>`;
+                } else {
+                    levelObj.robots.forEach((rName, rIdx) => {
+                        chipsHTML += `
+                            <div class="robot-chip">
+                                <span class="robot-chip-name" onclick="editRobotName(${lIdx}, ${rIdx})" title="클릭하여 이름 수정">
+                                    ${rIdx + 1}. ${rName} <small>✏️</small>
+                                </span>
+                                <button class="btn-del-chip" onclick="deleteRobot(${lIdx}, ${rIdx})" title="삭제">✕</button>
+                            </div>
+                        `;
+                    });
+                }
+
+                card.innerHTML = `
+                    <div class="level-card-header">
+                        <span class="level-card-title">📘 ${levelObj.levelName} <small style="color:#666; font-weight:normal;">(예제 ${levelObj.robots.length}개)</small></span>
+                        <div class="level-card-actions">
+                            <button class="btn-edit-level" onclick="editLevelName(${lIdx})">✏️ 단계명 수정</button>
+                            <button class="btn-edit-level" onclick="bulkEditRobots(${lIdx})">📝 로봇 일괄수정</button>
+                            <button class="btn-del-level" onclick="deleteLevel(${lIdx})">단계 삭제</button>
+                        </div>
+                    </div>
+                    <div class="robot-chip-list">${chipsHTML}</div>
+                    <div class="robot-add-bar">
+                        <input type="text" id="new-robot-input-${lIdx}" placeholder="추가할 예제 이름 (쉼표로 여러 개 동시 입력 가능)" onkeypress="if(event.key==='Enter') addRobot(${lIdx})">
+                        <button class="btn-add-robot" onclick="addRobot(${lIdx})">+ 예제 추가</button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function addLevel() {
+            const input = document.getElementById('new-level-name');
+            const name = stripOlloPrefix(input.value.trim());
+            if (!name) {
+                alert("추가할 단계 이름을 입력해주세요. (예: 9단계)");
+                return;
+            }
+            if (curriculumData.some(c => c.levelName === name)) {
+                alert("이미 존재하는 단계 이름입니다.");
+                return;
+            }
+            const defaultRobots = [];
+            for (let r = 1; r <= 12; r++) defaultRobots.push(`예제 ${r}`);
+
+            curriculumData.push({ levelName: name, robots: defaultRobots });
+            saveCurriculum();
+            markDataChanged();
+            input.value = '';
+            renderAdminCurriculum();
+            initAdminProgSection();
+        }
+
+        function editLevelName(lIdx) {
+            const oldName = curriculumData[lIdx].levelName;
+            const newName = prompt("변경할 단계 이름을 입력하세요:", oldName);
+            if (newName === null) return;
+            const trimmed = newName.trim();
+            if (!trimmed) {
+                alert("단계 이름은 비워둘 수 없습니다.");
+                return;
+            }
+            curriculumData[lIdx].levelName = trimmed;
+            saveCurriculum();
+            markDataChanged();
+            renderAdminCurriculum();
+            initAdminProgSection();
+        }
+
+        function editRobotName(lIdx, rIdx) {
+            const oldName = curriculumData[lIdx].robots[rIdx];
+            const newName = prompt(`[${curriculumData[lIdx].levelName}] ${rIdx + 1}번째 예제 로봇 이름을 수정하세요:`, oldName);
+            if (newName === null) return;
+            const trimmed = newName.trim();
+            if (!trimmed) {
+                alert("로봇 이름은 비워둘 수 없습니다.");
+                return;
+            }
+            curriculumData[lIdx].robots[rIdx] = trimmed;
+            saveCurriculum();
+            markDataChanged();
+            renderAdminCurriculum();
+            initAdminProgSection();
+        }
+
+        function bulkEditRobots(lIdx) {
+            const levelObj = curriculumData[lIdx];
+            const currentListStr = levelObj.robots.join(', ');
+            const inputStr = prompt(
+                `[${levelObj.levelName}]의 예제 로봇 목록을 쉼표(,)로 구분하여 수정하세요:`,
+                currentListStr
+            );
+            if (inputStr === null) return;
+            const newRobots = inputStr.split(',').map(s => s.trim()).filter(s => s !== "");
+            if (newRobots.length === 0) {
+                alert("최소 1개 이상의 로봇 이름을 입력해주세요.");
+                return;
+            }
+            curriculumData[lIdx].robots = newRobots;
+            saveCurriculum();
+            markDataChanged();
+            renderAdminCurriculum();
+            initAdminProgSection();
+        }
+
+        function deleteLevel(lIdx) {
+            const targetName = curriculumData[lIdx].levelName;
+            if (!confirm(`정말 [${targetName}] 단계와 그 안의 모든 예제 로봇을 삭제하시겠습니까?`)) return;
+            curriculumData.splice(lIdx, 1);
+            saveCurriculum();
+            markDataChanged();
+            renderAdminCurriculum();
+            initAdminProgSection();
+        }
+
+        function addRobot(lIdx) {
+            const input = document.getElementById(`new-robot-input-${lIdx}`);
+            const rawText = input.value.trim();
+            if (!rawText) {
+                alert("추가할 예제 로봇 이름을 입력해주세요.");
+                return;
+            }
+            const names = rawText.split(',').map(s => s.trim()).filter(s => s !== "");
+            names.forEach(n => {
+                curriculumData[lIdx].robots.push(n);
+            });
+            saveCurriculum();
+            markDataChanged();
+            renderAdminCurriculum();
+            initAdminProgSection();
+            setTimeout(() => {
+                const newInput = document.getElementById(`new-robot-input-${lIdx}`);
+                if (newInput) newInput.focus();
+            }, 50);
+        }
+
+        function deleteRobot(lIdx, rIdx) {
+            curriculumData[lIdx].robots.splice(rIdx, 1);
+            saveCurriculum();
+            markDataChanged();
+            renderAdminCurriculum();
+            initAdminProgSection();
+        }
+
+        // ==========================================
+        // 📊 CSV 파일 업로드
+        // ==========================================
+        function getStudentUniqueKey(stu) {
+            const sNorm = normalizeSchoolName(stu.school);
+            const g = stu.grade || 0;
+            const c = stu.classNum || 0;
+            return `${sNorm}__${g}__${c}__${stu.name}`;
+        }
+
+        function uploadCSV() {
+            const fileInput = document.getElementById('csv-file-input');
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                alert("엑셀(CSV) 파일을 먼저 선택해주세요.");
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                let text = e.target.result;
+                if (text.startsWith("PK\x03\x04")) {
+                    alert("이 파일은 CSV가 아닌 일반 엑셀(.xlsx) 통합 문서입니다.\n엑셀에서 [다른 이름으로 저장] -> [CSV(쉼표로 분리)]를 선택해 저장해주세요.");
+                    return;
+                }
+                if (text.includes('\uFFFD')) {
+                    const fallbackReader = new FileReader();
+                    fallbackReader.onload = function(ev) { parseAndSaveCSVText(ev.target.result); };
+                    fallbackReader.readAsText(file, "euc-kr");
+                    return;
+                }
+                parseAndSaveCSVText(text);
+            };
+            reader.readAsText(file, "utf-8"); 
+        }
+
+        function parseAndSaveCSVText(text) {
+            if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+            text = text.replace(/\r/g, '');
+            
+            let existingStudents = [];
+            try { existingStudents = JSON.parse(localStorage.getItem('robotStudents')) || []; } catch (e) {}
+            const existingMapByFullKey = {};
+            const existingMapByNameKey = {};
+            existingStudents.forEach(s => {
+                existingMapByFullKey[getStudentUniqueKey(s)] = s;
+                existingMapByNameKey[`${normalizeSchoolName(s.school)}__${s.name}`] = s;
+            });
+
+            const rows = text.split('\n');
+            let newStudents = [];
+            
+            for (let i = 0; i < rows.length; i++) {
+                const row = rows[i].trim();
+                if (!row) continue;
+                
+                const cols = row.split(/[,;\t]/).map(c => c.replace(/"/g, '').trim());
+                if (cols.length < 2) continue;
+
+                const school = cols[0];
+                if (!school || ["학교", "학교명", "소속"].includes(school) || ["학년", "이름", "학생이름", "성명"].includes(cols[1])) {
+                    continue;
+                }
+
+                let grade = 0;
+                let classNum = 0;
+                let name = "";
+
+                const col1Digits = cols[1].replace(/[^0-9]/g, '');
+                if (cols.length >= 4 && col1Digits !== "") {
+                    grade = parseInt(col1Digits, 10) || 0;
+                    const col2Digits = cols[2].replace(/[^0-9]/g, '');
+                    classNum = parseInt(col2Digits, 10) || 0;
+                    name = cols[3];
+                } else if (cols.length === 3 && col1Digits !== "") {
+                    grade = parseInt(col1Digits, 10) || 0;
+                    name = cols[2];
+                } else {
+                    name = cols[1];
+                }
+
+                if (!name || ["이름", "학생이름", "성명"].includes(name)) continue;
+
+                const tempObj = { school, grade, classNum, name };
+                const fullKey = getStudentUniqueKey(tempObj);
+                const nameKey = `${normalizeSchoolName(school)}__${name}`;
+
+                const prevRecord = existingMapByFullKey[fullKey] || existingMapByNameKey[nameKey];
+
+                newStudents.push({
+                    school: school,
+                    grade: grade,
+                    classNum: classNum,
+                    name: name,
+                    savedLevelIdx: prevRecord && typeof prevRecord.savedLevelIdx === 'number' ? prevRecord.savedLevelIdx : 0,
+                    legacyRobots: prevRecord && Array.isArray(prevRecord.legacyRobots) ? prevRecord.legacyRobots : []
+                });
+            }
+
+            if (newStudents.length > 0) {
+                localStorage.setItem('robotStudents', JSON.stringify(newStudents));
+                markDataChanged();
+                const recognizedSchools = [...new Set(newStudents.map(s => s.school))].join(', ');
+                initAdminProgSection();
+                alert(
+                    `총 ${newStudents.length}명의 학생 명단이 성공적으로 등록되었습니다!\n\n` +
+                    `📌 파일에서 인식된 학교명:\n[${recognizedSchools}]`
+                );
+            } else {
+                alert("데이터를 읽지 못했습니다. 엑셀에서 [학교명, 학년, 반, 이름] 순서로 작성되었는지 확인해주세요.");
+            }
+        }
+
+        // ==========================================
+        // ⚡ 관리자 모드 5번 섹션: 학생 개별 관리 및 진도 체크
+        // ==========================================
+        function initAdminProgSection() {
+            const schoolSelect = document.getElementById('admin-prog-school-select');
+            if (!schoolSelect) return;
+
+            let savedSchools = [];
+            try { savedSchools = JSON.parse(localStorage.getItem('robotSchools')) || []; } catch(e) {}
+            let activeSchools = savedSchools.filter(s => s !== "");
+
+            let allStudents = [];
+            try { allStudents = JSON.parse(localStorage.getItem('robotStudents')) || []; } catch(e) {}
+            allStudents.forEach(s => {
+                if (s.school && !activeSchools.some(as => normalizeSchoolName(as) === normalizeSchoolName(s.school))) {
+                    activeSchools.push(s.school);
+                }
+            });
+
+            const prevVal = schoolSelect.value;
+            schoolSelect.innerHTML = `<option value="">🏫 학교 선택 (${activeSchools.length}개)</option>`;
+            activeSchools.forEach(sc => {
+                const opt = document.createElement('option');
+                opt.value = sc;
+                opt.textContent = sc;
+                schoolSelect.appendChild(opt);
+            });
+
+            if (prevVal && activeSchools.includes(prevVal)) {
+                schoolSelect.value = prevVal;
+            } else if (activeSchools.length > 0) {
+                schoolSelect.value = activeSchools[0];
+            }
+
+            onAdminProgSchoolChange();
+        }
+
+        function onAdminProgSchoolChange() {
+            adminProgSelectedStuIdx = -1;
+            document.getElementById('admin-prog-editor').style.display = 'none';
+            renderAdminProgStudentList();
+        }
+
+        function getAdminProgStudents() {
+            const schoolName = document.getElementById('admin-prog-school-select')?.value || "";
+            if (!schoolName) return [];
+            const raw = getStudentsBySchool(schoolName);
+            return processStudentData(raw);
+        }
+
+        function adminAddSingleStudent() {
+            const schoolName = document.getElementById('admin-prog-school-select')?.value || "";
+            if (!schoolName) {
+                alert("먼저 학생을 추가할 [학교]를 선택해주세요!");
+                return;
+            }
+
+            const gradeInput = document.getElementById('admin-new-stu-grade');
+            const classInput = document.getElementById('admin-new-stu-class');
+            const nameInput = document.getElementById('admin-new-stu-name');
+
+            const grade = parseInt(gradeInput.value, 10) || 0;
+            const classNum = parseInt(classInput.value, 10) || 0;
+            const name = (nameInput.value || "").trim();
+
+            if (!name) {
+                alert("추가할 학생의 이름을 입력해주세요.");
+                nameInput.focus();
+                return;
+            }
+
+            let allStudents = [];
+            try { allStudents = JSON.parse(localStorage.getItem('robotStudents')) || []; } catch (e) {}
+
+            const newStuObj = {
+                school: schoolName,
+                grade: grade,
+                classNum: classNum,
+                name: name,
+                savedLevelIdx: 0,
+                legacyRobots: []
+            };
+
+            const newKey = getStudentUniqueKey(newStuObj);
+            if (allStudents.some(s => getStudentUniqueKey(s) === newKey)) {
+                alert(`이미 [${schoolName}]에 동일한 학년·반·이름(${name})으로 등록된 학생이 있습니다.`);
+                return;
+            }
+
+            allStudents.push(newStuObj);
+            localStorage.setItem('robotStudents', JSON.stringify(allStudents));
+            markDataChanged();
+
+            nameInput.value = '';
+            const searchEl = document.getElementById('admin-prog-search');
+            if (searchEl) searchEl.value = '';
+
+            const updatedList = getAdminProgStudents();
+            const addedIdx = updatedList.findIndex(s => getStudentUniqueKey(s) === newKey);
+            if (addedIdx !== -1) {
+                selectAdminProgStudent(addedIdx);
+            } else {
+                renderAdminProgStudentList();
+            }
+            nameInput.focus();
+        }
+
+        function adminDeleteStudentByIndex(idx, event) {
+            if (event) event.stopPropagation();
+            const students = getAdminProgStudents();
+            const stu = students[idx];
+            if (!stu) return;
+
+            const gradeClassTxt = stu.grade > 0 ? `${stu.grade}학년 ${stu.classNum > 0 ? stu.classNum + '반 ' : ''}` : '';
+            if (!confirm(`정말 [${stu.school}] ${gradeClassTxt}${stu.name} 학생을 명단에서 삭제하시겠습니까?`)) {
+                return;
+            }
+
+            let allStudents = [];
+            try { allStudents = JSON.parse(localStorage.getItem('robotStudents')) || []; } catch (e) {}
+
+            const targetKey = getStudentUniqueKey(stu);
+            const removePos = allStudents.findIndex(s => getStudentUniqueKey(s) === targetKey);
+            if (removePos !== -1) {
+                allStudents.splice(removePos, 1);
+            } else {
+                const fallbackPos = allStudents.findIndex(s => normalizeSchoolName(s.school) === normalizeSchoolName(stu.school) && s.name === stu.name);
+                if (fallbackPos !== -1) allStudents.splice(fallbackPos, 1);
+            }
+
+            localStorage.setItem('robotStudents', JSON.stringify(allStudents));
+            markDataChanged();
+
+            adminProgSelectedStuIdx = -1;
+            document.getElementById('admin-prog-editor').style.display = 'none';
+            renderAdminProgStudentList();
+        }
+
+        function adminDeleteSelectedStudent() {
+            if (adminProgSelectedStuIdx < 0) return;
+            adminDeleteStudentByIndex(adminProgSelectedStuIdx, null);
+        }
+
+        function adminEditSelectedStudentInfo() {
+            const students = getAdminProgStudents();
+            const stu = students[adminProgSelectedStuIdx];
+            if (!stu) return;
+
+            const currentInfoStr = `${stu.grade || ''}, ${stu.classNum || ''}, ${stu.name}`;
+            const inputStr = prompt(
+                `학생의 [학년, 반, 이름]을 쉼표(,)로 구분하여 수정하세요:\n(예: 3, 2, 강동윤)`,
+                currentInfoStr
+            );
+            if (inputStr === null) return;
+
+            const parts = inputStr.split(',').map(s => s.trim());
+            let newGrade = stu.grade || 0;
+            let newClass = stu.classNum || 0;
+            let newName = stu.name;
+
+            if (parts.length >= 3) {
+                newGrade = parseInt(parts[0].replace(/[^0-9]/g, ''), 10) || 0;
+                newClass = parseInt(parts[1].replace(/[^0-9]/g, ''), 10) || 0;
+                newName = parts[2];
+            } else if (parts.length === 1 && parts[0]) {
+                newName = parts[0];
+            } else {
+                alert("형식이 올바르지 않습니다. [학년, 반, 이름] 순서로 입력해주세요.");
+                return;
+            }
+
+            if (!newName) {
+                alert("학생 이름은 비워둘 수 없습니다.");
+                return;
+            }
+
+            let allStudents = [];
+            try { allStudents = JSON.parse(localStorage.getItem('robotStudents')) || []; } catch (e) {}
+
+            const oldKey = getStudentUniqueKey(stu);
+            const targetIdx = allStudents.findIndex(s => getStudentUniqueKey(s) === oldKey);
+            if (targetIdx === -1) return;
+
+            allStudents[targetIdx].grade = newGrade;
+            allStudents[targetIdx].classNum = newClass;
+            allStudents[targetIdx].name = newName;
+
+            localStorage.setItem('robotStudents', JSON.stringify(allStudents));
+            markDataChanged();
+
+            const updatedKey = getStudentUniqueKey(allStudents[targetIdx]);
+            const updatedList = getAdminProgStudents();
+            const newSelectedIdx = updatedList.findIndex(s => getStudentUniqueKey(s) === updatedKey);
+            adminProgSelectedStuIdx = newSelectedIdx;
+
+            renderAdminProgStudentList();
+            renderAdminProgEditor();
+        }
+
+        function renderAdminProgStudentList() {
+            const listEl = document.getElementById('admin-prog-student-list');
+            const schoolName = document.getElementById('admin-prog-school-select')?.value || "";
+            const query = document.getElementById('admin-prog-search')?.value || "";
+            if (!listEl) return;
+
+            if (!schoolName) {
+                listEl.innerHTML = `<div style="grid-column: 1 / -1; color: #888; text-align: center; padding: 1rem;">학교를 먼저 선택해주세요.</div>`;
+                return;
+            }
+
+            const students = getAdminProgStudents();
+            if (students.length === 0) {
+                listEl.innerHTML = `<div style="grid-column: 1 / -1; color: #888; text-align: center; padding: 1rem;">[${schoolName}]에 등록된 학생이 없습니다. 바로 위 입력창에서 1명씩 추가하거나 4번에서 CSV를 업로드해주세요.</div>`;
+                return;
+            }
+
+            listEl.innerHTML = '';
+            let matchCount = 0;
+
+            students.forEach((stu, idx) => {
+                if (!matchesNameOrChosung(stu.name, query)) return;
+                matchCount++;
+
+                const legacyCount = Array.isArray(stu.legacyRobots) ? stu.legacyRobots.length : 0;
+                const lvlIdx = (typeof stu.savedLevelIdx === 'number' && stu.savedLevelIdx >= 0 && stu.savedLevelIdx < curriculumData.length) ? stu.savedLevelIdx : 0;
+                const lvlName = curriculumData[lvlIdx] ? curriculumData[lvlIdx].levelName : '1단계';
+                const gradeClassTxt = stu.grade > 0 ? `${stu.grade}학년 ${stu.classNum > 0 ? stu.classNum + '반' : ''}` : '학년미지정';
+
+                const btn = document.createElement('div');
+                btn.className = 'btn-admin-stu' + (idx === adminProgSelectedStuIdx ? ' selected' : '');
+                btn.onclick = () => selectAdminProgStudent(idx);
+                btn.innerHTML = `
+                    <button class="btn-admin-stu-del-x" title="이 학생 삭제" onclick="adminDeleteStudentByIndex(${idx}, event)">✕</button>
+                    <small>${gradeClassTxt}</small>
+                    <span>${stu.shortDisplayName || stu.name}</span>
+                    <small style="color:#1d4ed8;">${lvlName} · 이수 ${legacyCount}개</small>
+                `;
+                listEl.appendChild(btn);
+            });
+
+            if (matchCount === 0) {
+                listEl.innerHTML = `<div style="grid-column: 1 / -1; color: #888; text-align: center; padding: 1rem;">검색 결과가 없습니다.</div>`;
+            }
+        }
+
+        function selectAdminProgStudent(idx) {
+            adminProgSelectedStuIdx = idx;
+            const students = getAdminProgStudents();
+            const stu = students[idx];
+            if (!stu) return;
+
+            adminProgEditingLevelIdx = (typeof stu.savedLevelIdx === 'number' && stu.savedLevelIdx >= 0 && stu.savedLevelIdx < curriculumData.length)
+                ? stu.savedLevelIdx : 0;
+
+            renderAdminProgStudentList();
+            renderAdminProgEditor();
+        }
+
+        function renderAdminProgEditor() {
+            const editor = document.getElementById('admin-prog-editor');
+            const students = getAdminProgStudents();
+            const stu = students[adminProgSelectedStuIdx];
+            if (!editor || !stu) {
+                if (editor) editor.style.display = 'none';
+                return;
+            }
+
+            editor.style.display = 'block';
+            const gradeClassTxt = stu.grade > 0 ? `${stu.grade}학년 ${stu.classNum > 0 ? stu.classNum + '반 ' : ''}` : '';
+            document.getElementById('admin-prog-selected-title').innerText = `👦 ${gradeClassTxt}${stu.name} (${stu.school})`;
+
+            const totalAll = curriculumData.reduce((acc, l) => acc + l.robots.length, 0);
+            const legacyCnt = Array.isArray(stu.legacyRobots) ? stu.legacyRobots.length : 0;
+            document.getElementById('admin-prog-selected-summary').innerText = `☑️ 체크된 기존이수: ${legacyCnt} / ${totalAll}개`;
+
+            const startSelect = document.getElementById('admin-stu-start-level');
+            startSelect.innerHTML = '';
+            curriculumData.forEach((lvl, lIdx) => {
+                const opt = document.createElement('option');
+                opt.value = lIdx;
+                opt.textContent = `${lvl.levelName}`;
+                if (lIdx === (stu.savedLevelIdx || 0)) opt.selected = true;
+                startSelect.appendChild(opt);
+            });
+
+            const tabsContainer = document.getElementById('admin-prog-level-tabs');
+            tabsContainer.innerHTML = '';
+            curriculumData.forEach((lvl, lIdx) => {
+                let cnt = 0;
+                lvl.robots.forEach((_, rIdx) => {
+                    if (stu.legacyRobots && stu.legacyRobots.includes(`L${lIdx}_R${rIdx}`)) cnt++;
+                });
+                const isFull = lvl.robots.length > 0 && cnt === lvl.robots.length;
+                const tabBtn = document.createElement('button');
+                tabBtn.className = 'btn-admin-lvl-tab'
+                    + (isFull ? ' completed-level' : '')
+                    + (lIdx === adminProgEditingLevelIdx ? ' selected' : '');
+                tabBtn.innerText = `${isFull ? '🏆 ' : ''}${lvl.levelName} (${cnt}/${lvl.robots.length})`;
+                tabBtn.onclick = () => {
+                    adminProgEditingLevelIdx = lIdx;
+                    renderAdminProgEditor();
+                };
+                tabsContainer.appendChild(tabBtn);
+            });
+
+            const curLevel = curriculumData[adminProgEditingLevelIdx];
+            const curLabel = document.getElementById('admin-prog-cur-level-label');
+            const robotGrid = document.getElementById('admin-prog-robot-grid');
+            robotGrid.innerHTML = '';
+
+            if (!curLevel) return;
+            curLabel.innerText = `📘 [${curLevel.levelName}] 예제 로봇 클릭하여 이수 체크/해제`;
+
+            curLevel.robots.forEach((rName, rIdx) => {
+                const key = `L${adminProgEditingLevelIdx}_R${rIdx}`;
+                const isChecked = stu.legacyRobots && stu.legacyRobots.includes(key);
+                const rBtn = document.createElement('button');
+                rBtn.className = 'btn-admin-robot-chk' + (isChecked ? ' checked' : '');
+                rBtn.innerHTML = `${isChecked ? '☑️ ' : '⬜ '}${rIdx + 1}. ${rName}`;
+                rBtn.onclick = () => adminToggleSingleRobot(adminProgEditingLevelIdx, rIdx);
+                robotGrid.appendChild(rBtn);
+            });
+        }
+
+        function onAdminChangeStudentStartLevel() {
+            const students = getAdminProgStudents();
+            const stu = students[adminProgSelectedStuIdx];
+            if (!stu) return;
+
+            const newLvlIdx = parseInt(document.getElementById('admin-stu-start-level').value, 10) || 0;
+            stu.savedLevelIdx = newLvlIdx;
+            adminProgEditingLevelIdx = newLvlIdx;
+            updateStudentProgressInStorage(stu);
+            renderAdminProgStudentList();
+            renderAdminProgEditor();
+        }
+
+        function adminCompleteAllPreviousLevels() {
+            const students = getAdminProgStudents();
+            const stu = students[adminProgSelectedStuIdx];
+            if (!stu) return;
+
+            const startLvlIdx = parseInt(document.getElementById('admin-stu-start-level').value, 10) || 0;
+            if (startLvlIdx <= 0) {
+                alert("현재 시작 단계가 1단계입니다. 먼저 학생의 시작 단계를 2단계 이상으로 선택한 뒤 눌러주세요!");
+                return;
+            }
+
+            if (!Array.isArray(stu.legacyRobots)) stu.legacyRobots = [];
+            for (let l = 0; l < startLvlIdx && l < curriculumData.length; l++) {
+                const rLen = curriculumData[l].robots.length;
+                for (let r = 0; r < rLen; r++) {
+                    const key = `L${l}_R${r}`;
+                    if (!stu.legacyRobots.includes(key)) {
+                        stu.legacyRobots.push(key);
+                    }
+                }
+            }
+
+            stu.savedLevelIdx = startLvlIdx;
+            updateStudentProgressInStorage(stu);
+            renderAdminProgStudentList();
+            renderAdminProgEditor();
+            alert(`${stu.name} 학생의 1단계 ~ ${startLvlIdx}단계 이전 과정이 모두 완수(☑️ 기존이수) 처리되었습니다!`);
+        }
+
+        function adminResetStudentLegacy() {
+            const students = getAdminProgStudents();
+            const stu = students[adminProgSelectedStuIdx];
+            if (!stu) return;
+            if (!confirm(`${stu.name} 학생의 기존이수 체크 내역을 모두 초기화하시겠습니까?`)) return;
+
+            stu.legacyRobots = [];
+            stu.savedLevelIdx = 0;
+            updateStudentProgressInStorage(stu);
+            renderAdminProgStudentList();
+            renderAdminProgEditor();
+        }
+
+        function adminToggleSingleRobot(lIdx, rIdx) {
+            const students = getAdminProgStudents();
+            const stu = students[adminProgSelectedStuIdx];
+            if (!stu) return;
+
+            if (!Array.isArray(stu.legacyRobots)) stu.legacyRobots = [];
+            const key = `L${lIdx}_R${rIdx}`;
+            const pos = stu.legacyRobots.indexOf(key);
+            if (pos !== -1) {
+                stu.legacyRobots.splice(pos, 1);
+            } else {
+                stu.legacyRobots.push(key);
+            }
+            updateStudentProgressInStorage(stu);
+            renderAdminProgStudentList();
+            renderAdminProgEditor();
+        }
+
+        function adminToggleCurrentLevelAll(checkAll) {
+            const students = getAdminProgStudents();
+            const stu = students[adminProgSelectedStuIdx];
+            if (!stu || !curriculumData[adminProgEditingLevelIdx]) return;
+
+            if (!Array.isArray(stu.legacyRobots)) stu.legacyRobots = [];
+            const rLen = curriculumData[adminProgEditingLevelIdx].robots.length;
+
+            for (let r = 0; r < rLen; r++) {
+                const key = `L${adminProgEditingLevelIdx}_R${r}`;
+                const pos = stu.legacyRobots.indexOf(key);
+                if (checkAll && pos === -1) {
+                    stu.legacyRobots.push(key);
+                } else if (!checkAll && pos !== -1) {
+                    stu.legacyRobots.splice(pos, 1);
+                }
+            }
+
+            updateStudentProgressInStorage(stu);
+            renderAdminProgStudentList();
+            renderAdminProgEditor();
+        }
+
+        // ==========================================
+        // 🏫 학교 및 학생 화면 로직
+        // ==========================================
+        async function goToSchoolSelection() {
+            // 학교 선택 진입 시 클라우드 연동되어 있으면 백그라운드에서 최신 동기화
+            if (getGoogleWebAppUrl()) {
+                pullFromGoogleCloud(false, false);
+            }
+
+            const schoolListContainer = document.getElementById('school-list');
+            let savedSchools = [];
+            try { savedSchools = JSON.parse(localStorage.getItem('robotSchools')) || []; } catch(e) {}
+            let activeSchools = savedSchools.filter(s => s !== "");
+
+            if (activeSchools.length === 0) {
+                alert("관리자 모드(⚙️)에서 출강 학교를 먼저 등록해주세요.");
+                return;
+            }
+            schoolListContainer.innerHTML = '';
+            activeSchools.forEach(school => {
+                schoolListContainer.innerHTML += `<button class="btn-school" onclick="loadStudentScreen('${school}')">${school}</button>`;
+            });
+            showScreen('screen-school');
+        }
+
+        function normalizeSchoolName(str) {
+            return (str || "").replace(/\s+/g, '').replace(/초등학교$/g, '').replace(/초$/g, '');
+        }
+
+        function getStudentsBySchool(schoolName) {
+            try {
+                const allStudents = JSON.parse(localStorage.getItem('robotStudents')) || [];
+                const targetNorm = normalizeSchoolName(schoolName);
+                if (!targetNorm) return [];
+
+                return allStudents.filter(s => {
+                    const stuNorm = normalizeSchoolName(s.school);
+                    if (!stuNorm) return false;
+                    return stuNorm === targetNorm || stuNorm.includes(targetNorm) || targetNorm.includes(stuNorm);
+                });
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function updateStudentProgressInStorage(studentObj) {
+            try {
+                let allStudents = JSON.parse(localStorage.getItem('robotStudents')) || [];
+                const targetKey = getStudentUniqueKey(studentObj);
+                const idx = allStudents.findIndex(s => getStudentUniqueKey(s) === targetKey);
+                if (idx !== -1) {
+                    allStudents[idx] = {
+                        school: studentObj.school,
+                        grade: studentObj.grade || 0,
+                        classNum: studentObj.classNum || 0,
+                        name: studentObj.name,
+                        savedLevelIdx: studentObj.savedLevelIdx || 0,
+                        legacyRobots: Array.isArray(studentObj.legacyRobots) ? studentObj.legacyRobots : []
+                    };
+                }
+                localStorage.setItem('robotStudents', JSON.stringify(allStudents));
+                markDataChanged();
+            } catch (e) {
+                console.error("진도 저장 실패", e);
+            }
+        }
+
+        function loadStudentScreen(schoolName) {
+            loadCurriculum();
+            currentSelectedSchool = schoolName;
+            currentStudentInfo = null;
+            currentStudentPhotos = [];
+            selectedLevelIdx = -1;
+            selectedRobotIdx = -1;
+
+            const searchInput = document.getElementById('student-search-input');
+            if (searchInput) searchInput.value = '';
+
+            document.getElementById('current-school-title').innerText = schoolName;
+            
+            let rawStudents = getStudentsBySchool(schoolName);
+            if (rawStudents.length === 0) {
+                alert(`${schoolName}에 등록된 학생이 없습니다.\n관리자 모드(⚙️)에서 학생을 추가하거나 엑셀(CSV) 명단을 업로드해주세요.`);
+                rawStudents = []; 
+            }
+
+            mockStudents = processStudentData(rawStudents);
+            renderStudentList();
+            
+            document.getElementById('student-detail-placeholder').style.display = 'block';
+            document.getElementById('student-detail-content').style.display = 'none';
+            showScreen('screen-student');
+        }
+
+        function processStudentData(students) {
+            students.forEach(s => {
+                s.grade = parseInt(s.grade, 10) || 0;
+                s.classNum = parseInt(s.classNum, 10) || 0;
+                if (!Array.isArray(s.legacyRobots)) s.legacyRobots = [];
+            });
+
+            students.sort((a, b) => {
+                const gA = a.grade > 0 ? a.grade : 99;
+                const gB = b.grade > 0 ? b.grade : 99;
+                if (gA !== gB) return gA - gB;
+                if (a.classNum !== b.classNum) return a.classNum - b.classNum;
+                return a.name.localeCompare(b.name);
+            });
+
+            let groupFreq = {};
+            students.forEach(s => {
+                const gk = `${s.grade}_${s.classNum}_${s.name}`;
+                groupFreq[gk] = (groupFreq[gk] || 0) + 1;
+            });
+            let groupIdx = {};
+
+            return students.map(s => {
+                const gk = `${s.grade}_${s.classNum}_${s.name}`;
+                let shortName = s.name;
+                if (groupFreq[gk] > 1) {
+                    groupIdx[gk] = (groupIdx[gk] || 0) + 1;
+                    shortName = s.name + String.fromCharCode(64 + groupIdx[gk]);
+                }
+                s.shortDisplayName = shortName;
+                if (s.grade > 0 && s.classNum > 0) {
+                    s.displayName = `${s.grade}-${s.classNum} ${shortName}`;
+                } else if (s.grade > 0) {
+                    s.displayName = `${s.grade}학년 ${shortName}`;
+                } else {
+                    s.displayName = shortName;
+                }
+                return s;
+            });
+        }
+
+        function renderStudentList() {
+            const container = document.getElementById('student-list-container');
+            const query = document.getElementById('student-search-input')?.value || "";
+            container.innerHTML = '';
+
+            if (mockStudents.length === 0) return;
+
+            const gradeBuckets = new Map();
+            let totalMatched = 0;
+
+            mockStudents.forEach((student, index) => {
+                if (!matchesNameOrChosung(student.name, query)) return;
+                totalMatched++;
+
+                const gKey = student.grade > 0 ? student.grade : 0;
+                if (!gradeBuckets.has(gKey)) {
+                    gradeBuckets.set(gKey, []);
+                }
+                gradeBuckets.get(gKey).push({ student, index });
+            });
+
+            if (totalMatched === 0) {
+                container.innerHTML = `
+                    <div style="text-align:center; padding:2rem 0.5rem; color:#888; font-size:1.1rem; font-weight:bold;">
+                        '${query}' 검색 결과가 없습니다.<br>
+                        <button class="btn-search-clear" style="margin-top:10px; padding:0.5rem 1rem;" onclick="clearStudentSearch()">전체 명단 보기</button>
+                    </div>
+                `;
+                return;
+            }
+
+            gradeBuckets.forEach((items, gKey) => {
+                const groupDiv = document.createElement('div');
+                groupDiv.className = 'grade-group';
+
+                const gradeTitle = gKey > 0 ? `📗 ${gKey}학년` : `📗 학년 미지정`;
+                const headerDiv = document.createElement('div');
+                headerDiv.className = 'grade-section-header';
+                headerDiv.innerHTML = `<span>${gradeTitle}</span><span class="grade-count">${items.length}명</span>`;
+                groupDiv.appendChild(headerDiv);
+
+                const gridDiv = document.createElement('div');
+                gridDiv.className = 'grade-student-grid';
+
+                items.forEach(({ student, index }) => {
+                    const isSelected = currentStudentInfo && getStudentUniqueKey(currentStudentInfo) === getStudentUniqueKey(student);
+                    const classTag = student.classNum > 0 ? `<span class="stu-class-tag">${student.classNum}반</span>` : '';
+
+                    const btn = document.createElement('button');
+                    btn.className = 'btn-student' + (isSelected ? ' selected' : '');
+                    btn.id = `stu-btn-${index}`;
+                    btn.innerHTML = `
+                        ${classTag}
+                        <span class="stu-name-txt">${student.shortDisplayName}</span>
+                    `;
+                    btn.onclick = () => selectStudent(index);
+                    gridDiv.appendChild(btn);
+                });
+
+                groupDiv.appendChild(gridDiv);
+                container.appendChild(groupDiv);
+            });
+        }
+
+        function hasPhotoForRobot(lIdx, rIdx) {
+            if (!curriculumData[lIdx]) return false;
+            const lvlName = stripOlloPrefix(curriculumData[lIdx].levelName);
+            const robName = curriculumData[lIdx].robots[rIdx];
+
+            return currentStudentPhotos.some(p => {
+                if (typeof p.levelIdx === 'number' && typeof p.robotIdx === 'number') {
+                    return p.levelIdx === lIdx && p.robotIdx === rIdx;
+                }
+                if (p.levelName && p.robotName) {
+                    return stripOlloPrefix(p.levelName) === lvlName && p.robotName === robName;
+                }
+                return p.level === (lIdx + 1) && p.robotCount === (rIdx + 1);
+            });
+        }
+
+        function hasLegacyForRobot(lIdx, rIdx) {
+            if (!currentStudentInfo || !Array.isArray(currentStudentInfo.legacyRobots)) return false;
+            return currentStudentInfo.legacyRobots.includes(`L${lIdx}_R${rIdx}`);
+        }
+
+        function isRobotCompleted(lIdx, rIdx) {
+            return hasPhotoForRobot(lIdx, rIdx) || hasLegacyForRobot(lIdx, rIdx);
+        }
+
+        function getCompletedCountForLevel(lIdx) {
+            if (!curriculumData[lIdx]) return 0;
+            const totalInLevel = curriculumData[lIdx].robots.length;
+            let count = 0;
+            for (let rIdx = 0; rIdx < totalInLevel; rIdx++) {
+                if (isRobotCompleted(lIdx, rIdx)) count++;
+            }
+            return count;
+        }
+
+        async function selectStudent(index) {
+            const student = mockStudents[index];
+            currentStudentInfo = student;
+
+            document.querySelectorAll('.btn-student').forEach(btn => btn.classList.remove('selected'));
+            const activeBtn = document.getElementById(`stu-btn-${index}`);
+            if (activeBtn) activeBtn.classList.add('selected');
+
+            document.getElementById('detail-name').innerText = student.shortDisplayName;
+            const gradeClassInfo = student.grade > 0
+                ? ` · ${student.grade}학년${student.classNum > 0 ? ' ' + student.classNum + '반' : ''}`
+                : '';
+            document.getElementById('detail-school').innerText = `${currentSelectedSchool}${gradeClassInfo}`;
+
+            try {
+                currentStudentPhotos = await getPhotosFromDB(currentSelectedSchool, student);
+            } catch (e) {
+                currentStudentPhotos = [];
+            }
+
+            if (curriculumData.length > 0) {
+                let initLvl = (typeof student.savedLevelIdx === 'number' && student.savedLevelIdx >= 0 && student.savedLevelIdx < curriculumData.length)
+                    ? student.savedLevelIdx : 0;
+                selectedLevelIdx = initLvl;
+                selectedRobotIdx = -1;
+            } else {
+                selectedLevelIdx = -1;
+                selectedRobotIdx = -1;
+            }
+
+            refreshStudentProgressUI();
+
+            document.getElementById('student-detail-placeholder').style.display = 'none';
+            document.getElementById('student-detail-content').style.display = 'block';
+        }
+
+        function refreshStudentProgressUI() {
+            renderStudentLevels();
+            renderStudentRobots();
+            updateProgressBars();
+            updateActionButtonsText();
+        }
+
+        function renderStudentLevels() {
+            const levelContainer = document.getElementById('student-level-list');
+            levelContainer.innerHTML = '';
+
+            if (curriculumData.length === 0) {
+                levelContainer.innerHTML = `<div style="grid-column: 1 / -1; color: #d32f2f; font-weight: bold;">⚠️ 관리자 모드(⚙️)에서 로봇 단계를 추가해주세요!</div>`;
+                return;
+            }
+
+            curriculumData.forEach((lvl, idx) => {
+                const doneCnt = getCompletedCountForLevel(idx);
+                const totalCnt = lvl.robots.length;
+                const isLevelCompleted = totalCnt > 0 && doneCnt >= totalCnt;
+                const cleanTitle = stripOlloPrefix(lvl.levelName);
+
+                const btn = document.createElement('button');
+                btn.className = 'btn-select-level'
+                    + (isLevelCompleted ? ' completed-level' : '')
+                    + (idx === selectedLevelIdx ? ' selected' : '');
+                btn.innerHTML = `
+                    <span class="lvl-title-txt">${isLevelCompleted ? '🏆 ' : ''}${cleanTitle}</span>
+                    <span class="lvl-count">${isLevelCompleted ? `완수! (${doneCnt}/${totalCnt})` : `완료 ${doneCnt}/${totalCnt}`}</span>
+                `;
+                btn.onclick = () => selectLevel(idx);
+                levelContainer.appendChild(btn);
+            });
+        }
+
+        function selectLevel(lIdx) {
+            selectedLevelIdx = lIdx;
+            selectedRobotIdx = -1;
+
+            if (currentStudentInfo) {
+                currentStudentInfo.savedLevelIdx = lIdx;
+                updateStudentProgressInStorage(currentStudentInfo);
+            }
+
+            refreshStudentProgressUI();
+        }
+
+        function renderStudentRobots() {
+            const box = document.getElementById('robot-selection-box');
+            const robotContainer = document.getElementById('student-robot-list');
+            robotContainer.innerHTML = '';
+
+            if (selectedLevelIdx < 0 || selectedLevelIdx >= curriculumData.length) {
+                box.style.display = 'none';
+                return;
+            }
+
+            box.style.display = 'block';
+            const currentLevelObj = curriculumData[selectedLevelIdx];
+            const robots = currentLevelObj.robots;
+
+            if (robots.length === 0) {
+                robotContainer.innerHTML = `<div style="grid-column: 1 / -1; color: #888;">이 단계에 등록된 예제 로봇이 없습니다. 관리자 모드에서 로봇을 추가해주세요.</div>`;
+                return;
+            }
+
+            robots.forEach((rName, rIdx) => {
+                const isPhotoCertified = hasPhotoForRobot(selectedLevelIdx, rIdx);
+                const isLegacyCertified = hasLegacyForRobot(selectedLevelIdx, rIdx);
+
+                let statusClass = '';
+                let statusLabel = '미인증';
+
+                if (isPhotoCertified) {
+                    statusClass = ' completed-photo';
+                    statusLabel = '✅ 사진인증';
+                } else if (isLegacyCertified) {
+                    statusClass = ' completed-legacy';
+                    statusLabel = '☑️ 기존이수';
+                }
+
+                const btn = document.createElement('button');
+                btn.className = 'btn-select-robot' 
+                    + statusClass
+                    + (rIdx === selectedRobotIdx ? ' selected' : '');
+                btn.innerHTML = `
+                    <span>${rIdx + 1}. ${rName}</span>
+                    <span class="robot-status-tag">${statusLabel}</span>
+                `;
+                btn.onclick = () => selectRobot(rIdx);
+                robotContainer.appendChild(btn);
+            });
+        }
+
+        function selectRobot(rIdx) {
+            selectedRobotIdx = rIdx;
+            renderStudentRobots();
+            updateActionButtonsText();
+        }
+
+        function updateActionButtonsText() {
+            const photoBtn = document.getElementById('btn-take-photo-action');
+            const photoLabel = document.getElementById('btn-take-photo-label');
+            const galleryLabel = document.getElementById('btn-gallery-label');
+
+            if (galleryLabel) {
+                galleryLabel.innerText = `내 앨범 (${currentStudentPhotos.length}장)`;
+            }
+
+            if (selectedLevelIdx >= 0 && selectedRobotIdx >= 0 && curriculumData[selectedLevelIdx]) {
+                const rName = curriculumData[selectedLevelIdx].robots[selectedRobotIdx];
+                photoBtn.classList.add('btn-camera-highlight');
+                photoLabel.innerText = `[${rName}] 촬영하기`;
+            } else {
+                photoBtn.classList.remove('btn-camera-highlight');
+                photoLabel.innerText = `로봇 촬영`;
+            }
+        }
+
+        function updateProgressBars() {
+            const labelCurrent = document.getElementById('label-current-level');
+            const textCurrent = document.getElementById('text-current-level');
+            const barCurrent = document.getElementById('bar-current-level');
+
+            const labelTotal = document.getElementById('label-total-level');
+            const textTotal = document.getElementById('text-total-level');
+            const barTotal = document.getElementById('bar-total-level');
+
+            let totalRobotsAllLevels = 0;
+            let totalCompletedAllLevels = 0;
+
+            for (let i = 0; i < curriculumData.length; i++) {
+                totalRobotsAllLevels += curriculumData[i].robots.length;
+                totalCompletedAllLevels += getCompletedCountForLevel(i);
+            }
+
+            const totalPercent = totalRobotsAllLevels > 0 ? Math.round((totalCompletedAllLevels / totalRobotsAllLevels) * 100) : 0;
+            labelTotal.innerText = `전체 마스터 진도율 (1~${curriculumData.length}단계 합산)`;
+            textTotal.innerText = `${totalCompletedAllLevels} / ${totalRobotsAllLevels} (${totalPercent}%)`;
+            barTotal.style.width = `${totalPercent}%`;
+            barTotal.innerText = `${totalPercent}%`;
+
+            if (selectedLevelIdx < 0 || selectedLevelIdx >= curriculumData.length) {
+                labelCurrent.innerText = `단계를 선택해주세요`;
+                textCurrent.innerText = `0 / 0 (0%)`;
+                barCurrent.style.width = `0%`;
+                barCurrent.innerText = `0%`;
+                return;
+            }
+
+            const currentLevelObj = curriculumData[selectedLevelIdx];
+            const currentLevelTotal = currentLevelObj.robots.length;
+            const currentCompletedCount = getCompletedCountForLevel(selectedLevelIdx);
+            const currentPercent = currentLevelTotal > 0 ? Math.round((currentCompletedCount / currentLevelTotal) * 100) : 0;
+
+            labelCurrent.innerText = `현재 [${stripOlloPrefix(currentLevelObj.levelName)}] 진도율`;
+            textCurrent.innerText = `${currentCompletedCount} / ${currentLevelTotal} (${currentPercent}%)`;
+            barCurrent.style.width = `${currentPercent}%`;
+            barCurrent.innerText = `${currentPercent}%`;
+        }
+
+        // ==========================================
+        // 📸 카메라 제어 로직
+        // ==========================================
+        function applyCameraMirrorUI() {
+            const video = document.getElementById('camera-stream');
+            const mirrorBtn = document.getElementById('btn-mirror-toggle');
+            if (video) {
+                video.style.transform = isCameraMirrored ? "scaleX(-1)" : "scaleX(1)";
+            }
+            if (mirrorBtn) {
+                mirrorBtn.innerText = isCameraMirrored ? "🪞 좌우반전: ON" : "🪞 좌우반전: OFF";
+            }
+        }
+
+        function toggleCameraMirror() {
+            isCameraMirrored = !isCameraMirrored;
+            localStorage.setItem('preferredCameraMirror', isCameraMirrored ? 'true' : 'false');
+            applyCameraMirrorUI();
+        }
+
+        async function refreshCameraDeviceList(activeTrackDeviceId = "") {
+            const selectEl = document.getElementById('camera-device-select');
+            if (!selectEl || !navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+
+            try {
+                const devices = await navigator.mediaDevices.enumerateDevices();
+                availableVideoDevices = devices.filter(d => d.kind === 'videoinput');
+
+                const savedDeviceId = activeTrackDeviceId || localStorage.getItem('preferredCameraDeviceId') || "";
+                selectEl.innerHTML = '';
+
+                if (availableVideoDevices.length === 0) {
+                    selectEl.innerHTML = `<option value="">연결된 카메라 없음</option>`;
+                    return;
+                }
+
+                availableVideoDevices.forEach((dev, idx) => {
+                    const opt = document.createElement('option');
+                    opt.value = dev.deviceId;
+                    opt.textContent = dev.label ? `🎥 ${dev.label}` : `🎥 카메라 장비 #${idx + 1}`;
+                    if (dev.deviceId && dev.deviceId === savedDeviceId) {
+                        opt.selected = true;
+                    }
+                    selectEl.appendChild(opt);
+                });
+            } catch (err) {}
+        }
+
+        async function openCameraScreen(explicitDeviceId = null) {
+            if (selectedLevelIdx < 0 || selectedRobotIdx < 0) {
+                alert("촬영하기 전에 먼저 [1️⃣ 단계]와 [2️⃣ 오늘 완성한 로봇 이름]을 선택해주세요!");
+                return;
+            }
+
+            const lvlName = stripOlloPrefix(curriculumData[selectedLevelIdx].levelName);
+            const robName = curriculumData[selectedLevelIdx].robots[selectedRobotIdx];
+            document.getElementById('camera-guide-title').innerText = `[${lvlName}] ${robName} 로봇과 함께 찍어보세요!`;
+
+            try {
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error("WebRTC 미지원");
+                stopCamera();
+
+                const targetDeviceId = explicitDeviceId !== null 
+                    ? explicitDeviceId 
+                    : localStorage.getItem('preferredCameraDeviceId');
+
+                let stream = null;
+
+                if (targetDeviceId) {
+                    try {
+                        stream = await navigator.mediaDevices.getUserMedia({
+                            video: { deviceId: { exact: targetDeviceId } },
+                            audio: false
+                        });
+                    } catch (deviceErr) {}
+                }
+
+                if (!stream) {
+                    try {
+                        stream = await navigator.mediaDevices.getUserMedia({
+                            video: { facingMode: currentFacingMode },
+                            audio: false
+                        });
+                    } catch (facingErr) {
+                        stream = await navigator.mediaDevices.getUserMedia({
+                            video: true,
+                            audio: false
+                        });
+                    }
+                }
+
+                videoStream = stream;
+                const video = document.getElementById('camera-stream');
+                video.srcObject = videoStream;
+
+                const videoTrack = videoStream.getVideoTracks()[0];
+                let activeDeviceId = "";
+                if (videoTrack && videoTrack.getSettings) {
+                    activeDeviceId = videoTrack.getSettings().deviceId || "";
+                    if (activeDeviceId) {
+                        localStorage.setItem('preferredCameraDeviceId', activeDeviceId);
+                    }
+                }
+
+                await refreshCameraDeviceList(activeDeviceId);
+                applyCameraMirrorUI();
+                showScreen('screen-camera');
+            } catch (err) {
+                document.getElementById('camera-fallback-input').click();
+            }
+        }
+
+        function onCameraSelectChange(newDeviceId) {
+            if (!newDeviceId) return;
+            localStorage.setItem('preferredCameraDeviceId', newDeviceId);
+            openCameraScreen(newDeviceId);
+        }
+        
+        async function switchCamera() {
+            if (availableVideoDevices.length >= 2) {
+                const currentId = localStorage.getItem('preferredCameraDeviceId') || "";
+                const curIdx = availableVideoDevices.findIndex(d => d.deviceId === currentId);
+                const nextIdx = (curIdx + 1) % availableVideoDevices.length;
+                const nextDevice = availableVideoDevices[nextIdx];
+                if (nextDevice && nextDevice.deviceId) {
+                    localStorage.setItem('preferredCameraDeviceId', nextDevice.deviceId);
+                    await openCameraScreen(nextDevice.deviceId);
+                    return;
+                }
+            }
+            localStorage.removeItem('preferredCameraDeviceId');
+            currentFacingMode = (currentFacingMode === "user") ? "environment" : "user";
+            openCameraScreen("");
+        }
+
+        function stopCamera() { if (videoStream) videoStream.getTracks().forEach(t => t.stop()); }
+
+        function processImageToCanvas(source, isVideo = false) {
+            const canvas = document.getElementById('camera-canvas');
+            const MAX_WIDTH = 800; 
+            
+            let sourceWidth = isVideo ? source.videoWidth : source.width;
+            let sourceHeight = isVideo ? source.videoHeight : source.height;
+            
+            let scale = MAX_WIDTH / sourceWidth;
+            if (scale > 1) scale = 1;
+            
+            canvas.width = sourceWidth * scale;
+            canvas.height = sourceHeight * scale;
+            
+            const ctx = canvas.getContext('2d');
+            
+            if (isVideo && isCameraMirrored) {
+                ctx.translate(canvas.width, 0); 
+                ctx.scale(-1, 1);
+            }
+            
+            ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
+            return canvas.toDataURL('image/jpeg', 0.85);
+        }
+
+        function showPreviewWithInfo() {
+            const lvlName = stripOlloPrefix(curriculumData[selectedLevelIdx]?.levelName || "");
+            const robName = curriculumData[selectedLevelIdx]?.robots[selectedRobotIdx] || "";
+            document.getElementById('preview-robot-info').innerText = `🤖 ${lvlName} - ${robName}`;
+            document.getElementById('preview-image').src = currentPhotoBase64;
+            showScreen('screen-preview');
+        }
+
+        function takeSnapshot() {
+            const video = document.getElementById('camera-stream');
+            currentPhotoBase64 = processImageToCanvas(video, true);
+            stopCamera(); 
+            showPreviewWithInfo();
+        }
+
+        function handleFallbackPhoto(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = e => {
+                const img = new Image();
+                img.onload = () => {
+                    currentPhotoBase64 = processImageToCanvas(img, false);
+                    showPreviewWithInfo();
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        async function savePhoto() {
+            if (!currentStudentInfo || !currentPhotoBase64) return;
+            
+            const submitBtn = document.getElementById('btn-save-photo-submit');
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.innerText = "저장 및 업로드 중...";
+            }
+
+            const lvlName = stripOlloPrefix(curriculumData[selectedLevelIdx]?.levelName || `${selectedLevelIdx + 1}단계`);
+            const robName = curriculumData[selectedLevelIdx]?.robots[selectedRobotIdx] || `${selectedRobotIdx + 1}번 로봇`;
+            const now = new Date();
+            const dateStr = getTodayDateString();
+            const photoId = Date.now();
+            const fileName = `${currentSelectedSchool}_${currentStudentInfo.displayName}_${lvlName}_${robName}_${dateStr}.jpg`.replace(/[\\/:*?"<>|\s]+/g, '_');
+
+            const newPhotoData = {
+                id: photoId,
+                school: currentSelectedSchool,
+                studentKey: getStudentUniqueKey(currentStudentInfo),
+                studentName: currentStudentInfo.displayName,
+                levelIdx: selectedLevelIdx,
+                robotIdx: selectedRobotIdx,
+                levelName: lvlName,
+                robotName: robName,
+                level: selectedLevelIdx + 1,
+                robotCount: selectedRobotIdx + 1,
+                date: now.toLocaleDateString(),
+                image: currentPhotoBase64 
+            };
+
+            try {
+                // 1. 구글 드라이브 연동 시 클라우드 업로드 먼저 수행
+                let cloudInfoMsg = "";
+                if (getGoogleWebAppUrl()) {
+                    const cloudRes = await uploadPhotoToGoogleDrive(newPhotoData, fileName);
+                    if (cloudRes && cloudRes.driveFileId) {
+                        newPhotoData.driveFileId = cloudRes.driveFileId;
+                        cloudInfoMsg = `\n☁️ 구글 드라이브 [로봇교실_인증사진] 폴더 저장 완료!`;
+                    } else {
+                        cloudInfoMsg = `\n⚠️ 구글 드라이브 전송 지연 (기기 내부 DB에는 안전 저장됨)`;
+                    }
+                }
+
+                // 2. 로컬 IndexedDB에도 저장
+                await addPhotoToDB(newPhotoData);
+                markDataChanged();
+
+                // 3. 로컬 파일 다운로드 옵션이 켜져 있으면 기기에도 저장
+                const savedLocationMsg = await saveActualFileToDevice(currentPhotoBase64, fileName);
+                const localInfoMsg = savedLocationMsg ? `\n📂 기기 저장 위치: ${savedLocationMsg}` : "";
+
+                currentStudentPhotos = await getPhotosFromDB(currentSelectedSchool, currentStudentInfo);
+                refreshStudentProgressUI();
+
+                alert(`🎉 [${lvlName} - ${robName}] 완성 인증 완료!\n진도율에 반영되었습니다.${cloudInfoMsg}${localInfoMsg}`);
+                showScreen('screen-student'); 
+            } catch(error) {
+                console.error("저장 에러:", error);
+                alert("사진 저장에 실패했습니다.");
+            } finally {
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.innerText = "저장하기 (완성 인증)";
+                }
+            }
+        }
+
+        async function openGalleryScreen() {
+            if (!currentStudentInfo) return;
+            
+            document.getElementById('gallery-header-title').innerText = `🤖 ${currentStudentInfo.displayName}의 로봇 앨범 🤖`;
+            const gridContainer = document.getElementById('gallery-grid-container');
+            gridContainer.innerHTML = '';
+
+            try {
+                currentStudentPhotos = await getPhotosFromDB(currentSelectedSchool, currentStudentInfo);
+
+                if (currentStudentPhotos.length === 0) {
+                    gridContainer.innerHTML = `
+                        <div style="grid-column: span 3; text-align: center; padding: 40px; font-size: 1.5rem; color: #999; line-height: 1.6;">
+                            아직 인증된 사진이 없어요!<br>
+                            단계와 로봇을 선택한 뒤 📸 촬영 버튼을 눌러보세요.
+                        </div>
+                    `;
+                } else {
+                    currentStudentPhotos.forEach(photo => {
+                        const itemDiv = document.createElement('div');
+                        itemDiv.className = 'gallery-item';
+                        
+                        const cleanLvl = stripOlloPrefix(photo.levelName || `${photo.level}단계`);
+                        const badgeText = photo.robotName 
+                            ? `${cleanLvl} · ${photo.robotName}` 
+                            : `${photo.level}-${photo.robotCount}`;
+                        const infoText = photo.robotName 
+                            ? `[${cleanLvl}] ${photo.robotName}` 
+                            : `${photo.level}단계 ${photo.robotCount}번째 로봇`;
+
+                        itemDiv.onclick = () => openPhotoModal(photo.id, photo.image, photo.date, infoText);
+                        
+                        const img = document.createElement('img');
+                        img.src = photo.image;
+                        img.referrerPolicy = "no-referrer";
+                        
+                        const badge = document.createElement('div');
+                        badge.className = 'gallery-badge';
+                        badge.innerText = badgeText;
+                        
+                        itemDiv.appendChild(img);
+                        itemDiv.appendChild(badge);
+                        gridContainer.appendChild(itemDiv);
+                    });
+                }
+                showScreen('screen-gallery');
+            } catch (error) {
+                alert("갤러리를 불러오지 못했습니다.");
+            }
+        }
+
+        function openPhotoModal(photoId, imgSrc, dateText, infoText) {
+            currentModalPhotoId = photoId;
+            const modalImg = document.getElementById('modal-display-img');
+            modalImg.referrerPolicy = "no-referrer";
+            modalImg.src = imgSrc;
+            document.getElementById('modal-display-info').innerHTML = `${dateText}<br><b>${infoText}</b>`;
+            document.getElementById('photo-modal').classList.add('active');
+        }
+
+        function closePhotoModal() {
+            currentModalPhotoId = null;
+            document.getElementById('photo-modal').classList.remove('active');
+        }
+
+        async function deleteCurrentModalPhoto() {
+            if (currentModalPhotoId === null) return;
+            if (!confirm("이 사진을 앨범에서 삭제하시겠습니까?\n(삭제하면 해당 로봇의 사진 완성 인증도 함께 취소됩니다)")) return;
+
+            const targetId = currentModalPhotoId;
+            try {
+                await deletePhotoFromDB(targetId);
+                await deletePhotoFromGoogleDrive(targetId);
+                markDataChanged();
+                closePhotoModal();
+                await openGalleryScreen();
+                refreshStudentProgressUI();
+            } catch (e) {
+                alert("사진 삭제 중 오류가 발생했습니다.");
+            }
+        }
+
+        window.onload = initApp;
+    </script>
+</body>
+</html>
