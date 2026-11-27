@@ -858,6 +858,61 @@
             border-color: #FFBC0D;
             box-shadow: 0 0 0 4px rgba(255, 188, 13, 0.65);
         }
+        /* ✨ 창작 단계 전용 스타일 */
+        .btn-select-level.creative-level-btn {
+            background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+            border-color: #f59e0b;
+        }
+        .btn-select-level.creative-level-btn .lvl-title-txt {
+            color: #b45309;
+        }
+        .btn-select-level.creative-level-btn .lvl-count {
+            color: #d97706;
+        }
+        .btn-select-level.creative-level-btn.selected {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            border-color: #b45309;
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.4);
+        }
+        .btn-select-level.creative-level-btn.selected .lvl-title-txt,
+        .btn-select-level.creative-level-btn.selected .lvl-count {
+            color: #ffffff;
+        }
+        .creative-work-card {
+            background: #fffbeb;
+            border: 2px solid #fbbf24;
+            border-radius: 14px;
+            padding: 0.9rem 0.6rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.15s;
+        }
+        .creative-work-card:active {
+            transform: scale(0.96);
+        }
+        .creative-work-card .cw-title {
+            font-size: 1rem;
+            font-weight: 800;
+            color: #92400e;
+            word-break: keep-all;
+        }
+        .creative-work-card .cw-date {
+            font-size: 0.75rem;
+            color: #b45309;
+        }
+        .creative-work-card .cw-badge {
+            font-size: 0.75rem;
+            background: #f59e0b;
+            color: #fff;
+            padding: 1px 7px;
+            border-radius: 10px;
+            font-weight: bold;
+        }
 
         .robot-btn-grid {
             display: grid;
@@ -1312,6 +1367,22 @@
                         <div class="robot-btn-grid" id="student-robot-list"></div>
                     </div>
 
+                    <!-- ✨ 창작 파트 전용 박스 (창작 선택 시 표시) -->
+                    <div class="selection-box" id="creative-selection-box" style="display: none; border: 2px solid #f59e0b; background: #fffdf5;">
+                        <div class="selection-title">
+                            <span style="color:#b45309;">✨ 나만의 창작 로봇 만들기!</span>
+                            <span style="font-size:0.9rem; color:#d97706; font-weight:bold;" id="creative-count-badge">누적 창작: 0개</span>
+                        </div>
+                        <div class="selection-subtitle" style="color:#78350f;">
+                            💡 나만의 창작 로봇을 완성했다면 아래 <b>[📸 창작 로봇 촬영하기]</b> 버튼을 눌러 사진을 찍으세요! 촬영 완료 시 내 진도표와 앨범에 자동으로 추가됩니다.
+                        </div>
+                        <div style="margin-bottom: 0.9rem; display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
+                            <input type="text" id="creative-robot-title-input" placeholder="창작 로봇 이름 입력 (비워두면 '창작 로봇 1호'로 자동 저장)" style="flex:1; min-width:200px; padding:0.75rem; font-size:1rem; font-weight:bold; border:2px solid #fbbf24; border-radius:10px; outline:none; background:#fff; user-select:text; -webkit-user-select:text;">
+                        </div>
+                        <div style="font-size:0.92rem; font-weight:bold; color:#92400e; margin-bottom:0.5rem;">🏆 지금까지 완성한 내 창작 로봇 목록 (터치 시 사진 보기):</div>
+                        <div class="robot-btn-grid" id="student-creative-list"></div>
+                    </div>
+
                     <div class="progress-section">
                         <div class="progress-box">
                             <div class="progress-label">
@@ -1330,6 +1401,13 @@
                             </div>
                             <div class="progress-track">
                                 <div class="progress-fill total" id="bar-total-level" style="width: 0%;">0%</div>
+                            </div>
+                        </div>
+
+                        <div class="progress-box" id="creative-progress-row" style="margin-top:0.8rem; padding-top:0.8rem; border-top:1px dashed #e2e8f0;">
+                            <div class="progress-label">
+                                <span style="color:#b45309;">✨ 나만의 창작 로봇 인증</span>
+                                <span style="color:#d97706;" id="text-creative-progress">총 0개 완성</span>
                             </div>
                         </div>
                     </div>
@@ -1429,6 +1507,7 @@
         let availableVideoDevices = [];
         let isCameraMirrored = localStorage.getItem('preferredCameraMirror') !== 'false';
 
+        const CREATIVE_LEVEL_IDX = -99;
         let selectedLevelIdx = -1;
         let selectedRobotIdx = -1;
         let curriculumData = [];
@@ -2166,7 +2245,7 @@
             const allPhotos = await getAllPhotosFromDB();
             const totalRobotsAll = curriculumData.reduce((acc, l) => acc + l.robots.length, 0);
 
-            let csvRows = ["\uFEFF학교명,학년,반,이름,부,현재단계,완료로봇수,전체로봇수,전체진도율(%)"];
+            let csvRows = ["\uFEFF학교명,학년,반,이름,부,현재단계,완료로봇수,창작완성수,전체로봇수,전체진도율(%)"];
 
             allStudents.forEach(stu => {
                 const sNorm = normalizeSchoolName(stu.school);
@@ -2184,6 +2263,7 @@
                     lvl.robots.forEach((rName, rIdx) => {
                         const legacyDone = Array.isArray(stu.legacyRobots) && stu.legacyRobots.includes(`L${lIdx}_R${rIdx}`);
                         const photoDone = stuPhotos.some(p => {
+                            if (isCreativePhoto(p)) return false;
                             if (typeof p.levelIdx === 'number' && typeof p.robotIdx === 'number') return p.levelIdx === lIdx && p.robotIdx === rIdx;
                             return stripOlloPrefix(p.levelName) === stripOlloPrefix(lvl.levelName) && p.robotName === rName;
                         });
@@ -2191,12 +2271,14 @@
                     });
                 });
 
-                const curLvlIdx = (typeof stu.savedLevelIdx === 'number' && curriculumData[stu.savedLevelIdx]) ? stu.savedLevelIdx : 0;
-                const curLvlName = curriculumData[curLvlIdx] ? curriculumData[curLvlIdx].levelName : "1단계";
+                const creativeCnt = stuPhotos.filter(p => isCreativePhoto(p)).length;
+                const curLvlName = stu.savedLevelIdx === CREATIVE_LEVEL_IDX
+                    ? "창작"
+                    : ((typeof stu.savedLevelIdx === 'number' && curriculumData[stu.savedLevelIdx]) ? curriculumData[stu.savedLevelIdx].levelName : "1단계");
                 const pct = totalRobotsAll > 0 ? Math.round((completedCnt / totalRobotsAll) * 100) : 0;
                 const sessTxt = normalizeSessionLabel(stu.session);
 
-                csvRows.push(`"${stu.school}","${stu.grade || ''}","${stu.classNum || ''}","${stu.name}","${sessTxt}","${curLvlName}",${completedCnt},${totalRobotsAll},${pct}`);
+                csvRows.push(`"${stu.school}","${stu.grade || ''}","${stu.classNum || ''}","${stu.name}","${sessTxt}","${curLvlName}",${completedCnt},${creativeCnt},${totalRobotsAll},${pct}`);
             });
 
             const blob = new Blob([csvRows.join('\n')], { type: 'text/csv;charset=utf-8' });
@@ -3540,12 +3622,23 @@
             });
         }
 
+        function isCreativePhoto(p) {
+            return p && (p.levelIdx === CREATIVE_LEVEL_IDX || p.isCreative === true || stripOlloPrefix(p.levelName) === "창작");
+        }
+
+        function getCreativePhotosForCurrentStudent() {
+            return currentStudentPhotos
+                .filter(p => isCreativePhoto(p))
+                .sort((a, b) => a.id - b.id);
+        }
+
         function hasPhotoForRobot(lIdx, rIdx) {
             if (!curriculumData[lIdx]) return false;
             const lvlName = stripOlloPrefix(curriculumData[lIdx].levelName);
             const robName = curriculumData[lIdx].robots[rIdx];
 
             return currentStudentPhotos.some(p => {
+                if (isCreativePhoto(p)) return false;
                 if (typeof p.levelIdx === 'number' && typeof p.robotIdx === 'number') {
                     return p.levelIdx === lIdx && p.robotIdx === rIdx;
                 }
@@ -3596,7 +3689,10 @@
                 currentStudentPhotos = [];
             }
 
-            if (curriculumData.length > 0) {
+            if (student.savedLevelIdx === CREATIVE_LEVEL_IDX) {
+                selectedLevelIdx = CREATIVE_LEVEL_IDX;
+                selectedRobotIdx = -1;
+            } else if (curriculumData.length > 0) {
                 let initLvl = (typeof student.savedLevelIdx === 'number' && student.savedLevelIdx >= 0 && student.savedLevelIdx < curriculumData.length)
                     ? student.savedLevelIdx : 0;
                 selectedLevelIdx = initLvl;
@@ -3645,6 +3741,18 @@
                 btn.onclick = () => selectLevel(idx);
                 levelContainer.appendChild(btn);
             });
+
+            // ✨ 창작 단계 버튼 추가
+            const creativeCount = getCreativePhotosForCurrentStudent().length;
+            const creativeBtn = document.createElement('button');
+            creativeBtn.className = 'btn-select-level creative-level-btn'
+                + (selectedLevelIdx === CREATIVE_LEVEL_IDX ? ' selected' : '');
+            creativeBtn.innerHTML = `
+                <span class="lvl-title-txt">✨ 창작</span>
+                <span class="lvl-count">${creativeCount > 0 ? `${creativeCount}개 완성` : '자유 창작'}</span>
+            `;
+            creativeBtn.onclick = () => selectLevel(CREATIVE_LEVEL_IDX);
+            levelContainer.appendChild(creativeBtn);
         }
 
         function selectLevel(lIdx) {
@@ -3661,8 +3769,20 @@
 
         function renderStudentRobots() {
             const box = document.getElementById('robot-selection-box');
+            const creativeBox = document.getElementById('creative-selection-box');
             const robotContainer = document.getElementById('student-robot-list');
             robotContainer.innerHTML = '';
+
+            if (selectedLevelIdx === CREATIVE_LEVEL_IDX) {
+                box.style.display = 'none';
+                if (creativeBox) {
+                    creativeBox.style.display = 'block';
+                    renderCreativeRobotList();
+                }
+                return;
+            }
+
+            if (creativeBox) creativeBox.style.display = 'none';
 
             if (selectedLevelIdx < 0 || selectedLevelIdx >= curriculumData.length) {
                 box.style.display = 'none';
@@ -3706,6 +3826,34 @@
             });
         }
 
+        function renderCreativeRobotList() {
+            const listEl = document.getElementById('student-creative-list');
+            const badgeEl = document.getElementById('creative-count-badge');
+            if (!listEl) return;
+
+            const creativePhotos = getCreativePhotosForCurrentStudent();
+            if (badgeEl) badgeEl.innerText = `누적 창작: ${creativePhotos.length}개`;
+
+            if (creativePhotos.length === 0) {
+                listEl.innerHTML = `<div style="grid-column: 1 / -1; color: #92400e; background:#fef3c7; padding:0.9rem; border-radius:10px; text-align:center; font-size:0.92rem;">아직 등록된 창작 로봇이 없어요! 위 칸에 이름을 적거나 바로 아래 <b>[📸 창작 로봇 촬영하기]</b> 버튼을 눌러 첫 작품을 등록해보세요!</div>`;
+                return;
+            }
+
+            listEl.innerHTML = '';
+            creativePhotos.forEach((photo, idx) => {
+                const title = photo.robotName || `창작 로봇 ${idx + 1}호`;
+                const card = document.createElement('div');
+                card.className = 'creative-work-card';
+                card.onclick = () => openPhotoModal(photo.id, photo.image, photo.date, `[✨ 창작] ${title}`);
+                card.innerHTML = `
+                    <span class="cw-title">✨ ${idx + 1}. ${title}</span>
+                    <span class="cw-date">${photo.date || ''}</span>
+                    <span class="cw-badge">✅ 사진인증 완료</span>
+                `;
+                listEl.appendChild(card);
+            });
+        }
+
         function selectRobot(rIdx) {
             selectedRobotIdx = rIdx;
             renderStudentRobots();
@@ -3721,7 +3869,10 @@
                 galleryLabel.innerText = `내 앨범 (${currentStudentPhotos.length}장)`;
             }
 
-            if (selectedLevelIdx >= 0 && selectedRobotIdx >= 0 && curriculumData[selectedLevelIdx]) {
+            if (selectedLevelIdx === CREATIVE_LEVEL_IDX) {
+                photoBtn.classList.add('btn-camera-highlight');
+                photoLabel.innerText = `창작 로봇 촬영하기`;
+            } else if (selectedLevelIdx >= 0 && selectedRobotIdx >= 0 && curriculumData[selectedLevelIdx]) {
                 const rName = curriculumData[selectedLevelIdx].robots[selectedRobotIdx];
                 photoBtn.classList.add('btn-camera-highlight');
                 photoLabel.innerText = `[${rName}] 촬영하기`;
@@ -3739,6 +3890,7 @@
             const labelTotal = document.getElementById('label-total-level');
             const textTotal = document.getElementById('text-total-level');
             const barTotal = document.getElementById('bar-total-level');
+            const creativeProgText = document.getElementById('text-creative-progress');
 
             let totalRobotsAllLevels = 0;
             let totalCompletedAllLevels = 0;
@@ -3748,11 +3900,24 @@
                 totalCompletedAllLevels += getCompletedCountForLevel(i);
             }
 
+            const creativeCount = getCreativePhotosForCurrentStudent().length;
+            if (creativeProgText) {
+                creativeProgText.innerText = `총 ${creativeCount}개 완성 (진도표 자동 합산)`;
+            }
+
             const totalPercent = totalRobotsAllLevels > 0 ? Math.round((totalCompletedAllLevels / totalRobotsAllLevels) * 100) : 0;
-            labelTotal.innerText = `전체 마스터 진도율 (1~${curriculumData.length}단계 합산)`;
+            labelTotal.innerText = `전체 마스터 진도율 (1~${curriculumData.length}단계 합산${creativeCount > 0 ? ` + 창작 ${creativeCount}개` : ''})`;
             textTotal.innerText = `${totalCompletedAllLevels} / ${totalRobotsAllLevels} (${totalPercent}%)`;
             barTotal.style.width = `${totalPercent}%`;
             barTotal.innerText = `${totalPercent}%`;
+
+            if (selectedLevelIdx === CREATIVE_LEVEL_IDX) {
+                labelCurrent.innerText = `현재 [✨ 창작] 활동 현황`;
+                textCurrent.innerText = `누적 ${creativeCount}개 완성!`;
+                barCurrent.style.width = creativeCount > 0 ? `100%` : `0%`;
+                barCurrent.innerText = `${creativeCount}개`;
+                return;
+            }
 
             if (selectedLevelIdx < 0 || selectedLevelIdx >= curriculumData.length) {
                 labelCurrent.innerText = `단계를 선택해주세요`;
@@ -3821,14 +3986,23 @@
             } catch (err) {}
         }
 
+        function getPendingCreativeRobotName() {
+            const inputEl = document.getElementById('creative-robot-title-input');
+            const typed = inputEl ? inputEl.value.trim() : "";
+            if (typed) return typed;
+            const nextNum = getCreativePhotosForCurrentStudent().length + 1;
+            return `창작 로봇 ${nextNum}호`;
+        }
+
         async function openCameraScreen(explicitDeviceId = null) {
-            if (selectedLevelIdx < 0 || selectedRobotIdx < 0) {
+            const isCreative = (selectedLevelIdx === CREATIVE_LEVEL_IDX);
+            if (!isCreative && (selectedLevelIdx < 0 || selectedRobotIdx < 0)) {
                 alert("촬영하기 전에 먼저 [1️⃣ 단계]와 [2️⃣ 오늘 완성한 로봇 이름]을 선택해주세요!");
                 return;
             }
 
-            const lvlName = stripOlloPrefix(curriculumData[selectedLevelIdx].levelName);
-            const robName = curriculumData[selectedLevelIdx].robots[selectedRobotIdx];
+            const lvlName = isCreative ? "창작" : stripOlloPrefix(curriculumData[selectedLevelIdx].levelName);
+            const robName = isCreative ? getPendingCreativeRobotName() : curriculumData[selectedLevelIdx].robots[selectedRobotIdx];
             document.getElementById('camera-guide-title').innerText = `[${lvlName}] ${robName} 로봇과 함께 찍어보세요!`;
 
             try {
@@ -3935,8 +4109,9 @@
         }
 
         function showPreviewWithInfo() {
-            const lvlName = stripOlloPrefix(curriculumData[selectedLevelIdx]?.levelName || "");
-            const robName = curriculumData[selectedLevelIdx]?.robots[selectedRobotIdx] || "";
+            const isCreative = (selectedLevelIdx === CREATIVE_LEVEL_IDX);
+            const lvlName = isCreative ? "✨ 창작" : stripOlloPrefix(curriculumData[selectedLevelIdx]?.levelName || "");
+            const robName = isCreative ? getPendingCreativeRobotName() : (curriculumData[selectedLevelIdx]?.robots[selectedRobotIdx] || "");
             document.getElementById('preview-robot-info').innerText = `🤖 ${lvlName} - ${robName}`;
             document.getElementById('preview-image').src = currentPhotoBase64;
             showScreen('screen-preview');
@@ -3973,8 +4148,10 @@
                 submitBtn.innerText = "저장 및 업로드 중...";
             }
 
-            const lvlName = stripOlloPrefix(curriculumData[selectedLevelIdx]?.levelName || `${selectedLevelIdx + 1}단계`);
-            const robName = curriculumData[selectedLevelIdx]?.robots[selectedRobotIdx] || `${selectedRobotIdx + 1}번 로봇`;
+            const isCreative = (selectedLevelIdx === CREATIVE_LEVEL_IDX);
+            const creativeNextIdx = isCreative ? getCreativePhotosForCurrentStudent().length : selectedRobotIdx;
+            const lvlName = isCreative ? "창작" : stripOlloPrefix(curriculumData[selectedLevelIdx]?.levelName || `${selectedLevelIdx + 1}단계`);
+            const robName = isCreative ? getPendingCreativeRobotName() : (curriculumData[selectedLevelIdx]?.robots[selectedRobotIdx] || `${selectedRobotIdx + 1}번 로봇`);
             const now = new Date();
             const dateStr = getTodayDateString();
             const photoId = Date.now();
@@ -3985,12 +4162,13 @@
                 school: currentSelectedSchool,
                 studentKey: getStudentUniqueKey(currentStudentInfo),
                 studentName: currentStudentInfo.displayName,
+                isCreative: isCreative,
                 levelIdx: selectedLevelIdx,
-                robotIdx: selectedRobotIdx,
+                robotIdx: creativeNextIdx,
                 levelName: lvlName,
                 robotName: robName,
-                level: selectedLevelIdx + 1,
-                robotCount: selectedRobotIdx + 1,
+                level: isCreative ? 0 : (selectedLevelIdx + 1),
+                robotCount: creativeNextIdx + 1,
                 date: now.toLocaleDateString(),
                 image: currentPhotoBase64 
             };
@@ -4016,10 +4194,15 @@
                 const savedLocationMsg = await saveActualFileToDevice(currentPhotoBase64, fileName);
                 const localInfoMsg = savedLocationMsg ? `\n📂 기기 저장 위치: ${savedLocationMsg}` : "";
 
+                if (isCreative) {
+                    const cInput = document.getElementById('creative-robot-title-input');
+                    if (cInput) cInput.value = '';
+                }
+
                 currentStudentPhotos = await getPhotosFromDB(currentSelectedSchool, currentStudentInfo);
                 refreshStudentProgressUI();
 
-                alert(`🎉 [${lvlName} - ${robName}] 완성 인증 완료!\n진도율에 반영되었습니다.${cloudInfoMsg}${localInfoMsg}`);
+                alert(`🎉 [${lvlName} - ${robName}] 완성 인증 완료!\n${isCreative ? '학생 진도표 및 창작 목록에 추가되었습니다.' : '진도율에 반영되었습니다.'}${cloudInfoMsg}${localInfoMsg}`);
                 showScreen('screen-student'); 
             } catch(error) {
                 console.error("저장 에러:", error);
