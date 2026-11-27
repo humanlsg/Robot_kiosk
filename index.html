@@ -1164,7 +1164,7 @@
                     <button class="btn-edit-level" style="background:#e8f5e9; color:#2e7d32; border-color:#81c784;" onclick="downloadStudentTemplateCSV()">📥 학교·학생 등록 양식(.csv) 다운로드</button>
                 </div>
                 <p>
-                    • 위 <b>[📥 학교·학생 등록 양식(.csv) 다운로드]</b> 버튼을 눌러 양식을 받은 뒤, 엑셀에서 <b>[학교명, 학년, 반, 이름]</b> 4칸 순서로 채워 저장 후 아래에서 올려주세요.<br>
+                    • 위 <b>[📥 학교·학생 등록 양식(.csv) 다운로드]</b> 버튼을 눌러 양식을 받은 뒤, 엑셀에서 <b>[학교명, 학년, 반, 이름, 부]</b> 5칸 순서로 채워 저장 후 아래에서 올려주세요. (예: <code>동평초, 3, 2, 홍길동, 1부</code> 또는 <code>1</code>)<br>
                     • <b>학교별 누적 등록 및 진도 보존:</b> 학교별로 CSV 파일을 따로 올려도 다른 학교 명단은 지워지지 않고 누적되며, 기존 학생의 진도 내역도 그대로 유지됩니다.
                 </p>
                 <input type="file" id="csv-file-input" accept=".csv" style="margin-bottom: 12px;">
@@ -1182,14 +1182,18 @@
                         <select id="admin-prog-school-select" class="admin-select" onchange="onAdminProgSchoolChange()">
                             <option value="">🏫 학교 선택</option>
                         </select>
-                        <input type="text" id="admin-prog-search" class="admin-select" style="flex:1; min-width:150px;" placeholder="🔍 학생 이름 또는 초성 검색 (예: ㄱㄷㅇ)" oninput="renderAdminProgStudentList()">
+                        <select id="admin-prog-session-filter" class="admin-select" onchange="renderAdminProgStudentList()">
+                            <option value="">⏰ 전체 부</option>
+                        </select>
+                        <input type="text" id="admin-prog-search" class="admin-select" style="flex:1; min-width:140px;" placeholder="🔍 학생 이름 또는 초성 검색 (예: ㄱㄷㅇ)" oninput="renderAdminProgStudentList()">
                     </div>
 
                     <div class="admin-add-student-bar">
                         <span style="font-weight:bold; font-size:0.95rem; color:#166534;">➕ 개별 등록:</span>
-                        <input type="number" id="admin-new-stu-grade" min="1" max="6" placeholder="학년" style="width:72px; text-align:center;">
-                        <input type="number" id="admin-new-stu-class" min="1" max="20" placeholder="반" style="width:72px; text-align:center;">
-                        <input type="text" id="admin-new-stu-name" placeholder="학생 이름 입력" style="flex:1; min-width:120px;" onkeypress="if(event.key==='Enter') adminAddSingleStudent()">
+                        <input type="number" id="admin-new-stu-grade" min="1" max="6" placeholder="학년" style="width:65px; text-align:center;">
+                        <input type="number" id="admin-new-stu-class" min="1" max="20" placeholder="반" style="width:65px; text-align:center;">
+                        <input type="text" id="admin-new-stu-session" placeholder="몇부 (예: 1부)" style="width:95px; text-align:center;">
+                        <input type="text" id="admin-new-stu-name" placeholder="학생 이름 입력" style="flex:1; min-width:110px;" onkeypress="if(event.key==='Enter') adminAddSingleStudent()">
                         <button class="btn-add-single-stu" onclick="adminAddSingleStudent()">+ 학생 개별 추가</button>
                     </div>
 
@@ -1269,6 +1273,7 @@
                 </div>
 
                 <div class="search-box-wrap">
+                    <div id="student-session-filter-bar" style="display:none; gap:5px; flex-wrap:wrap; margin-bottom:0.5rem;"></div>
                     <div class="search-input-row">
                         <input type="text" id="student-search-input" placeholder="🔍 이름 또는 초성 검색 (예: ㄱㄷㅇ)" oninput="onStudentSearchInput()">
                         <button class="btn-search-clear" onclick="clearStudentSearch()">전체보기</button>
@@ -2161,7 +2166,7 @@
             const allPhotos = await getAllPhotosFromDB();
             const totalRobotsAll = curriculumData.reduce((acc, l) => acc + l.robots.length, 0);
 
-            let csvRows = ["\uFEFF학교명,학년,반,이름,현재단계,완료로봇수,전체로봇수,전체진도율(%)"];
+            let csvRows = ["\uFEFF학교명,학년,반,이름,부,현재단계,완료로봇수,전체로봇수,전체진도율(%)"];
 
             allStudents.forEach(stu => {
                 const sNorm = normalizeSchoolName(stu.school);
@@ -2189,8 +2194,9 @@
                 const curLvlIdx = (typeof stu.savedLevelIdx === 'number' && curriculumData[stu.savedLevelIdx]) ? stu.savedLevelIdx : 0;
                 const curLvlName = curriculumData[curLvlIdx] ? curriculumData[curLvlIdx].levelName : "1단계";
                 const pct = totalRobotsAll > 0 ? Math.round((completedCnt / totalRobotsAll) * 100) : 0;
+                const sessTxt = normalizeSessionLabel(stu.session);
 
-                csvRows.push(`"${stu.school}","${stu.grade || ''}","${stu.classNum || ''}","${stu.name}","${curLvlName}",${completedCnt},${totalRobotsAll},${pct}`);
+                csvRows.push(`"${stu.school}","${stu.grade || ''}","${stu.classNum || ''}","${stu.name}","${sessTxt}","${curLvlName}",${completedCnt},${totalRobotsAll},${pct}`);
             });
 
             const blob = new Blob([csvRows.join('\n')], { type: 'text/csv;charset=utf-8' });
@@ -2663,15 +2669,22 @@
         // ==========================================
         // 📊 CSV 파일 업로드
         // ==========================================
+        function normalizeSessionLabel(val) {
+            const raw = String(val ?? "").trim();
+            if (!raw) return "";
+            if (/^\d+$/.test(raw)) return `${raw}부`;
+            return raw;
+        }
+
         function getStudentUniqueKey(stu) {
             const sNorm = normalizeSchoolName(stu.school);
             const g = stu.grade || 0;
             const c = stu.classNum || 0;
-            return `${sNorm}__${g}__${c}__${stu.name}`;
+            const sess = normalizeSessionLabel(stu.session);
+            return sess ? `${sNorm}__${g}__${c}__${stu.name}__${sess}` : `${sNorm}__${g}__${c}__${stu.name}`;
         }
 
         function downloadStudentTemplateCSV() {
-            // 현재 등록된 학교가 있으면 첫 번째 학교명을 예시로 넣어주고, 없으면 '동평초'를 예시로 제공
             let exampleSchool = "동평초";
             try {
                 const savedSchools = JSON.parse(localStorage.getItem('robotSchools')) || [];
@@ -2680,14 +2693,13 @@
             } catch (e) {}
 
             const templateLines = [
-                "학교명,학년,반,이름",
-                `${exampleSchool},3,2,홍길동`,
-                `${exampleSchool},4,1,김철수`,
-                "상리초,2,3,이영희"
+                "학교명,학년,반,이름,부",
+                `${exampleSchool},3,2,홍길동,1부`,
+                `${exampleSchool},4,1,김철수,1부`,
+                `${exampleSchool},2,3,이영희,2부`
             ];
 
-            // 한글 깨짐 방지를 위해 UTF-8 BOM(﻿) 포함
-            const csvContent = "﻿" + templateLines.join("\r\n");
+            const csvContent = "\uFEFF" + templateLines.join("\r\n");
             const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
             const url = URL.createObjectURL(blob);
 
@@ -2734,9 +2746,11 @@
             let existingStudents = [];
             try { existingStudents = JSON.parse(localStorage.getItem('robotStudents')) || []; } catch (e) {}
             const existingMapByFullKey = {};
+            const existingMapByBaseKey = {};
             const existingMapByNameKey = {};
             existingStudents.forEach(s => {
                 existingMapByFullKey[getStudentUniqueKey(s)] = s;
+                existingMapByBaseKey[`${normalizeSchoolName(s.school)}__${s.grade || 0}__${s.classNum || 0}__${s.name}`] = s;
                 existingMapByNameKey[`${normalizeSchoolName(s.school)}__${s.name}`] = s;
             });
 
@@ -2758,6 +2772,7 @@
                 let grade = 0;
                 let classNum = 0;
                 let name = "";
+                let session = "";
 
                 const col1Digits = cols[1].replace(/[^0-9]/g, '');
                 if (cols.length >= 4 && col1Digits !== "") {
@@ -2765,6 +2780,9 @@
                     const col2Digits = cols[2].replace(/[^0-9]/g, '');
                     classNum = parseInt(col2Digits, 10) || 0;
                     name = cols[3];
+                    if (cols.length >= 5 && cols[4]) {
+                        session = normalizeSessionLabel(cols[4]);
+                    }
                 } else if (cols.length === 3 && col1Digits !== "") {
                     grade = parseInt(col1Digits, 10) || 0;
                     name = cols[2];
@@ -2774,17 +2792,19 @@
 
                 if (!name || ["이름", "학생이름", "성명"].includes(name)) continue;
 
-                const tempObj = { school, grade, classNum, name };
+                const tempObj = { school, grade, classNum, name, session };
                 const fullKey = getStudentUniqueKey(tempObj);
+                const baseKey = `${normalizeSchoolName(school)}__${grade}__${classNum}__${name}`;
                 const nameKey = `${normalizeSchoolName(school)}__${name}`;
 
-                const prevRecord = existingMapByFullKey[fullKey] || existingMapByNameKey[nameKey];
+                const prevRecord = existingMapByFullKey[fullKey] || existingMapByBaseKey[baseKey] || existingMapByNameKey[nameKey];
 
                 newStudents.push({
                     school: school,
                     grade: grade,
                     classNum: classNum,
                     name: name,
+                    session: session,
                     savedLevelIdx: prevRecord && typeof prevRecord.savedLevelIdx === 'number' ? prevRecord.savedLevelIdx : 0,
                     legacyRobots: prevRecord && Array.isArray(prevRecord.legacyRobots) ? prevRecord.legacyRobots : []
                 });
@@ -2872,9 +2892,28 @@
             onAdminProgSchoolChange();
         }
 
+        function updateAdminProgSessionOptions() {
+            const sessSelect = document.getElementById('admin-prog-session-filter');
+            if (!sessSelect) return;
+            const students = getAdminProgStudents();
+            const sessions = [...new Set(students.map(s => normalizeSessionLabel(s.session)).filter(Boolean))].sort();
+            const prevVal = sessSelect.value;
+            sessSelect.innerHTML = `<option value="">⏰ 전체 부</option>`;
+            sessions.forEach(sec => {
+                const opt = document.createElement('option');
+                opt.value = sec;
+                opt.textContent = sec;
+                sessSelect.appendChild(opt);
+            });
+            if (prevVal && sessions.includes(prevVal)) {
+                sessSelect.value = prevVal;
+            }
+        }
+
         function onAdminProgSchoolChange() {
             adminProgSelectedStuIdx = -1;
             document.getElementById('admin-prog-editor').style.display = 'none';
+            updateAdminProgSessionOptions();
             renderAdminProgStudentList();
         }
 
@@ -2894,10 +2933,12 @@
 
             const gradeInput = document.getElementById('admin-new-stu-grade');
             const classInput = document.getElementById('admin-new-stu-class');
+            const sessionInput = document.getElementById('admin-new-stu-session');
             const nameInput = document.getElementById('admin-new-stu-name');
 
             const grade = parseInt(gradeInput.value, 10) || 0;
             const classNum = parseInt(classInput.value, 10) || 0;
+            const session = normalizeSessionLabel(sessionInput ? sessionInput.value : "");
             const name = (nameInput.value || "").trim();
 
             if (!name) {
@@ -2914,13 +2955,14 @@
                 grade: grade,
                 classNum: classNum,
                 name: name,
+                session: session,
                 savedLevelIdx: 0,
                 legacyRobots: []
             };
 
             const newKey = getStudentUniqueKey(newStuObj);
             if (allStudents.some(s => getStudentUniqueKey(s) === newKey)) {
-                alert(`이미 [${schoolName}]에 동일한 학년·반·이름(${name})으로 등록된 학생이 있습니다.`);
+                alert(`이미 [${schoolName}]에 동일한 학년·반·부·이름(${name})으로 등록된 학생이 있습니다.`);
                 return;
             }
 
@@ -2932,6 +2974,7 @@
             const searchEl = document.getElementById('admin-prog-search');
             if (searchEl) searchEl.value = '';
 
+            updateAdminProgSessionOptions();
             const updatedList = getAdminProgStudents();
             const addedIdx = updatedList.findIndex(s => getStudentUniqueKey(s) === newKey);
             if (addedIdx !== -1) {
@@ -2983,9 +3026,9 @@
             const stu = students[adminProgSelectedStuIdx];
             if (!stu) return;
 
-            const currentInfoStr = `${stu.grade || ''}, ${stu.classNum || ''}, ${stu.name}`;
+            const currentInfoStr = `${stu.grade || ''}, ${stu.classNum || ''}, ${stu.name}, ${normalizeSessionLabel(stu.session)}`;
             const inputStr = prompt(
-                `학생의 [학년, 반, 이름]을 쉼표(,)로 구분하여 수정하세요:\n(예: 3, 2, 강동윤)`,
+                `학생의 [학년, 반, 이름, 몇부]를 쉼표(,)로 구분하여 수정하세요:\n(예: 3, 2, 강동윤, 1부)`,
                 currentInfoStr
             );
             if (inputStr === null) return;
@@ -2994,15 +3037,17 @@
             let newGrade = stu.grade || 0;
             let newClass = stu.classNum || 0;
             let newName = stu.name;
+            let newSession = normalizeSessionLabel(stu.session);
 
             if (parts.length >= 3) {
                 newGrade = parseInt(parts[0].replace(/[^0-9]/g, ''), 10) || 0;
                 newClass = parseInt(parts[1].replace(/[^0-9]/g, ''), 10) || 0;
                 newName = parts[2];
+                newSession = parts.length >= 4 ? normalizeSessionLabel(parts[3]) : "";
             } else if (parts.length === 1 && parts[0]) {
                 newName = parts[0];
             } else {
-                alert("형식이 올바르지 않습니다. [학년, 반, 이름] 순서로 입력해주세요.");
+                alert("형식이 올바르지 않습니다. [학년, 반, 이름, 몇부] 순서로 입력해주세요.");
                 return;
             }
 
@@ -3021,10 +3066,12 @@
             allStudents[targetIdx].grade = newGrade;
             allStudents[targetIdx].classNum = newClass;
             allStudents[targetIdx].name = newName;
+            allStudents[targetIdx].session = newSession;
 
             localStorage.setItem('robotStudents', JSON.stringify(allStudents));
             markDataChanged();
 
+            updateAdminProgSessionOptions();
             const updatedKey = getStudentUniqueKey(allStudents[targetIdx]);
             const updatedList = getAdminProgStudents();
             const newSelectedIdx = updatedList.findIndex(s => getStudentUniqueKey(s) === updatedKey);
@@ -3037,6 +3084,7 @@
         function renderAdminProgStudentList() {
             const listEl = document.getElementById('admin-prog-student-list');
             const schoolName = document.getElementById('admin-prog-school-select')?.value || "";
+            const sessionFilter = document.getElementById('admin-prog-session-filter')?.value || "";
             const query = document.getElementById('admin-prog-search')?.value || "";
             if (!listEl) return;
 
@@ -3055,6 +3103,8 @@
             let matchCount = 0;
 
             students.forEach((stu, idx) => {
+                const stuSess = normalizeSessionLabel(stu.session);
+                if (sessionFilter && stuSess !== sessionFilter) return;
                 if (!matchesNameOrChosung(stu.name, query)) return;
                 matchCount++;
 
@@ -3062,13 +3112,14 @@
                 const lvlIdx = (typeof stu.savedLevelIdx === 'number' && stu.savedLevelIdx >= 0 && stu.savedLevelIdx < curriculumData.length) ? stu.savedLevelIdx : 0;
                 const lvlName = curriculumData[lvlIdx] ? curriculumData[lvlIdx].levelName : '1단계';
                 const gradeClassTxt = stu.grade > 0 ? `${stu.grade}학년 ${stu.classNum > 0 ? stu.classNum + '반' : ''}` : '학년미지정';
+                const sessBadge = stuSess ? ` · ${stuSess}` : '';
 
                 const btn = document.createElement('div');
                 btn.className = 'btn-admin-stu' + (idx === adminProgSelectedStuIdx ? ' selected' : '');
                 btn.onclick = () => selectAdminProgStudent(idx);
                 btn.innerHTML = `
                     <button class="btn-admin-stu-del-x" title="이 학생 삭제" onclick="adminDeleteStudentByIndex(${idx}, event)">✕</button>
-                    <small>${gradeClassTxt}</small>
+                    <small>${gradeClassTxt}${sessBadge}</small>
                     <span>${stu.shortDisplayName || stu.name}</span>
                     <small style="color:#1d4ed8;">${lvlName} · 이수 ${legacyCount}개</small>
                 `;
@@ -3104,7 +3155,8 @@
 
             editor.style.display = 'block';
             const gradeClassTxt = stu.grade > 0 ? `${stu.grade}학년 ${stu.classNum > 0 ? stu.classNum + '반 ' : ''}` : '';
-            document.getElementById('admin-prog-selected-title').innerText = `👦 ${gradeClassTxt}${stu.name} (${stu.school})`;
+            const sessTxt = normalizeSessionLabel(stu.session) ? `[${normalizeSessionLabel(stu.session)}] ` : '';
+            document.getElementById('admin-prog-selected-title').innerText = `👦 ${sessTxt}${gradeClassTxt}${stu.name} (${stu.school})`;
 
             const totalAll = curriculumData.reduce((acc, l) => acc + l.robots.length, 0);
             const legacyCnt = Array.isArray(stu.legacyRobots) ? stu.legacyRobots.length : 0;
@@ -3311,6 +3363,7 @@
                         grade: studentObj.grade || 0,
                         classNum: studentObj.classNum || 0,
                         name: studentObj.name,
+                        session: normalizeSessionLabel(studentObj.session),
                         savedLevelIdx: studentObj.savedLevelIdx || 0,
                         legacyRobots: Array.isArray(studentObj.legacyRobots) ? studentObj.legacyRobots : []
                     };
@@ -3322,6 +3375,32 @@
             }
         }
 
+        let currentSelectedSessionFilter = "";
+
+        function renderStudentSessionFilterBar() {
+            const bar = document.getElementById('student-session-filter-bar');
+            if (!bar) return;
+            const sessions = [...new Set(mockStudents.map(s => normalizeSessionLabel(s.session)).filter(Boolean))].sort();
+            if (sessions.length === 0) {
+                bar.style.display = 'none';
+                bar.innerHTML = '';
+                return;
+            }
+            bar.style.display = 'flex';
+            let html = `<button class="btn-chosung" style="padding:0.35rem 0.65rem; ${currentSelectedSessionFilter === '' ? 'background:#005BAC; color:#fff; border-color:#005BAC;' : ''}" onclick="setStudentSessionFilter('')">전체부</button>`;
+            sessions.forEach(sec => {
+                const isAct = currentSelectedSessionFilter === sec;
+                html += `<button class="btn-chosung" style="padding:0.35rem 0.65rem; ${isAct ? 'background:#005BAC; color:#fff; border-color:#005BAC;' : ''}" onclick="setStudentSessionFilter('${sec}')">${sec}</button>`;
+            });
+            bar.innerHTML = html;
+        }
+
+        function setStudentSessionFilter(sec) {
+            currentSelectedSessionFilter = sec;
+            renderStudentSessionFilterBar();
+            renderStudentList();
+        }
+
         function loadStudentScreen(schoolName) {
             loadCurriculum();
             currentSelectedSchool = schoolName;
@@ -3329,6 +3408,7 @@
             currentStudentPhotos = [];
             selectedLevelIdx = -1;
             selectedRobotIdx = -1;
+            currentSelectedSessionFilter = "";
 
             const searchInput = document.getElementById('student-search-input');
             if (searchInput) searchInput.value = '';
@@ -3342,6 +3422,7 @@
             }
 
             mockStudents = processStudentData(rawStudents);
+            renderStudentSessionFilterBar();
             renderStudentList();
             
             document.getElementById('student-detail-placeholder').style.display = 'block';
@@ -3353,6 +3434,7 @@
             students.forEach(s => {
                 s.grade = parseInt(s.grade, 10) || 0;
                 s.classNum = parseInt(s.classNum, 10) || 0;
+                s.session = normalizeSessionLabel(s.session);
                 if (!Array.isArray(s.legacyRobots)) s.legacyRobots = [];
             });
 
@@ -3401,6 +3483,7 @@
             let totalMatched = 0;
 
             mockStudents.forEach((student, index) => {
+                if (currentSelectedSessionFilter && normalizeSessionLabel(student.session) !== currentSelectedSessionFilter) return;
                 if (!matchesNameOrChosung(student.name, query)) return;
                 totalMatched++;
 
@@ -3414,8 +3497,8 @@
             if (totalMatched === 0) {
                 container.innerHTML = `
                     <div style="text-align:center; padding:2rem 0.5rem; color:#888; font-size:1.1rem; font-weight:bold;">
-                        '${query}' 검색 결과가 없습니다.<br>
-                        <button class="btn-search-clear" style="margin-top:10px; padding:0.5rem 1rem;" onclick="clearStudentSearch()">전체 명단 보기</button>
+                        '${query || currentSelectedSessionFilter}' 검색 결과가 없습니다.<br>
+                        <button class="btn-search-clear" style="margin-top:10px; padding:0.5rem 1rem;" onclick="currentSelectedSessionFilter=''; renderStudentSessionFilterBar(); clearStudentSearch();">전체 명단 보기</button>
                     </div>
                 `;
                 return;
@@ -3436,7 +3519,10 @@
 
                 items.forEach(({ student, index }) => {
                     const isSelected = currentStudentInfo && getStudentUniqueKey(currentStudentInfo) === getStudentUniqueKey(student);
-                    const classTag = student.classNum > 0 ? `<span class="stu-class-tag">${student.classNum}반</span>` : '';
+                    const subParts = [];
+                    if (student.classNum > 0) subParts.push(`${student.classNum}반`);
+                    if (student.session) subParts.push(student.session);
+                    const classTag = subParts.length > 0 ? `<span class="stu-class-tag">${subParts.join(' · ')}</span>` : '';
 
                     const btn = document.createElement('button');
                     btn.className = 'btn-student' + (isSelected ? ' selected' : '');
@@ -3501,7 +3587,8 @@
             const gradeClassInfo = student.grade > 0
                 ? ` · ${student.grade}학년${student.classNum > 0 ? ' ' + student.classNum + '반' : ''}`
                 : '';
-            document.getElementById('detail-school').innerText = `${currentSelectedSchool}${gradeClassInfo}`;
+            const sessionInfo = student.session ? ` · ${student.session}` : '';
+            document.getElementById('detail-school').innerText = `${currentSelectedSchool}${gradeClassInfo}${sessionInfo}`;
 
             try {
                 currentStudentPhotos = await getPhotosFromDB(currentSelectedSchool, student);
