@@ -995,8 +995,45 @@
         #screen-camera { background: #000; color: #fff; }
         .video-container { width: 90%; max-width: 500px; aspect-ratio: 3/4; background: #222; border-radius: 20px; overflow: hidden; display: flex; justify-content: center; align-items: center; position: relative; margin-bottom: 1.2rem; }
         #camera-stream { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+        .countdown-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.35);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 20;
+            pointer-events: none;
+        }
+        .countdown-overlay.active {
+            display: flex;
+        }
+        .countdown-number {
+            font-size: 8.5rem;
+            font-weight: 900;
+            color: #FFBC0D;
+            text-shadow: 0 6px 24px rgba(0, 0, 0, 0.85), 0 0 0 4px rgba(0,0,0,0.4);
+            line-height: 1;
+            animation: popCount 0.85s ease-out;
+        }
+        .countdown-subtext {
+            margin-top: 12px;
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: #ffffff;
+            background: rgba(0, 0, 0, 0.65);
+            padding: 6px 18px;
+            border-radius: 20px;
+        }
+        @keyframes popCount {
+            0% { transform: scale(1.45); opacity: 0.4; }
+            35% { transform: scale(0.95); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
         .btn-capture { background-color: #FFBC0D; color: #000; font-size: 2rem; font-weight: bold; padding: 1rem 3rem; border-radius: 50px; border: none; cursor: pointer; display: flex; align-items: center; gap: 10px; }
         .btn-capture:active { transform: scale(0.95); }
+        .btn-capture.counting { background-color: #ef4444; color: #fff; }
 
         .preview-container { width: 90%; max-width: 600px; background: #ffffff; padding: 2rem; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); text-align: center; margin-bottom: 60px; }
         .preview-container h2 { font-size: 1.6rem; margin-bottom: 0.5rem; }
@@ -1444,9 +1481,13 @@
         <h2 id="camera-guide-title" style="margin-bottom: 12px; text-align: center; font-size: 1.4rem;">화면을 보고 사진을 찍어보세요!</h2>
         <div class="video-container">
             <video id="camera-stream" autoplay playsinline></video>
+            <div id="camera-countdown-overlay" class="countdown-overlay">
+                <div id="camera-countdown-number" class="countdown-number">5</div>
+                <div class="countdown-subtext">🤖 로봇과 함께 포즈를 잡아주세요!</div>
+            </div>
         </div>
-        <button class="btn-capture" onclick="takeSnapshot()">
-            <span class="icon">📸</span> 찰칵!
+        <button class="btn-capture" id="btn-camera-capture" onclick="handleCaptureButtonClick()">
+            <span class="icon">📸</span> 5초 뒤 찰칵!
         </button>
         <div class="bottom-nav">
             <div class="btn-nav" onclick="stopCamera(); showScreen('screen-student')">⬅️</div>
@@ -4054,6 +4095,7 @@
                 await refreshCameraDeviceList(activeDeviceId);
                 applyCameraMirrorUI();
                 showScreen('screen-camera');
+                startFiveSecondCountdown();
             } catch (err) {
                 document.getElementById('camera-fallback-input').click();
             }
@@ -4082,7 +4124,76 @@
             openCameraScreen("");
         }
 
-        function stopCamera() { if (videoStream) videoStream.getTracks().forEach(t => t.stop()); }
+        let cameraCountdownTimer = null;
+        let isCountingDown = false;
+
+        function clearCameraCountdown() {
+            if (cameraCountdownTimer) {
+                clearInterval(cameraCountdownTimer);
+                cameraCountdownTimer = null;
+            }
+            isCountingDown = false;
+            const overlay = document.getElementById('camera-countdown-overlay');
+            if (overlay) overlay.classList.remove('active');
+            const capBtn = document.getElementById('btn-camera-capture');
+            if (capBtn) {
+                capBtn.classList.remove('counting');
+                capBtn.innerHTML = `<span class="icon">📸</span> 5초 뒤 찰칵!`;
+            }
+        }
+
+        function startFiveSecondCountdown() {
+            clearCameraCountdown();
+            isCountingDown = true;
+            let remaining = 5;
+
+            const overlay = document.getElementById('camera-countdown-overlay');
+            const numEl = document.getElementById('camera-countdown-number');
+            const capBtn = document.getElementById('btn-camera-capture');
+
+            if (numEl) {
+                numEl.innerText = String(remaining);
+                numEl.style.animation = 'none';
+                void numEl.offsetWidth;
+                numEl.style.animation = 'popCount 0.85s ease-out';
+            }
+            if (overlay) overlay.classList.add('active');
+            if (capBtn) {
+                capBtn.classList.add('counting');
+                capBtn.innerHTML = `<span class="icon">✖</span> 카운트 취소 (${remaining}초)`;
+            }
+
+            cameraCountdownTimer = setInterval(() => {
+                remaining--;
+                if (remaining > 0) {
+                    if (numEl) {
+                        numEl.innerText = String(remaining);
+                        numEl.style.animation = 'none';
+                        void numEl.offsetWidth;
+                        numEl.style.animation = 'popCount 0.85s ease-out';
+                    }
+                    if (capBtn) {
+                        capBtn.innerHTML = `<span class="icon">✖</span> 카운트 취소 (${remaining}초)`;
+                    }
+                } else {
+                    clearCameraCountdown();
+                    takeSnapshot();
+                }
+            }, 1000);
+        }
+
+        function handleCaptureButtonClick() {
+            if (isCountingDown) {
+                clearCameraCountdown();
+            } else {
+                startFiveSecondCountdown();
+            }
+        }
+
+        function stopCamera() {
+            clearCameraCountdown();
+            if (videoStream) videoStream.getTracks().forEach(t => t.stop());
+        }
 
         function processImageToCanvas(source, isVideo = false) {
             const canvas = document.getElementById('camera-canvas');
