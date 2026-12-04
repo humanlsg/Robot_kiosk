@@ -1639,8 +1639,8 @@
                     <button class="btn-edit-level" style="background:#e8f5e9; color:#2e7d32; border-color:#81c784;" onclick="downloadStudentTemplateCSV()">📥 학교·학생 등록 양식(.csv) 다운로드</button>
                 </div>
                 <p>
-                    • 위 <b>[📥 학교·학생 등록 양식(.csv) 다운로드]</b> 버튼을 눌러 양식을 받은 뒤, 엑셀에서 <b>[학교명, 학년, 반, 이름, 부]</b> 5칸 순서로 채워 저장 후 아래에서 올려주세요. (예: <code>동평초, 3, 2, 홍길동, 1부</code> 또는 <code>1</code>)<br>
-                    • <b>학교별 누적 등록 및 진도 보존:</b> 학교별로 CSV 파일을 따로 올려도 다른 학교 명단은 지워지지 않고 누적되며, 기존 학생의 진도 내역도 그대로 유지됩니다.
+                    • 위 <b>[📥 학교·학생 등록 양식(.csv) 다운로드]</b> 버튼을 눌러 양식을 받은 뒤, 엑셀에서 <b>[학교명, 학년, 반, 번호, 이름, 부]</b> 6칸 순서로 채워 저장 후 아래에서 올려주세요. (예: <code>동평초, 3, 2, 15, 홍길동, 1부</code>)<br>
+                    • <b>중복 자동 배제 및 동명이인 확인:</b> 기존에 등록된 학생과 <b>학교·학년·반·번호·이름이 모두 같으면 자동으로 배제</b>되며, 이름만 같은 <b>동명이인</b>이 있으면 추가할지 먼저 물어봅니다.
                 </p>
                 <input type="file" id="csv-file-input" accept=".csv" style="margin-bottom: 12px;">
                 <button class="btn-save btn-upload" onclick="uploadCSV()">엑셀 데이터 불러오기</button>
@@ -1665,10 +1665,11 @@
 
                     <div class="admin-add-student-bar">
                         <span style="font-weight:bold; font-size:0.95rem; color:#166534;">➕ 개별 등록:</span>
-                        <input type="number" id="admin-new-stu-grade" min="1" max="6" placeholder="학년" style="width:65px; text-align:center;">
-                        <input type="number" id="admin-new-stu-class" min="1" max="20" placeholder="반" style="width:65px; text-align:center;">
-                        <input type="text" id="admin-new-stu-session" placeholder="몇부 (예: 1부)" style="width:95px; text-align:center;">
-                        <input type="text" id="admin-new-stu-name" placeholder="학생 이름 입력" style="flex:1; min-width:110px;" onkeypress="if(event.key==='Enter') adminAddSingleStudent()">
+                        <input type="number" id="admin-new-stu-grade" min="1" max="6" placeholder="학년" style="width:60px; text-align:center;">
+                        <input type="number" id="admin-new-stu-class" min="1" max="20" placeholder="반" style="width:60px; text-align:center;">
+                        <input type="number" id="admin-new-stu-num" min="1" max="50" placeholder="번호" style="width:60px; text-align:center;">
+                        <input type="text" id="admin-new-stu-session" placeholder="몇부 (예: 1부)" style="width:90px; text-align:center;">
+                        <input type="text" id="admin-new-stu-name" placeholder="학생 이름 입력" style="flex:1; min-width:105px;" onkeypress="if(event.key==='Enter') adminAddSingleStudent()">
                         <button class="btn-add-single-stu" onclick="adminAddSingleStudent()">+ 학생 개별 추가</button>
                     </div>
 
@@ -2736,7 +2737,7 @@
             const allPhotos = await getAllPhotosFromDB();
             const totalRobotsAll = curriculumData.reduce((acc, l) => acc + l.robots.length, 0);
 
-            let csvRows = ["\uFEFF학교명,학년,반,이름,부,교구구매대상,교구비신청여부,출석수,결석수,보강수,현재단계,완료로봇수,창작완성수,전체로봇수,전체진도율(%)"];
+            let csvRows = ["\uFEFF학교명,학년,반,번호,이름,부,교구구매대상,교구비신청여부,출석수,결석수,보강수,현재단계,완료로봇수,창작완성수,전체로봇수,전체진도율(%)"];
 
             allStudents.forEach(stu => {
                 const sNorm = normalizeSchoolName(stu.school);
@@ -2775,7 +2776,7 @@
                 const mkpCnt = logs.filter(v => v === '보강').length;
                 const needKitTxt = stu.needKitPurchase ? "대상(O)" : "-";
                 const feeStatus = !stu.needKitPurchase ? "-" : (stu.materialFeeApplied ? `신청완료(${stu.materialFeeDate || 'O'})` : "미신청");
-                csvRows.push(`"${stu.school}","${stu.grade || ''}","${stu.classNum || ''}","${stu.name}","${sessTxt}","${needKitTxt}","${feeStatus}",${attCnt},${absCnt},${mkpCnt},"${curLvlName}",${completedCnt},${creativeCnt},${totalRobotsAll},${pct}`);
+                csvRows.push(`"${stu.school}","${stu.grade || ''}","${stu.classNum || ''}","${stu.studentNum || ''}","${stu.name}","${sessTxt}","${needKitTxt}","${feeStatus}",${attCnt},${absCnt},${mkpCnt},"${curLvlName}",${completedCnt},${creativeCnt},${totalRobotsAll},${pct}`);
             });
 
             const blob = new Blob([csvRows.join('\n')], { type: 'text/csv;charset=utf-8' });
@@ -3303,12 +3304,27 @@
             return raw;
         }
 
-        function getStudentUniqueKey(stu) {
+        function getStudentExactIdentityKey(stu) {
             const sNorm = normalizeSchoolName(stu.school);
-            const g = stu.grade || 0;
-            const c = stu.classNum || 0;
+            const g = parseInt(stu.grade, 10) || 0;
+            const c = parseInt(stu.classNum, 10) || 0;
+            const n = parseInt(stu.studentNum, 10) || 0;
+            const name = (stu.name || "").trim();
+            return `${sNorm}__${g}__${c}__${n}__${name}`;
+        }
+
+        function getStudentUniqueKey(stu) {
+            const base = getStudentExactIdentityKey(stu);
             const sess = normalizeSessionLabel(stu.session);
-            return sess ? `${sNorm}__${g}__${c}__${stu.name}__${sess}` : `${sNorm}__${g}__${c}__${stu.name}`;
+            return sess ? `${base}__${sess}` : base;
+        }
+
+        function formatStudentGradeClassNum(stu) {
+            const parts = [];
+            if ((parseInt(stu.grade, 10) || 0) > 0) parts.push(`${stu.grade}학년`);
+            if ((parseInt(stu.classNum, 10) || 0) > 0) parts.push(`${stu.classNum}반`);
+            if ((parseInt(stu.studentNum, 10) || 0) > 0) parts.push(`${stu.studentNum}번`);
+            return parts.length > 0 ? parts.join(' ') : '학년·반·번호 미지정';
         }
 
         function downloadStudentTemplateCSV() {
@@ -3320,10 +3336,10 @@
             } catch (e) {}
 
             const templateLines = [
-                "학교명,학년,반,이름,부",
-                `${exampleSchool},3,2,홍길동,1부`,
-                `${exampleSchool},4,1,김철수,1부`,
-                `${exampleSchool},2,3,이영희,2부`
+                "학교명,학년,반,번호,이름,부",
+                `${exampleSchool},3,2,5,홍길동,1부`,
+                `${exampleSchool},4,1,12,김철수,1부`,
+                `${exampleSchool},2,3,8,이영희,2부`
             ];
 
             const csvContent = "\uFEFF" + templateLines.join("\r\n");
@@ -3372,17 +3388,19 @@
             
             let existingStudents = [];
             try { existingStudents = JSON.parse(localStorage.getItem('robotStudents')) || []; } catch (e) {}
-            const existingMapByFullKey = {};
-            const existingMapByBaseKey = {};
-            const existingMapByNameKey = {};
+
+            // 기존 학생들을 정확 일치 키(학교+학년+반+번호+이름) 및 동명이인(학교+이름) 맵으로 색인
+            const exactKeySet = new Set();
+            const sameNameMap = new Map();
             existingStudents.forEach(s => {
-                existingMapByFullKey[getStudentUniqueKey(s)] = s;
-                existingMapByBaseKey[`${normalizeSchoolName(s.school)}__${s.grade || 0}__${s.classNum || 0}__${s.name}`] = s;
-                existingMapByNameKey[`${normalizeSchoolName(s.school)}__${s.name}`] = s;
+                exactKeySet.add(getStudentExactIdentityKey(s));
+                const nk = `${normalizeSchoolName(s.school)}__${(s.name || "").trim()}`;
+                if (!sameNameMap.has(nk)) sameNameMap.set(nk, []);
+                sameNameMap.get(nk).push(s);
             });
 
             const rows = text.split('\n');
-            let newStudents = [];
+            let parsedCandidates = [];
             
             for (let i = 0; i < rows.length; i++) {
                 const row = rows[i].trim();
@@ -3398,13 +3416,26 @@
 
                 let grade = 0;
                 let classNum = 0;
+                let studentNum = 0;
                 let name = "";
                 let session = "";
 
                 const col1Digits = cols[1].replace(/[^0-9]/g, '');
-                if (cols.length >= 4 && col1Digits !== "") {
+                const col2Digits = cols.length >= 3 ? cols[2].replace(/[^0-9]/g, '') : '';
+                const col3Digits = cols.length >= 4 ? cols[3].replace(/[^0-9]/g, '') : '';
+
+                if (cols.length >= 5 && col1Digits !== "" && col2Digits !== "" && col3Digits !== "" && !/^[0-9]+$/.test(cols[4])) {
+                    // 6칸 형식: [학교명, 학년, 반, 번호, 이름, 부(선택)]
                     grade = parseInt(col1Digits, 10) || 0;
-                    const col2Digits = cols[2].replace(/[^0-9]/g, '');
+                    classNum = parseInt(col2Digits, 10) || 0;
+                    studentNum = parseInt(col3Digits, 10) || 0;
+                    name = cols[4];
+                    if (cols.length >= 6 && cols[5]) {
+                        session = normalizeSessionLabel(cols[5]);
+                    }
+                } else if (cols.length >= 4 && col1Digits !== "") {
+                    // 기존 5칸/4칸 형식: [학교명, 학년, 반, 이름, 부(선택)]
+                    grade = parseInt(col1Digits, 10) || 0;
                     classNum = parseInt(col2Digits, 10) || 0;
                     name = cols[3];
                     if (cols.length >= 5 && cols[4]) {
@@ -3419,72 +3450,103 @@
 
                 if (!name || ["이름", "학생이름", "성명"].includes(name)) continue;
 
-                const tempObj = { school, grade, classNum, name, session };
-                const fullKey = getStudentUniqueKey(tempObj);
-                const baseKey = `${normalizeSchoolName(school)}__${grade}__${classNum}__${name}`;
-                const nameKey = `${normalizeSchoolName(school)}__${name}`;
-
-                const prevRecord = existingMapByFullKey[fullKey] || existingMapByBaseKey[baseKey] || existingMapByNameKey[nameKey];
-
-                newStudents.push({
+                parsedCandidates.push({
                     school: school,
                     grade: grade,
                     classNum: classNum,
+                    studentNum: studentNum,
                     name: name,
                     session: session,
-                    savedLevelIdx: prevRecord && typeof prevRecord.savedLevelIdx === 'number' ? prevRecord.savedLevelIdx : 0,
-                    legacyRobots: prevRecord && Array.isArray(prevRecord.legacyRobots) ? prevRecord.legacyRobots : [],
-                    attendanceLogs: (prevRecord && prevRecord.attendanceLogs && typeof prevRecord.attendanceLogs === 'object') ? prevRecord.attendanceLogs : {},
-                    needKitPurchase: Boolean(prevRecord && prevRecord.needKitPurchase),
-                    materialFeeApplied: Boolean(prevRecord && prevRecord.materialFeeApplied),
-                    materialFeeDate: (prevRecord && prevRecord.materialFeeDate) ? prevRecord.materialFeeDate : "",
-                    materialFeeNextMonth: (prevRecord && prevRecord.materialFeeNextMonth) ? prevRecord.materialFeeNextMonth : ""
+                    savedLevelIdx: 0,
+                    legacyRobots: [],
+                    attendanceLogs: {},
+                    needKitPurchase: false,
+                    materialFeeApplied: false,
+                    materialFeeDate: "",
+                    materialFeeNextMonth: ""
                 });
             }
 
-            if (newStudents.length > 0) {
-                // 새로 업로드된 CSV에 포함된 학교 목록 파악
-                const uploadedSchoolNorms = new Set(newStudents.map(s => normalizeSchoolName(s.school)));
+            if (parsedCandidates.length === 0) {
+                alert("데이터를 읽지 못했습니다. 엑셀에서 [학교명, 학년, 반, 번호, 이름, 부] 순서로 작성되었는지 확인해주세요.");
+                return;
+            }
 
-                // 기존 학생 중 이번 CSV에 포함되지 않은 '다른 학교' 학생들은 그대로 유지
-                const preservedOtherSchoolStudents = existingStudents.filter(s => {
-                    const sNorm = normalizeSchoolName(s.school);
-                    return !uploadedSchoolNorms.has(sNorm);
-                });
+            let addedStudents = [];
+            let skippedExactStudents = [];
+            let skippedHomonymStudents = [];
 
-                // 기존 다른 학교 학생 + 새로 업로드된 학교 학생 합치기
-                const mergedStudents = [...preservedOtherSchoolStudents, ...newStudents];
-                localStorage.setItem('robotStudents', JSON.stringify(mergedStudents));
+            for (const cand of parsedCandidates) {
+                const exactKey = getStudentExactIdentityKey(cand);
+                // 1) 기존에 학교+학년+반+번호+이름이 완전히 똑같은 학생이 이미 있으면 알아서 배제!
+                if (exactKeySet.has(exactKey)) {
+                    skippedExactStudents.push(cand);
+                    continue;
+                }
 
-                // 출강 학교 목록(robotSchools)에도 새 학교가 비어있는 칸이 있으면 자동 추가
-                let savedSchools = ["", "", "", "", "", ""];
-                try {
-                    const sc = JSON.parse(localStorage.getItem('robotSchools'));
-                    if (Array.isArray(sc)) savedSchools = sc;
-                } catch (e) {}
-                const uniqueNewSchoolNames = [...new Set(newStudents.map(s => s.school))];
-                uniqueNewSchoolNames.forEach(newSc => {
-                    const exists = savedSchools.some(s => normalizeSchoolName(s) === normalizeSchoolName(newSc));
-                    if (!exists) {
-                        const emptyIdx = savedSchools.findIndex(s => !s || s.trim() === "");
-                        if (emptyIdx !== -1) {
-                            savedSchools[emptyIdx] = newSc;
-                        }
+                // 2) 같은 학교에 이름만 같은 동명이인이 이미 등록되어 있으면 추가할지 먼저 물어보기!
+                const nameKey = `${normalizeSchoolName(cand.school)}__${cand.name}`;
+                const existingHomonyms = sameNameMap.get(nameKey) || [];
+                if (existingHomonyms.length > 0) {
+                    const existingDesc = existingHomonyms
+                        .map(h => `${formatStudentGradeClassNum(h)}${h.session ? ' (' + h.session + ')' : ''}`)
+                        .join(', ');
+                    const newDesc = `${formatStudentGradeClassNum(cand)}${cand.session ? ' (' + cand.session + ')' : ''}`;
+                    const ok = confirm(
+                        `[${cand.school}]에 이미 등록된 동명이인 '${cand.name}' 학생이 있습니다.\n` +
+                        `• 기존 등록: ${existingDesc}\n` +
+                        `• 새로 올린 학생: ${newDesc}\n\n` +
+                        `동명이인으로 추가 등록하시겠습니까?\n(취소를 누르면 등록하지 않고 건너뜁니다)`
+                    );
+                    if (!ok) {
+                        skippedHomonymStudents.push(cand);
+                        continue;
                     }
-                });
-                localStorage.setItem('robotSchools', JSON.stringify(savedSchools));
-                initAdminSchools();
+                }
 
-                markDataChanged();
-                const recognizedSchools = uniqueNewSchoolNames.join(', ');
-                initAdminProgSection();
-                alert(
-                    `[${recognizedSchools}] 학생 ${newStudents.length}명이 등록(갱신)되었습니다!\n` +
-                    `기존 다른 학교 학생(${preservedOtherSchoolStudents.length}명)은 그대로 유지되어, 현재 전체 등록 학생은 총 ${mergedStudents.length}명입니다.`
-                );
-            } else {
-                alert("데이터를 읽지 못했습니다. 엑셀에서 [학교명, 학년, 반, 이름] 순서로 작성되었는지 확인해주세요.");
+                // 신규 등록 확정
+                addedStudents.push(cand);
+                exactKeySet.add(exactKey);
+                if (!sameNameMap.has(nameKey)) sameNameMap.set(nameKey, []);
+                sameNameMap.get(nameKey).push(cand);
             }
+
+            const mergedStudents = [...existingStudents, ...addedStudents];
+            localStorage.setItem('robotStudents', JSON.stringify(mergedStudents));
+
+            // 출강 학교 목록(robotSchools)에도 새 학교가 비어있는 칸이 있으면 자동 추가
+            let savedSchools = ["", "", "", "", "", ""];
+            try {
+                const sc = JSON.parse(localStorage.getItem('robotSchools'));
+                if (Array.isArray(sc)) savedSchools = sc;
+            } catch (e) {}
+            const uniqueCandidateSchools = [...new Set(parsedCandidates.map(s => s.school))];
+            uniqueCandidateSchools.forEach(newSc => {
+                const exists = savedSchools.some(s => normalizeSchoolName(s) === normalizeSchoolName(newSc));
+                if (!exists) {
+                    const emptyIdx = savedSchools.findIndex(s => !s || s.trim() === "");
+                    if (emptyIdx !== -1) {
+                        savedSchools[emptyIdx] = newSc;
+                    }
+                }
+            });
+            localStorage.setItem('robotSchools', JSON.stringify(savedSchools));
+            initAdminSchools();
+
+            if (addedStudents.length > 0) {
+                markDataChanged();
+            }
+            initAdminProgSection();
+
+            let summaryLines = [`📊 엑셀 명단 처리 결과 (전체 등록 학생: 총 ${mergedStudents.length}명)`];
+            summaryLines.push(`• ✅ 신규 추가 완료: ${addedStudents.length}명`);
+            if (skippedExactStudents.length > 0) {
+                summaryLines.push(`• ⏭️ 동일 학생(학년·반·번호·이름 일치) 자동 배제: ${skippedExactStudents.length}명`);
+            }
+            if (skippedHomonymStudents.length > 0) {
+                summaryLines.push(`• 🙅 동명이인 추가 취소(제외): ${skippedHomonymStudents.length}명`);
+            }
+            alert(summaryLines.join('\n'));
         }
 
         // ==========================================
@@ -3565,11 +3627,13 @@
 
             const gradeInput = document.getElementById('admin-new-stu-grade');
             const classInput = document.getElementById('admin-new-stu-class');
+            const numInput = document.getElementById('admin-new-stu-num');
             const sessionInput = document.getElementById('admin-new-stu-session');
             const nameInput = document.getElementById('admin-new-stu-name');
 
             const grade = parseInt(gradeInput.value, 10) || 0;
             const classNum = parseInt(classInput.value, 10) || 0;
+            const studentNum = parseInt(numInput ? numInput.value : 0, 10) || 0;
             const session = normalizeSessionLabel(sessionInput ? sessionInput.value : "");
             const name = (nameInput.value || "").trim();
 
@@ -3586,26 +3650,51 @@
                 school: schoolName,
                 grade: grade,
                 classNum: classNum,
+                studentNum: studentNum,
                 name: name,
                 session: session,
                 savedLevelIdx: 0,
-                legacyRobots: []
+                legacyRobots: [],
+                attendanceLogs: {},
+                needKitPurchase: false,
+                materialFeeApplied: false,
+                materialFeeDate: "",
+                materialFeeNextMonth: ""
             };
 
-            const newKey = getStudentUniqueKey(newStuObj);
-            if (allStudents.some(s => getStudentUniqueKey(s) === newKey)) {
-                alert(`이미 [${schoolName}]에 동일한 학년·반·부·이름(${name})으로 등록된 학생이 있습니다.`);
+            const exactKey = getStudentExactIdentityKey(newStuObj);
+            if (allStudents.some(s => getStudentExactIdentityKey(s) === exactKey)) {
+                alert(`이미 [${schoolName}]에 학년·반·번호·이름(${formatStudentGradeClassNum(newStuObj)} ${name})이 똑같은 학생이 등록되어 있어 자동으로 배제되었습니다.`);
                 return;
+            }
+
+            // 같은 학교에 동명이인이 있는 경우 추가할지 먼저 확인
+            const targetSchoolNorm = normalizeSchoolName(schoolName);
+            const homonyms = allStudents.filter(s => normalizeSchoolName(s.school) === targetSchoolNorm && (s.name || "").trim() === name);
+            if (homonyms.length > 0) {
+                const existingDesc = homonyms
+                    .map(h => `${formatStudentGradeClassNum(h)}${h.session ? ' (' + h.session + ')' : ''}`)
+                    .join(', ');
+                const newDesc = `${formatStudentGradeClassNum(newStuObj)}${session ? ' (' + session + ')' : ''}`;
+                const ok = confirm(
+                    `[${schoolName}]에 이미 등록된 동명이인 '${name}' 학생이 있습니다.\n` +
+                    `• 기존 등록: ${existingDesc}\n` +
+                    `• 새로 입력한 학생: ${newDesc}\n\n` +
+                    `동명이인으로 추가 등록하시겠습니까?`
+                );
+                if (!ok) return;
             }
 
             allStudents.push(newStuObj);
             localStorage.setItem('robotStudents', JSON.stringify(allStudents));
             markDataChanged();
 
+            if (numInput) numInput.value = '';
             nameInput.value = '';
             const searchEl = document.getElementById('admin-prog-search');
             if (searchEl) searchEl.value = '';
 
+            const newKey = getStudentUniqueKey(newStuObj);
             updateAdminProgSessionOptions();
             const updatedList = getAdminProgStudents();
             const addedIdx = updatedList.findIndex(s => getStudentUniqueKey(s) === newKey);
@@ -3658,9 +3747,9 @@
             const stu = students[adminProgSelectedStuIdx];
             if (!stu) return;
 
-            const currentInfoStr = `${stu.grade || ''}, ${stu.classNum || ''}, ${stu.name}, ${normalizeSessionLabel(stu.session)}`;
+            const currentInfoStr = `${stu.grade || ''}, ${stu.classNum || ''}, ${stu.studentNum || ''}, ${stu.name}, ${normalizeSessionLabel(stu.session)}`;
             const inputStr = prompt(
-                `학생의 [학년, 반, 이름, 몇부]를 쉼표(,)로 구분하여 수정하세요:\n(예: 3, 2, 강동윤, 1부)`,
+                `학생의 [학년, 반, 번호, 이름, 몇부]를 쉼표(,)로 구분하여 수정하세요:\n(예: 3, 2, 15, 강동윤, 1부)`,
                 currentInfoStr
             );
             if (inputStr === null) return;
@@ -3668,18 +3757,24 @@
             const parts = inputStr.split(',').map(s => s.trim());
             let newGrade = stu.grade || 0;
             let newClass = stu.classNum || 0;
+            let newNum = stu.studentNum || 0;
             let newName = stu.name;
             let newSession = normalizeSessionLabel(stu.session);
 
-            if (parts.length >= 3) {
+            if (parts.length >= 4) {
+                newGrade = parseInt(parts[0].replace(/[^0-9]/g, ''), 10) || 0;
+                newClass = parseInt(parts[1].replace(/[^0-9]/g, ''), 10) || 0;
+                newNum = parseInt(parts[2].replace(/[^0-9]/g, ''), 10) || 0;
+                newName = parts[3];
+                newSession = parts.length >= 5 ? normalizeSessionLabel(parts[4]) : "";
+            } else if (parts.length === 3) {
                 newGrade = parseInt(parts[0].replace(/[^0-9]/g, ''), 10) || 0;
                 newClass = parseInt(parts[1].replace(/[^0-9]/g, ''), 10) || 0;
                 newName = parts[2];
-                newSession = parts.length >= 4 ? normalizeSessionLabel(parts[3]) : "";
             } else if (parts.length === 1 && parts[0]) {
                 newName = parts[0];
             } else {
-                alert("형식이 올바르지 않습니다. [학년, 반, 이름, 몇부] 순서로 입력해주세요.");
+                alert("형식이 올바르지 않습니다. [학년, 반, 번호, 이름, 몇부] 순서로 입력해주세요.");
                 return;
             }
 
@@ -3697,6 +3792,7 @@
 
             allStudents[targetIdx].grade = newGrade;
             allStudents[targetIdx].classNum = newClass;
+            allStudents[targetIdx].studentNum = newNum;
             allStudents[targetIdx].name = newName;
             allStudents[targetIdx].session = newSession;
 
@@ -3996,6 +4092,7 @@
                         school: studentObj.school,
                         grade: studentObj.grade || 0,
                         classNum: studentObj.classNum || 0,
+                        studentNum: studentObj.studentNum || 0,
                         name: studentObj.name,
                         session: normalizeSessionLabel(studentObj.session),
                         savedLevelIdx: studentObj.savedLevelIdx || 0,
@@ -4079,6 +4176,7 @@
             students.forEach(s => {
                 s.grade = parseInt(s.grade, 10) || 0;
                 s.classNum = parseInt(s.classNum, 10) || 0;
+                s.studentNum = parseInt(s.studentNum, 10) || 0;
                 s.session = normalizeSessionLabel(s.session);
                 if (!Array.isArray(s.legacyRobots)) s.legacyRobots = [];
             });
@@ -4088,30 +4186,36 @@
                 const gB = b.grade > 0 ? b.grade : 99;
                 if (gA !== gB) return gA - gB;
                 if (a.classNum !== b.classNum) return a.classNum - b.classNum;
+                if (a.studentNum !== b.studentNum) {
+                    const nA = a.studentNum > 0 ? a.studentNum : 999;
+                    const nB = b.studentNum > 0 ? b.studentNum : 999;
+                    return nA - nB;
+                }
                 return a.name.localeCompare(b.name);
             });
 
             let groupFreq = {};
             students.forEach(s => {
-                const gk = `${s.grade}_${s.classNum}_${s.name}`;
+                const gk = `${s.grade}_${s.classNum}_${s.studentNum}_${s.name}`;
                 groupFreq[gk] = (groupFreq[gk] || 0) + 1;
             });
             let groupIdx = {};
 
             return students.map(s => {
-                const gk = `${s.grade}_${s.classNum}_${s.name}`;
+                const gk = `${s.grade}_${s.classNum}_${s.studentNum}_${s.name}`;
                 let shortName = s.name;
                 if (groupFreq[gk] > 1) {
                     groupIdx[gk] = (groupIdx[gk] || 0) + 1;
                     shortName = s.name + String.fromCharCode(64 + groupIdx[gk]);
                 }
                 s.shortDisplayName = shortName;
+                const numPrefix = s.studentNum > 0 ? `${s.studentNum}번 ` : '';
                 if (s.grade > 0 && s.classNum > 0) {
-                    s.displayName = `${s.grade}-${s.classNum} ${shortName}`;
+                    s.displayName = `${s.grade}-${s.classNum} ${numPrefix}${shortName}`;
                 } else if (s.grade > 0) {
-                    s.displayName = `${s.grade}학년 ${shortName}`;
+                    s.displayName = `${s.grade}학년 ${numPrefix}${shortName}`;
                 } else {
-                    s.displayName = shortName;
+                    s.displayName = `${numPrefix}${shortName}`;
                 }
                 return s;
             });
@@ -4166,6 +4270,7 @@
                     const isSelected = currentStudentInfo && getStudentUniqueKey(currentStudentInfo) === getStudentUniqueKey(student);
                     const subParts = [];
                     if (student.classNum > 0) subParts.push(`${student.classNum}반`);
+                    if (student.studentNum > 0) subParts.push(`${student.studentNum}번`);
                     if (student.session) subParts.push(student.session);
                     const classTag = subParts.length > 0 ? `<span class="stu-class-tag">${subParts.join(' · ')}</span>` : '';
 
@@ -4272,9 +4377,11 @@
             if (activeBtn) activeBtn.classList.add('selected');
 
             document.getElementById('detail-name').innerText = student.shortDisplayName;
-            const gradeClassInfo = student.grade > 0
-                ? ` · ${student.grade}학년${student.classNum > 0 ? ' ' + student.classNum + '반' : ''}`
-                : '';
+            const gcnParts = [];
+            if (student.grade > 0) gcnParts.push(`${student.grade}학년`);
+            if (student.classNum > 0) gcnParts.push(`${student.classNum}반`);
+            if (student.studentNum > 0) gcnParts.push(`${student.studentNum}번`);
+            const gradeClassInfo = gcnParts.length > 0 ? ` · ${gcnParts.join(' ')}` : '';
             const sessionInfo = student.session ? ` · ${student.session}` : '';
             document.getElementById('detail-school').innerText = `${currentSelectedSchool}${gradeClassInfo}${sessionInfo}`;
 
@@ -5365,6 +5472,86 @@
             wrapper.innerHTML = html;
         }
 
+        function isSecondToLastWeekOfMonth(dateStr) {
+            if (!dateStr || !dateStr.includes('-')) return false;
+            const [y, m, d] = dateStr.split('-').map(Number);
+            if (!y || !m || !d) return false;
+            // 해당 월의 마지막 날짜 (28, 29, 30, 31)
+            const lastDay = new Date(y, m, 0).getDate();
+            // 마지막 주: (lastDay - 6) ~ lastDay (7일간)
+            // 뒤에서 두 번째 주: (lastDay - 13) ~ (lastDay - 7) (7일간)
+            return d >= (lastDay - 13) && d <= (lastDay - 7);
+        }
+
+        function playSubmissionAlarmSound() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = new AudioCtx();
+                const notes = [523.25, 659.25, 783.99, 1046.50];
+                notes.forEach((freq, idx) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.14);
+                    gain.gain.setValueAtTime(0.18, ctx.currentTime + idx * 0.14);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.14 + 0.35);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(ctx.currentTime + idx * 0.14);
+                    osc.stop(ctx.currentTime + idx * 0.14 + 0.36);
+                });
+            } catch (e) {}
+        }
+
+        function checkAndTriggerSecondToLastWeekSubmissionAlarm(schoolName, sessFilter, dateStr) {
+            if (!isSecondToLastWeekOfMonth(dateStr)) return;
+
+            const targetNorm = normalizeSchoolName(schoolName);
+            let allStudents = [];
+            try { allStudents = JSON.parse(localStorage.getItem('robotStudents')) || []; } catch (e) {}
+
+            const scopedStudents = allStudents.filter(s => {
+                const sNorm = normalizeSchoolName(s.school);
+                const schoolMatched = (s.school === schoolName) || (sNorm && targetNorm && (sNorm === targetNorm || sNorm.includes(targetNorm) || targetNorm.includes(sNorm)));
+                if (!schoolMatched) return false;
+                if (sessFilter && normalizeSessionLabel(s.session) !== sessFilter) return false;
+                return true;
+            });
+
+            if (scopedStudents.length === 0) return;
+
+            // 해당 학교(또는 선택된 부)의 모든 학생 출석 체크가 완료되었고, 최소 1명 이상 '출석' 상태인지 확인
+            const allChecked = scopedStudents.every(s => s.attendanceLogs && Boolean(s.attendanceLogs[dateStr]));
+            const hasPresent = scopedStudents.some(s => s.attendanceLogs && s.attendanceLogs[dateStr] === "출석");
+
+            if (!allChecked || !hasPresent) return;
+
+            playSubmissionAlarmSound();
+
+            const modal = document.getElementById('kiosk-alarm-modal');
+            const box = document.getElementById('kiosk-alarm-box');
+            const iconEl = document.getElementById('kiosk-alarm-icon');
+            const titleEl = document.getElementById('kiosk-alarm-title');
+            const bodyEl = document.getElementById('kiosk-alarm-body');
+            const actionsEl = document.getElementById('kiosk-alarm-actions');
+            if (!modal || !box) return;
+
+            box.classList.remove('danger-border');
+            if (iconEl) iconEl.innerText = '📋🔔';
+            if (titleEl) titleEl.innerText = '다음 주 학생 출석부 제출 알람!';
+            if (bodyEl) {
+                bodyEl.innerHTML =
+                    `오늘은 이번 달 <b>뒤에서 두 번째 주</b>(${formatDateWithKoreanWeekday(dateStr)})이며,<br>` +
+                    `<b>[${schoolName}${sessFilter ? ' ' + sessFilter : ''}]</b> 출석 체크가 완료되었습니다.<br><br>` +
+                    `<span style="color:#b45309; font-weight:900; font-size:1.15rem;">👉 다음 주에는 학생 출석부를 제출하는 날입니다!</span>`;
+            }
+            if (actionsEl) {
+                actionsEl.innerHTML = `<button class="btn-alarm-confirm" onclick="closeKioskAlarmModal()">확인했습니다 (출석부 제출 기억하기)</button>`;
+            }
+            modal.classList.add('active');
+        }
+
         function markAllVisibleStudentsPresentToday() {
             const schoolName = document.getElementById('att-book-school-select')?.value || "";
             const sessFilter = document.getElementById('att-book-session-select')?.value || "";
@@ -5394,6 +5581,7 @@
 
             if (updatedCount === 0) {
                 alert(`오늘(${formatDateWithKoreanWeekday(todayStr)})은 이미 모든 학생의 출석이 체크되어 있습니다.`);
+                checkAndTriggerSecondToLastWeekSubmissionAlarm(schoolName, sessFilter, todayStr);
                 return;
             }
 
@@ -5401,6 +5589,7 @@
             markDataChanged();
             renderAttendanceBookTable();
             alert(`✅ [${schoolName}${sessFilter ? ' ' + sessFilter : ''}] ${updatedCount}명 학생이 오늘(${formatDateWithKoreanWeekday(todayStr)}) '출석' 처리되었습니다.`);
+            checkAndTriggerSecondToLastWeekSubmissionAlarm(schoolName, sessFilter, todayStr);
         }
 
         function toggleStudentNeedKitInAttBook(stuKey, isChecked) {
@@ -5444,6 +5633,12 @@
             localStorage.setItem('robotStudents', JSON.stringify(allStudents));
             markDataChanged();
             renderAttendanceBookTable();
+
+            if (next === "출석") {
+                const schoolName = document.getElementById('att-book-school-select')?.value || allStudents[idx].school;
+                const sessFilter = document.getElementById('att-book-session-select')?.value || "";
+                checkAndTriggerSecondToLastWeekSubmissionAlarm(schoolName, sessFilter, dateStr);
+            }
         }
 
         function exportAttendanceCSV() {
@@ -5472,7 +5667,7 @@
                 allDates = allDates.filter(d => d.startsWith(monthFilter));
             }
 
-            const headerCols = ["학교명", "학년", "반", "이름", "부", "출석수", "결석수", "보강수", ...allDates.map(d => formatDateWithKoreanWeekday(d))];
+            const headerCols = ["학교명", "학년", "반", "번호", "이름", "부", "출석수", "결석수", "보강수", ...allDates.map(d => formatDateWithKoreanWeekday(d))];
             const rows = ["\uFEFF" + headerCols.map(h => `"${h}"`).join(",")];
 
             students.forEach(stu => {
@@ -5486,6 +5681,7 @@
                     stu.school,
                     stu.grade || "",
                     stu.classNum || "",
+                    stu.studentNum || "",
                     stu.name,
                     stu.session || "",
                     attCnt,
