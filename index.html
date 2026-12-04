@@ -1778,24 +1778,16 @@
                     <!-- 🔔 실시간 알람 배너 영역 (교구 1개 남음 / 교구비 미신청 경고) -->
                     <div id="kiosk-alert-stack" class="kiosk-alert-stack"></div>
 
-                    <!-- 📋 오늘 수업 출석체크(출석·결석·보강) & 교구비 신청 체크 카드 -->
-                    <div class="class-ops-card">
+                    <!-- 💳 새로운 교구 진입 대상 학생에게만 표시되는 교구비 신청 체크 카드 -->
+                    <div class="class-ops-card" id="material-fee-ops-card" style="display: none;">
                         <div class="class-ops-top-row">
-                            <span style="font-weight:900; font-size:1rem; color:#0f172a;" id="today-attendance-date-label">📅 오늘 수업 관리</span>
+                            <span style="font-weight:900; font-size:1rem; color:#0f172a;" id="material-fee-card-title">💳 다음 진도(새 교구) 교구비 신청 관리</span>
                             <span class="school-time-pill" id="detail-school-schedule-pill">⏰ 수업 시간 미등록</span>
-                        </div>
-                        <div class="attendance-row">
-                            <span style="font-weight:bold; font-size:0.95rem; color:#334155;">출석 체크:</span>
-                            <div class="att-btn-group">
-                                <button class="btn-att-status" id="btn-att-attend" onclick="setStudentAttendance('출석')">✅ 출석</button>
-                                <button class="btn-att-status" id="btn-att-absent" onclick="setStudentAttendance('결석')">❌ 결석</button>
-                                <button class="btn-att-status" id="btn-att-makeup" onclick="setStudentAttendance('보강')">🔄 보강</button>
-                            </div>
                         </div>
                         <div class="material-fee-row unapplied" id="material-fee-row-box">
                             <label class="material-fee-label">
                                 <input type="checkbox" id="chk-material-fee-applied" onchange="toggleStudentMaterialFee()">
-                                <span id="material-fee-status-text">💳 교구비 신청 완료 체크 (현재: 미신청 ⚠️)</span>
+                                <span id="material-fee-status-text">💳 교구비 신청 완료 체크 (미신청)</span>
                             </label>
                             <span style="font-size:0.8rem; color:#64748b;" id="material-fee-date-text"></span>
                         </div>
@@ -1964,7 +1956,8 @@
                 <select id="att-book-month-select" class="admin-select" onchange="renderAttendanceBookTable()">
                     <option value="">📆 전체 월</option>
                 </select>
-                <span style="font-size:0.86rem; color:#475569; font-weight:bold;">💡 표의 출석 칸을 터치하면 [출석 → 결석 → 보강 → 미체크] 순으로 바로 수정됩니다.</span>
+                <button class="btn-batch-action" style="background:#16a34a;" onclick="markAllVisibleStudentsPresentToday()">✅ 오늘 전원 출석 체크</button>
+                <span style="font-size:0.86rem; color:#475569; font-weight:bold;">💡 표의 각 날짜 칸을 터치하면 [출석 → 결석 → 보강 → 미체크] 순으로 바로 체크됩니다.</span>
             </div>
             <div class="att-table-wrapper" id="att-book-table-wrapper">
                 <!-- JS에서 날짜별(년-월-일 요일) 출석표 렌더링 -->
@@ -4070,6 +4063,11 @@
             }
 
             mockStudents = processStudentData(rawStudents);
+            getAllPhotosFromDB().then(allP => {
+                schoolAllPhotosCache = allP || [];
+                updateSchoolUnappliedFeeSummary();
+                renderStudentList();
+            });
             updateSchoolUnappliedFeeSummary();
             renderStudentSessionFilterBar();
             renderStudentList();
@@ -4180,7 +4178,8 @@
                     else if (todayAtt === "결석") attDotHtml = `<span class="stu-att-dot absent">결석</span>`;
                     else if (todayAtt === "보강") attDotHtml = `<span class="stu-att-dot makeup">보강</span>`;
 
-                    const feeMark = student.materialFeeApplied ? "" : " 💳!";
+                    const needsKit = doesStudentNeedNewKit(student);
+                    const feeMark = (needsKit && !student.materialFeeApplied) ? " 💳!" : "";
 
                     const btn = document.createElement('button');
                     btn.className = 'btn-student' + (isSelected ? ' selected' : '');
@@ -4310,6 +4309,60 @@
             document.getElementById('student-detail-content').style.display = 'block';
         }
 
+        let schoolAllPhotosCache = [];
+
+        function getStudentCompletedCountInLevel(stu, lIdx) {
+            if (!curriculumData[lIdx]) return 0;
+            const lvlObj = curriculumData[lIdx];
+            const cleanLvlName = stripOlloPrefix(lvlObj.levelName);
+            const sNorm = normalizeSchoolName(stu.school);
+            const stuKey = getStudentUniqueKey(stu);
+
+            // 현재 선택된 학생이면 최신 currentStudentPhotos 사용, 아니면 캐시 사용
+            const sourcePhotos = (currentStudentInfo && getStudentUniqueKey(currentStudentInfo) === stuKey)
+                ? currentStudentPhotos
+                : schoolAllPhotosCache.filter(p => {
+                    const pNorm = normalizeSchoolName(p.school);
+                    const schoolMatched = (p.school === stu.school) || (pNorm && sNorm && (pNorm === sNorm || pNorm.includes(sNorm) || sNorm.includes(pNorm)));
+                    if (!schoolMatched) return false;
+                    if (p.studentKey && p.studentKey === stuKey) return true;
+                    return p.studentName === stu.name || (stu.displayName && p.studentName === stu.displayName);
+                });
+
+            let count = 0;
+            lvlObj.robots.forEach((rName, rIdx) => {
+                const hasLegacy = Array.isArray(stu.legacyRobots) && stu.legacyRobots.includes(`L${lIdx}_R${rIdx}`);
+                const hasPhoto = sourcePhotos.some(p => {
+                    if (isCreativePhoto(p)) return false;
+                    if (typeof p.levelIdx === 'number' && typeof p.robotIdx === 'number') {
+                        return p.levelIdx === lIdx && p.robotIdx === rIdx;
+                    }
+                    if (p.levelName && p.robotName) {
+                        return stripOlloPrefix(p.levelName) === cleanLvlName && p.robotName === rName;
+                    }
+                    return p.level === (lIdx + 1) && p.robotCount === (rIdx + 1);
+                });
+                if (hasLegacy || hasPhoto) count++;
+            });
+            return count;
+        }
+
+        function doesStudentNeedNewKit(stu) {
+            if (!stu) return false;
+            if (stu.materialFeeApplied || stu.materialFeeNextMonth) return true;
+            if (!curriculumData || curriculumData.length === 0) return false;
+
+            const activeIdx = (currentStudentInfo && getStudentUniqueKey(currentStudentInfo) === getStudentUniqueKey(stu) && selectedLevelIdx >= 0 && selectedLevelIdx < curriculumData.length)
+                ? selectedLevelIdx
+                : ((typeof stu.savedLevelIdx === 'number' && stu.savedLevelIdx >= 0 && stu.savedLevelIdx < curriculumData.length) ? stu.savedLevelIdx : 0);
+
+            const lvlObj = curriculumData[activeIdx];
+            if (!lvlObj || lvlObj.robots.length === 0) return false;
+            const doneCnt = getStudentCompletedCountInLevel(stu, activeIdx);
+            const remaining = lvlObj.robots.length - doneCnt;
+            return remaining <= 1;
+        }
+
         function updateSchoolUnappliedFeeSummary() {
             const el = document.getElementById('school-unapplied-fee-summary');
             if (!el) return;
@@ -4318,58 +4371,52 @@
                 return;
             }
             const curYM = getCurrentYearMonthString();
-            const dueList = mockStudents.filter(s => !s.materialFeeApplied && s.materialFeeNextMonth && curYM >= s.materialFeeNextMonth);
-            const unappliedList = mockStudents.filter(s => !s.materialFeeApplied);
+            const targetStudents = mockStudents.filter(s => doesStudentNeedNewKit(s));
+            const unappliedTargets = targetStudents.filter(s => !s.materialFeeApplied);
+            const dueList = unappliedTargets.filter(s => s.materialFeeNextMonth && curYM >= s.materialFeeNextMonth);
+
             if (dueList.length > 0) {
-                el.innerText = `🚨 이번달 교구비 신청 대상: ${dueList.length}명 (터치 시 확인)`;
-            } else if (unappliedList.length > 0) {
-                el.innerText = `💳 교구비 미신청: ${unappliedList.length}명 (터치 시 확인)`;
+                el.innerText = `🚨 이번달 새 교구비 신청 대상: ${dueList.length}명 (터치 시 확인)`;
+            } else if (unappliedTargets.length > 0) {
+                el.innerText = `💳 새 교구 진도 진입(교구비 미신청): ${unappliedTargets.length}명 (터치 시 확인)`;
+            } else if (targetStudents.length > 0) {
+                el.innerHTML = `<span style="color:#15803d;">✅ 새 교구 대상자 신청 완료</span>`;
             } else {
-                el.innerHTML = `<span style="color:#15803d;">✅ 전원 교구비 신청 완료</span>`;
+                el.innerText = "";
             }
         }
 
         function alertUnappliedFeeStudents() {
-            const unappliedList = mockStudents.filter(s => !s.materialFeeApplied);
+            const unappliedList = mockStudents.filter(s => doesStudentNeedNewKit(s) && !s.materialFeeApplied);
             if (unappliedList.length === 0) {
-                alert("현재 학교의 모든 학생이 교구비 신청 완료로 체크되어 있습니다!");
+                alert("현재 새로운 교구(다음 진도)를 신청해야 하는 미신청 학생이 없습니다!");
                 return;
             }
             const lines = unappliedList.map(s => {
-                const deferTxt = s.materialFeeNextMonth ? ` [${formatYearMonthLabel(s.materialFeeNextMonth)} 신청예정]` : '';
+                const deferTxt = s.materialFeeNextMonth ? ` [${formatYearMonthLabel(s.materialFeeNextMonth)} 신청예정]` : ' [교구 잔여 1개 이하]';
                 return `• ${s.displayName}${deferTxt}`;
             }).join('\n');
-            alert(`💳 [${currentSelectedSchool}] 교구비 신청 미완료 학생 (${unappliedList.length}명):\n\n${lines}`);
+            alert(`💳 [${currentSelectedSchool}] 새 교구 진입 대상 · 교구비 미신청 학생 (${unappliedList.length}명):\n\n${lines}`);
         }
 
         function renderStudentClassOpsUI() {
             if (!currentStudentInfo) return;
-            const todayStr = getTodayDateString();
-            const dateLabel = document.getElementById('today-attendance-date-label');
-            if (dateLabel) dateLabel.innerText = `📅 오늘(${todayStr}) 수업 관리`;
+            const card = document.getElementById('material-fee-ops-card');
+            if (!card) return;
+
+            // 새로운 교구를 들어가야 하는 학생에게만 교구비 신청 체크란 표시!
+            const showCard = doesStudentNeedNewKit(currentStudentInfo);
+            if (!showCard) {
+                card.style.display = 'none';
+                return;
+            }
+            card.style.display = 'block';
 
             const schedTxt = formatSchoolScheduleText(currentSelectedSchool);
             const pill = document.getElementById('detail-school-schedule-pill');
             if (pill) {
                 pill.innerText = schedTxt ? `⏰ ${schedTxt}` : `⏰ 수업 시간 미등록`;
             }
-
-            if (!currentStudentInfo.attendanceLogs || typeof currentStudentInfo.attendanceLogs !== 'object') {
-                currentStudentInfo.attendanceLogs = {};
-            }
-            const curStatus = currentStudentInfo.attendanceLogs[todayStr] || "";
-
-            const btnAttend = document.getElementById('btn-att-attend');
-            const btnAbsent = document.getElementById('btn-att-absent');
-            const btnMakeup = document.getElementById('btn-att-makeup');
-
-            [btnAttend, btnAbsent, btnMakeup].forEach(b => {
-                if (b) b.classList.remove('active-attend', 'active-absent', 'active-makeup');
-            });
-
-            if (curStatus === '출석' && btnAttend) btnAttend.classList.add('active-attend');
-            else if (curStatus === '결석' && btnAbsent) btnAbsent.classList.add('active-absent');
-            else if (curStatus === '보강' && btnMakeup) btnMakeup.classList.add('active-makeup');
 
             const feeChk = document.getElementById('chk-material-fee-applied');
             const feeRow = document.getElementById('material-fee-row-box');
@@ -4396,22 +4443,6 @@
                     ? `신청일: ${currentStudentInfo.materialFeeDate}`
                     : '';
             }
-        }
-
-        function setStudentAttendance(status) {
-            if (!currentStudentInfo) return;
-            const todayStr = getTodayDateString();
-            if (!currentStudentInfo.attendanceLogs || typeof currentStudentInfo.attendanceLogs !== 'object') {
-                currentStudentInfo.attendanceLogs = {};
-            }
-            if (currentStudentInfo.attendanceLogs[todayStr] === status) {
-                delete currentStudentInfo.attendanceLogs[todayStr];
-            } else {
-                currentStudentInfo.attendanceLogs[todayStr] = status;
-            }
-            updateStudentProgressInStorage(currentStudentInfo);
-            renderStudentClassOpsUI();
-            renderStudentList();
         }
 
         function toggleStudentMaterialFee() {
@@ -4641,6 +4672,9 @@
             }
 
             refreshStudentProgressUI();
+            renderStudentClassOpsUI();
+            updateSchoolUnappliedFeeSummary();
+            renderStudentList();
             updateAlertBannerOnly();
         }
 
@@ -5151,8 +5185,11 @@
                 }
 
                 currentStudentPhotos = await getPhotosFromDB(currentSelectedSchool, currentStudentInfo);
+                schoolAllPhotosCache = await getAllPhotosFromDB();
                 refreshStudentProgressUI();
                 renderStudentClassOpsUI();
+                updateSchoolUnappliedFeeSummary();
+                renderStudentList();
 
                 alert(`🎉 [${lvlName} - ${robName}] 완성 인증 완료!\n${isCreative ? '학생 진도표 및 창작 목록에 추가되었습니다.' : '진도율에 반영되었습니다.'}${cloudInfoMsg}${localInfoMsg}`);
                 showScreen('screen-student');
@@ -5421,6 +5458,44 @@
 
             html += `</tbody></table>`;
             wrapper.innerHTML = html;
+        }
+
+        function markAllVisibleStudentsPresentToday() {
+            const schoolName = document.getElementById('att-book-school-select')?.value || "";
+            const sessFilter = document.getElementById('att-book-session-select')?.value || "";
+            if (!schoolName) return;
+
+            const todayStr = getTodayDateString();
+            const targetNorm = normalizeSchoolName(schoolName);
+
+            let allStudents = [];
+            try { allStudents = JSON.parse(localStorage.getItem('robotStudents')) || []; } catch (e) {}
+
+            let updatedCount = 0;
+            allStudents.forEach(s => {
+                const sNorm = normalizeSchoolName(s.school);
+                const schoolMatched = (s.school === schoolName) || (sNorm && targetNorm && (sNorm === targetNorm || sNorm.includes(targetNorm) || targetNorm.includes(sNorm)));
+                if (!schoolMatched) return;
+                if (sessFilter && normalizeSessionLabel(s.session) !== sessFilter) return;
+
+                if (!s.attendanceLogs || typeof s.attendanceLogs !== 'object') {
+                    s.attendanceLogs = {};
+                }
+                if (!s.attendanceLogs[todayStr]) {
+                    s.attendanceLogs[todayStr] = "출석";
+                    updatedCount++;
+                }
+            });
+
+            if (updatedCount === 0) {
+                alert(`오늘(${formatDateWithKoreanWeekday(todayStr)})은 이미 모든 학생의 출석이 체크되어 있습니다.`);
+                return;
+            }
+
+            localStorage.setItem('robotStudents', JSON.stringify(allStudents));
+            markDataChanged();
+            renderAttendanceBookTable();
+            alert(`✅ [${schoolName}${sessFilter ? ' ' + sessFilter : ''}] ${updatedCount}명 학생이 오늘(${formatDateWithKoreanWeekday(todayStr)}) '출석' 처리되었습니다.`);
         }
 
         function cycleAttendanceCell(stuKey, dateStr) {
