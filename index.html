@@ -4273,6 +4273,10 @@
                 school: currentSelectedSchool,
                 studentKey: getStudentUniqueKey(currentStudentInfo),
                 studentName: currentStudentInfo.displayName,
+                studentRawName: currentStudentInfo.name,
+                studentGrade: currentStudentInfo.grade || 0,
+                studentClassNum: currentStudentInfo.classNum || 0,
+                studentSession: normalizeSessionLabel(currentStudentInfo.session),
                 isCreative: isCreative,
                 levelIdx: selectedLevelIdx,
                 robotIdx: creativeNextIdx,
@@ -4291,7 +4295,7 @@
                     const cloudRes = await uploadPhotoToGoogleDrive(newPhotoData, fileName);
                     if (cloudRes && cloudRes.driveFileId) {
                         newPhotoData.driveFileId = cloudRes.driveFileId;
-                        cloudInfoMsg = `\n☁️ 구글 드라이브 [로봇교실_인증사진] 폴더 저장 완료!`;
+                        cloudInfoMsg = `\n☁️ 구글 드라이브 [${currentSelectedSchool} > ${currentStudentInfo.displayName}] 개인 폴더 저장 완료!`;
                     } else {
                         cloudInfoMsg = `\n⚠️ 구글 드라이브 전송 지연 (기기 내부 DB에는 안전 저장됨)`;
                     }
