@@ -1125,6 +1125,240 @@
             .gallery-badge { font-size: 0.8rem; padding: 2px 5px; }
         }
 
+        /* 📅 학교별 요일·수업시간 등록 카드 (관리자 1번) */
+        .school-schedule-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.7rem;
+            margin-bottom: 1.2rem;
+        }
+        .school-schedule-row {
+            display: grid;
+            grid-template-columns: 1.4fr 0.85fr 0.95fr;
+            gap: 0.6rem;
+            align-items: center;
+            background: #ffffff;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 0.65rem 0.8rem;
+        }
+        .school-schedule-row input,
+        .school-schedule-row select {
+            padding: 0.65rem 0.7rem;
+            font-size: 1rem;
+            font-weight: bold;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 8px;
+            outline: none;
+            background: #fff;
+            width: 100%;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+        @media (max-width: 600px) {
+            .school-schedule-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* 📋 학교별 출석체크(출석·결석·보강) & 교구비신청 체크 바 */
+        .class-ops-card {
+            background: #f8fafc;
+            border: 2px solid #cbd5e1;
+            border-radius: 14px;
+            padding: 0.9rem 1rem;
+            margin-bottom: 1rem;
+        }
+        .class-ops-top-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 0.65rem;
+            padding-bottom: 0.6rem;
+            border-bottom: 1px dashed #cbd5e1;
+        }
+        .school-time-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: #e0f2fe;
+            color: #0369a1;
+            font-size: 0.9rem;
+            font-weight: 800;
+            padding: 0.3rem 0.7rem;
+            border-radius: 20px;
+        }
+        .attendance-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 0.65rem;
+        }
+        .att-btn-group {
+            display: flex;
+            gap: 0.4rem;
+        }
+        .btn-att-status {
+            padding: 0.45rem 0.85rem;
+            font-size: 0.92rem;
+            font-weight: 800;
+            border-radius: 10px;
+            border: 2px solid #cbd5e1;
+            background: #ffffff;
+            color: #475569;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .btn-att-status.active-attend {
+            background: #dcfce7;
+            border-color: #16a34a;
+            color: #15803d;
+        }
+        .btn-att-status.active-absent {
+            background: #fee2e2;
+            border-color: #dc2626;
+            color: #b91c1c;
+        }
+        .btn-att-status.active-makeup {
+            background: #fef3c7;
+            border-color: #d97706;
+            color: #b45309;
+        }
+        .material-fee-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            background: #fff;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 0.55rem 0.8rem;
+        }
+        .material-fee-row.unapplied {
+            background: #fff1f2;
+            border-color: #fda4af;
+        }
+        .material-fee-row.applied {
+            background: #f0fdf4;
+            border-color: #86efac;
+        }
+        .material-fee-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.95rem;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .material-fee-label input[type="checkbox"] {
+            width: 21px;
+            height: 21px;
+            cursor: pointer;
+        }
+
+        /* 학생 카드 작은 출석 뱃지 */
+        .stu-att-dot {
+            display: inline-block;
+            font-size: 0.7rem;
+            font-weight: 800;
+            padding: 1px 5px;
+            border-radius: 6px;
+            margin-top: 2px;
+        }
+        .stu-att-dot.attend { background: #dcfce7; color: #15803d; }
+        .stu-att-dot.absent { background: #fee2e2; color: #b91c1c; }
+        .stu-att-dot.makeup { background: #fef3c7; color: #b45309; }
+
+        /* 🔔 실시간 알람 배너 & 팝업 모달 (교구 1개 남음 / 교구비 미신청 알람) */
+        .kiosk-alert-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 0.55rem;
+            margin-bottom: 1rem;
+        }
+        .kiosk-alert-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.6rem;
+            padding: 0.8rem 1rem;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            font-weight: 800;
+            line-height: 1.4;
+            animation: fadeIn 0.25s ease-in-out;
+        }
+        .kiosk-alert-banner.warn-kit {
+            background: #fffbeb;
+            border: 2px solid #f59e0b;
+            color: #92400e;
+        }
+        .kiosk-alert-banner.warn-fee {
+            background: #fff1f2;
+            border: 2px solid #f43f5e;
+            color: #9f1239;
+        }
+        .kiosk-alarm-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.72);
+            z-index: 99998;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+        .kiosk-alarm-modal.active {
+            display: flex;
+            animation: fadeIn 0.2s ease-out;
+        }
+        .kiosk-alarm-box {
+            width: 92%;
+            max-width: 480px;
+            background: #ffffff;
+            border-radius: 22px;
+            padding: 1.8rem 1.5rem;
+            text-align: center;
+            box-shadow: 0 20px 45px rgba(0,0,0,0.35);
+            border: 4px solid #f59e0b;
+        }
+        .kiosk-alarm-box.danger-border {
+            border-color: #f43f5e;
+        }
+        .kiosk-alarm-icon {
+            font-size: 3.4rem;
+            margin-bottom: 0.5rem;
+        }
+        .kiosk-alarm-title {
+            font-size: 1.45rem;
+            font-weight: 900;
+            color: #0f172a;
+            margin-bottom: 0.7rem;
+        }
+        .kiosk-alarm-body {
+            font-size: 1.05rem;
+            color: #334155;
+            line-height: 1.55;
+            margin-bottom: 1.3rem;
+            word-break: keep-all;
+        }
+        .btn-alarm-confirm {
+            width: 100%;
+            padding: 0.95rem;
+            font-size: 1.15rem;
+            font-weight: 900;
+            border: none;
+            border-radius: 14px;
+            background: #FFBC0D;
+            color: #000;
+            cursor: pointer;
+        }
+
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
     </style>
 </head>
@@ -1170,11 +1404,14 @@
                 <div style="font-size:0.85rem; color:#15803d;" id="cloud-last-sync-text">마지막 클라우드 동기화: 기록 없음</div>
             </div>
             
-            <!-- 1. 출강 학교 등록 -->
+            <!-- 1. 출강 학교 등록 (학교명 + 수업 요일 + 시작 시간) -->
             <div>
-                <h3 style="margin-bottom: 0.8rem; font-size: 1.3rem;">1. 출강 학교 등록 (최대 6개)</h3>
-                <div class="input-group" id="admin-inputs"></div>
-                <button class="btn-save" onclick="saveSchools()">학교 정보 저장</button>
+                <h3 style="margin-bottom: 0.4rem; font-size: 1.3rem;">1. 출강 학교 및 수업 요일·시간 등록 (최대 6개)</h3>
+                <p style="font-size: 0.9rem; color: #666; margin-bottom: 0.8rem;">
+                    학교 이름과 함께 <b>수업 요일</b> 및 <b>수업 시작 시간</b>을 등록해 두면 학교 선택 화면과 수업 화면에 자동 표시됩니다.
+                </p>
+                <div class="school-schedule-list" id="admin-inputs"></div>
+                <button class="btn-save" onclick="saveSchools()">학교 및 수업 시간 저장</button>
             </div>
 
             <!-- 2. 사진 파일 저장 위치 및 수업 종료 후 일일 자동 백업 관리 -->
@@ -1360,8 +1597,10 @@
     <div id="screen-student" class="screen">
         <div class="student-layout">
             <div class="left-panel">
-                <div class="left-panel-header">
+                <div class="left-panel-header" style="flex-direction:column; align-items:center; gap:4px;">
                     <h2 id="current-school-title">학교명</h2>
+                    <div id="current-school-schedule-badge" style="font-size:0.88rem; font-weight:bold; color:#005BAC;"></div>
+                    <div id="school-unapplied-fee-summary" style="font-size:0.82rem; font-weight:bold; color:#be123c; cursor:pointer;" onclick="alertUnappliedFeeStudents()"></div>
                 </div>
 
                 <div class="search-box-wrap">
@@ -1385,6 +1624,32 @@
                     <div class="student-header-row">
                         <h1 id="detail-name">학생이름</h1>
                         <div class="school-badge" id="detail-school">소속 학교 · 학년 반</div>
+                    </div>
+
+                    <!-- 🔔 실시간 알람 배너 영역 (교구 1개 남음 / 교구비 미신청 경고) -->
+                    <div id="kiosk-alert-stack" class="kiosk-alert-stack"></div>
+
+                    <!-- 📋 오늘 수업 출석체크(출석·결석·보강) & 교구비 신청 체크 카드 -->
+                    <div class="class-ops-card">
+                        <div class="class-ops-top-row">
+                            <span style="font-weight:900; font-size:1rem; color:#0f172a;" id="today-attendance-date-label">📅 오늘 수업 관리</span>
+                            <span class="school-time-pill" id="detail-school-schedule-pill">⏰ 수업 시간 미등록</span>
+                        </div>
+                        <div class="attendance-row">
+                            <span style="font-weight:bold; font-size:0.95rem; color:#334155;">출석 체크:</span>
+                            <div class="att-btn-group">
+                                <button class="btn-att-status" id="btn-att-attend" onclick="setStudentAttendance('출석')">✅ 출석</button>
+                                <button class="btn-att-status" id="btn-att-absent" onclick="setStudentAttendance('결석')">❌ 결석</button>
+                                <button class="btn-att-status" id="btn-att-makeup" onclick="setStudentAttendance('보강')">🔄 보강</button>
+                            </div>
+                        </div>
+                        <div class="material-fee-row unapplied" id="material-fee-row-box">
+                            <label class="material-fee-label">
+                                <input type="checkbox" id="chk-material-fee-applied" onchange="toggleStudentMaterialFee()">
+                                <span id="material-fee-status-text">💳 교구비 신청 완료 체크 (현재: 미신청 ⚠️)</span>
+                            </label>
+                            <span style="font-size:0.8rem; color:#64748b;" id="material-fee-date-text"></span>
+                        </div>
                     </div>
 
                     <div class="selection-box">
@@ -1535,6 +1800,16 @@
         </div>
     </div>
 
+    <!-- 🔔 교구 잔여 1개 / 교구비 신청 미완료 알람 팝업 -->
+    <div id="kiosk-alarm-modal" class="kiosk-alarm-modal">
+        <div class="kiosk-alarm-box" id="kiosk-alarm-box">
+            <div class="kiosk-alarm-icon" id="kiosk-alarm-icon">🔔</div>
+            <div class="kiosk-alarm-title" id="kiosk-alarm-title">알림</div>
+            <div class="kiosk-alarm-body" id="kiosk-alarm-body">내용</div>
+            <button class="btn-alarm-confirm" onclick="closeKioskAlarmModal()">확인했습니다</button>
+        </div>
+    </div>
+
     <script>
         let currentSelectedSchool = "";
         let mockStudents = []; 
@@ -1664,6 +1939,9 @@
                 if (Array.isArray(data.schools)) {
                     localStorage.setItem('robotSchools', JSON.stringify(data.schools));
                 }
+                if (data.schoolSchedules && typeof data.schoolSchedules === 'object') {
+                    localStorage.setItem('robotSchoolSchedules', JSON.stringify(data.schoolSchedules));
+                }
                 if (Array.isArray(data.curriculum) && data.curriculum.length > 0) {
                     localStorage.setItem('robotCurriculum', JSON.stringify(data.curriculum));
                     loadCurriculum();
@@ -1756,6 +2034,7 @@
                 const payload = {
                     action: "syncState",
                     schools: JSON.parse(localStorage.getItem('robotSchools') || '[]'),
+                    schoolSchedules: JSON.parse(localStorage.getItem('robotSchoolSchedules') || '{}'),
                     curriculum: JSON.parse(localStorage.getItem('robotCurriculum') || '[]'),
                     students: JSON.parse(localStorage.getItem('robotStudents') || '[]'),
                     customIntroLogo: localStorage.getItem('customIntroLogo') || null
@@ -2286,7 +2565,7 @@
             const allPhotos = await getAllPhotosFromDB();
             const totalRobotsAll = curriculumData.reduce((acc, l) => acc + l.robots.length, 0);
 
-            let csvRows = ["\uFEFF학교명,학년,반,이름,부,현재단계,완료로봇수,창작완성수,전체로봇수,전체진도율(%)"];
+            let csvRows = ["\uFEFF학교명,학년,반,이름,부,교구비신청여부,출석수,결석수,보강수,현재단계,완료로봇수,창작완성수,전체로봇수,전체진도율(%)"];
 
             allStudents.forEach(stu => {
                 const sNorm = normalizeSchoolName(stu.school);
@@ -2319,7 +2598,12 @@
                 const pct = totalRobotsAll > 0 ? Math.round((completedCnt / totalRobotsAll) * 100) : 0;
                 const sessTxt = normalizeSessionLabel(stu.session);
 
-                csvRows.push(`"${stu.school}","${stu.grade || ''}","${stu.classNum || ''}","${stu.name}","${sessTxt}","${curLvlName}",${completedCnt},${creativeCnt},${totalRobotsAll},${pct}`);
+                const logs = (stu.attendanceLogs && typeof stu.attendanceLogs === 'object') ? Object.values(stu.attendanceLogs) : [];
+                const attCnt = logs.filter(v => v === '출석').length;
+                const absCnt = logs.filter(v => v === '결석').length;
+                const mkpCnt = logs.filter(v => v === '보강').length;
+                const feeStatus = stu.materialFeeApplied ? `신청완료(${stu.materialFeeDate || 'O'})` : "미신청";
+                csvRows.push(`"${stu.school}","${stu.grade || ''}","${stu.classNum || ''}","${stu.name}","${sessTxt}","${feeStatus}",${attCnt},${absCnt},${mkpCnt},"${curLvlName}",${completedCnt},${creativeCnt},${totalRobotsAll},${pct}`);
             });
 
             const blob = new Blob([csvRows.join('\n')], { type: 'text/csv;charset=utf-8' });
@@ -2601,24 +2885,72 @@
             showScreen('screen-admin');
         }
 
+        function getSchoolSchedulesMap() {
+            try {
+                return JSON.parse(localStorage.getItem('robotSchoolSchedules') || '{}') || {};
+            } catch (e) {
+                return {};
+            }
+        }
+
+        function getSchoolScheduleInfo(schoolName) {
+            if (!schoolName) return { day: "", time: "" };
+            const map = getSchoolSchedulesMap();
+            if (map[schoolName]) return map[schoolName];
+            const norm = normalizeSchoolName(schoolName);
+            for (const k of Object.keys(map)) {
+                if (normalizeSchoolName(k) === norm) return map[k];
+            }
+            return { day: "", time: "" };
+        }
+
+        function formatSchoolScheduleText(schoolName) {
+            const info = getSchoolScheduleInfo(schoolName);
+            const parts = [];
+            if (info.day) parts.push(`${info.day}요일`);
+            if (info.time) parts.push(`${info.time} 시작`);
+            return parts.join(' · ');
+        }
+
         function initAdminSchools() {
             const adminInputsContainer = document.getElementById('admin-inputs');
             let savedSchools = ["", "", "", "", "", ""];
             try { const data = localStorage.getItem('robotSchools'); if(data) savedSchools = JSON.parse(data); } catch(e) {}
-            
+            const schedMap = getSchoolSchedulesMap();
+            const days = ["", "월", "화", "수", "목", "금", "토"];
+
             adminInputsContainer.innerHTML = '';
             for(let i = 0; i < 6; i++) {
-                adminInputsContainer.innerHTML += `<input type="text" id="school-input-${i}" placeholder="${i+1}번째 학교 이름" value="${savedSchools[i] || ''}">`;
+                const scName = savedSchools[i] || '';
+                const scInfo = scName ? getSchoolScheduleInfo(scName) : { day: "", time: "" };
+                const dayOptions = days.map(d => `<option value="${d}" ${scInfo.day === d ? 'selected' : ''}>${d ? d + '요일' : '요일 선택'}</option>`).join('');
+                adminInputsContainer.innerHTML += `
+                    <div class="school-schedule-row">
+                        <input type="text" id="school-input-${i}" placeholder="${i+1}번째 학교 이름 (예: 동평초)" value="${scName}">
+                        <select id="school-day-${i}">${dayOptions}</select>
+                        <input type="time" id="school-time-${i}" value="${scInfo.time || ''}" title="수업 시작 시간">
+                    </div>
+                `;
             }
         }
 
         function saveSchools() {
             let schools = [];
-            for(let i = 0; i < 6; i++) { schools.push(document.getElementById(`school-input-${i}`).value.trim()); }
+            let schedMap = getSchoolSchedulesMap();
+            for(let i = 0; i < 6; i++) {
+                const scName = document.getElementById(`school-input-${i}`).value.trim();
+                const scDay = document.getElementById(`school-day-${i}`).value;
+                const scTime = document.getElementById(`school-time-${i}`).value;
+                schools.push(scName);
+                if (scName) {
+                    schedMap[scName] = { day: scDay, time: scTime };
+                }
+            }
             localStorage.setItem('robotSchools', JSON.stringify(schools));
+            localStorage.setItem('robotSchoolSchedules', JSON.stringify(schedMap));
             markDataChanged();
             initAdminProgSection();
-            alert("출강 학교 정보가 저장되었습니다.");
+            alert("출강 학교 및 수업 요일·시간 정보가 저장되었습니다.");
         }
 
         // ==========================================
@@ -2929,7 +3261,10 @@
                     name: name,
                     session: session,
                     savedLevelIdx: prevRecord && typeof prevRecord.savedLevelIdx === 'number' ? prevRecord.savedLevelIdx : 0,
-                    legacyRobots: prevRecord && Array.isArray(prevRecord.legacyRobots) ? prevRecord.legacyRobots : []
+                    legacyRobots: prevRecord && Array.isArray(prevRecord.legacyRobots) ? prevRecord.legacyRobots : [],
+                    attendanceLogs: (prevRecord && prevRecord.attendanceLogs && typeof prevRecord.attendanceLogs === 'object') ? prevRecord.attendanceLogs : {},
+                    materialFeeApplied: Boolean(prevRecord && prevRecord.materialFeeApplied),
+                    materialFeeDate: (prevRecord && prevRecord.materialFeeDate) ? prevRecord.materialFeeDate : ""
                 });
             }
 
@@ -3450,7 +3785,9 @@
             }
             schoolListContainer.innerHTML = '';
             activeSchools.forEach(school => {
-                schoolListContainer.innerHTML += `<button class="btn-school" onclick="loadStudentScreen('${school}')">${school}</button>`;
+                const schedTxt = formatSchoolScheduleText(school);
+                const subHtml = schedTxt ? `<div style="font-size:1.05rem; color:#005BAC; margin-top:8px; font-weight:bold;">📅 ${schedTxt}</div>` : '';
+                schoolListContainer.innerHTML += `<button class="btn-school" onclick="loadStudentScreen('${school}')">${school}${subHtml}</button>`;
             });
             showScreen('screen-school');
         }
@@ -3488,7 +3825,10 @@
                         name: studentObj.name,
                         session: normalizeSessionLabel(studentObj.session),
                         savedLevelIdx: studentObj.savedLevelIdx || 0,
-                        legacyRobots: Array.isArray(studentObj.legacyRobots) ? studentObj.legacyRobots : []
+                        legacyRobots: Array.isArray(studentObj.legacyRobots) ? studentObj.legacyRobots : [],
+                        attendanceLogs: (studentObj.attendanceLogs && typeof studentObj.attendanceLogs === 'object') ? studentObj.attendanceLogs : {},
+                        materialFeeApplied: Boolean(studentObj.materialFeeApplied),
+                        materialFeeDate: studentObj.materialFeeDate || ""
                     };
                 }
                 localStorage.setItem('robotStudents', JSON.stringify(allStudents));
@@ -3537,6 +3877,11 @@
             if (searchInput) searchInput.value = '';
 
             document.getElementById('current-school-title').innerText = schoolName;
+            const schedTxt = formatSchoolScheduleText(schoolName);
+            const schedBadgeEl = document.getElementById('current-school-schedule-badge');
+            if (schedBadgeEl) {
+                schedBadgeEl.innerText = schedTxt ? `📅 수업 시간: ${schedTxt}` : '';
+            }
             
             let rawStudents = getStudentsBySchool(schoolName);
             if (rawStudents.length === 0) {
@@ -3545,6 +3890,7 @@
             }
 
             mockStudents = processStudentData(rawStudents);
+            updateSchoolUnappliedFeeSummary();
             renderStudentSessionFilterBar();
             renderStudentList();
             
@@ -3647,12 +3993,22 @@
                     if (student.session) subParts.push(student.session);
                     const classTag = subParts.length > 0 ? `<span class="stu-class-tag">${subParts.join(' · ')}</span>` : '';
 
+                    const todayKey = getTodayDateString();
+                    const todayAtt = (student.attendanceLogs && student.attendanceLogs[todayKey]) ? student.attendanceLogs[todayKey] : "";
+                    let attDotHtml = "";
+                    if (todayAtt === "출석") attDotHtml = `<span class="stu-att-dot attend">출석</span>`;
+                    else if (todayAtt === "결석") attDotHtml = `<span class="stu-att-dot absent">결석</span>`;
+                    else if (todayAtt === "보강") attDotHtml = `<span class="stu-att-dot makeup">보강</span>`;
+
+                    const feeMark = student.materialFeeApplied ? "" : " 💳!";
+
                     const btn = document.createElement('button');
                     btn.className = 'btn-student' + (isSelected ? ' selected' : '');
                     btn.id = `stu-btn-${index}`;
                     btn.innerHTML = `
                         ${classTag}
-                        <span class="stu-name-txt">${student.shortDisplayName}</span>
+                        <span class="stu-name-txt">${student.shortDisplayName}${feeMark}</span>
+                        ${attDotHtml}
                     `;
                     btn.onclick = () => selectStudent(index);
                     gridDiv.appendChild(btn);
@@ -3744,9 +4100,215 @@
             }
 
             refreshStudentProgressUI();
+            renderStudentClassOpsUI();
+            checkAndTriggerStudentAlarms(true);
 
             document.getElementById('student-detail-placeholder').style.display = 'none';
             document.getElementById('student-detail-content').style.display = 'block';
+        }
+
+        function updateSchoolUnappliedFeeSummary() {
+            const el = document.getElementById('school-unapplied-fee-summary');
+            if (!el) return;
+            if (!mockStudents || mockStudents.length === 0) {
+                el.innerText = "";
+                return;
+            }
+            const unappliedList = mockStudents.filter(s => !s.materialFeeApplied);
+            if (unappliedList.length > 0) {
+                el.innerText = `⚠️ 교구비 미신청 학생: ${unappliedList.length}명 (터치 시 명단 확인)`;
+            } else {
+                el.innerHTML = `<span style="color:#15803d;">✅ 전원 교구비 신청 완료</span>`;
+            }
+        }
+
+        function alertUnappliedFeeStudents() {
+            const unappliedList = mockStudents.filter(s => !s.materialFeeApplied);
+            if (unappliedList.length === 0) {
+                alert("현재 학교의 모든 학생이 교구비 신청 완료로 체크되어 있습니다!");
+                return;
+            }
+            const names = unappliedList.map(s => s.displayName).join(', ');
+            alert(`💳 [${currentSelectedSchool}] 교구비 신청 미완료 학생 (${unappliedList.length}명):
+
+${names}`);
+        }
+
+        function renderStudentClassOpsUI() {
+            if (!currentStudentInfo) return;
+            const todayStr = getTodayDateString();
+            const dateLabel = document.getElementById('today-attendance-date-label');
+            if (dateLabel) dateLabel.innerText = `📅 오늘(${todayStr}) 수업 관리`;
+
+            const schedTxt = formatSchoolScheduleText(currentSelectedSchool);
+            const pill = document.getElementById('detail-school-schedule-pill');
+            if (pill) {
+                pill.innerText = schedTxt ? `⏰ ${schedTxt}` : `⏰ 수업 시간 미등록`;
+            }
+
+            if (!currentStudentInfo.attendanceLogs || typeof currentStudentInfo.attendanceLogs !== 'object') {
+                currentStudentInfo.attendanceLogs = {};
+            }
+            const curStatus = currentStudentInfo.attendanceLogs[todayStr] || "";
+
+            const btnAttend = document.getElementById('btn-att-attend');
+            const btnAbsent = document.getElementById('btn-att-absent');
+            const btnMakeup = document.getElementById('btn-att-makeup');
+
+            [btnAttend, btnAbsent, btnMakeup].forEach(b => {
+                if (b) b.classList.remove('active-attend', 'active-absent', 'active-makeup');
+            });
+
+            if (curStatus === '출석' && btnAttend) btnAttend.classList.add('active-attend');
+            else if (curStatus === '결석' && btnAbsent) btnAbsent.classList.add('active-absent');
+            else if (curStatus === '보강' && btnMakeup) btnMakeup.classList.add('active-makeup');
+
+            const feeChk = document.getElementById('chk-material-fee-applied');
+            const feeRow = document.getElementById('material-fee-row-box');
+            const feeText = document.getElementById('material-fee-status-text');
+            const feeDateText = document.getElementById('material-fee-date-text');
+
+            const isApplied = Boolean(currentStudentInfo.materialFeeApplied);
+            if (feeChk) feeChk.checked = isApplied;
+            if (feeRow) {
+                feeRow.classList.remove('applied', 'unapplied');
+                feeRow.classList.add(isApplied ? 'applied' : 'unapplied');
+            }
+            if (feeText) {
+                feeText.innerText = isApplied
+                    ? `💳 교구비 신청 완료됨 (체크 해제 시 미신청 전환)`
+                    : `💳 교구비 신청 완료 체크 (⚠️ 현재 교구비 신청 안 됨!)`;
+            }
+            if (feeDateText) {
+                feeDateText.innerText = (isApplied && currentStudentInfo.materialFeeDate)
+                    ? `신청일: ${currentStudentInfo.materialFeeDate}`
+                    : '';
+            }
+        }
+
+        function setStudentAttendance(status) {
+            if (!currentStudentInfo) return;
+            const todayStr = getTodayDateString();
+            if (!currentStudentInfo.attendanceLogs || typeof currentStudentInfo.attendanceLogs !== 'object') {
+                currentStudentInfo.attendanceLogs = {};
+            }
+            // 같은 버튼을 한 번 더 누르면 해제, 아니면 해당 상태로 저장
+            if (currentStudentInfo.attendanceLogs[todayStr] === status) {
+                delete currentStudentInfo.attendanceLogs[todayStr];
+            } else {
+                currentStudentInfo.attendanceLogs[todayStr] = status;
+            }
+            updateStudentProgressInStorage(currentStudentInfo);
+            renderStudentClassOpsUI();
+            renderStudentList();
+        }
+
+        function toggleStudentMaterialFee() {
+            if (!currentStudentInfo) return;
+            const feeChk = document.getElementById('chk-material-fee-applied');
+            const isChecked = feeChk ? feeChk.checked : false;
+            currentStudentInfo.materialFeeApplied = isChecked;
+            currentStudentInfo.materialFeeDate = isChecked ? getTodayDateString() : "";
+
+            updateStudentProgressInStorage(currentStudentInfo);
+            renderStudentClassOpsUI();
+            updateSchoolUnappliedFeeSummary();
+            renderStudentList();
+            checkAndTriggerStudentAlarms(false);
+        }
+
+        function showKioskAlarmModal(icon, title, bodyHtml, isDanger = false) {
+            const modal = document.getElementById('kiosk-alarm-modal');
+            const box = document.getElementById('kiosk-alarm-box');
+            const iconEl = document.getElementById('kiosk-alarm-icon');
+            const titleEl = document.getElementById('kiosk-alarm-title');
+            const bodyEl = document.getElementById('kiosk-alarm-body');
+            if (!modal || !box) return;
+
+            box.classList.remove('danger-border');
+            if (isDanger) box.classList.add('danger-border');
+            if (iconEl) iconEl.innerText = icon;
+            if (titleEl) titleEl.innerText = title;
+            if (bodyEl) bodyEl.innerHTML = bodyHtml;
+            modal.classList.add('active');
+        }
+
+        function closeKioskAlarmModal() {
+            const modal = document.getElementById('kiosk-alarm-modal');
+            if (modal) modal.classList.remove('active');
+        }
+
+        function getActiveCurriculumLevelIndexForStudent() {
+            if (selectedLevelIdx >= 0 && selectedLevelIdx < curriculumData.length) {
+                return selectedLevelIdx;
+            }
+            if (currentStudentInfo && typeof currentStudentInfo.savedLevelIdx === 'number' &&
+                currentStudentInfo.savedLevelIdx >= 0 && currentStudentInfo.savedLevelIdx < curriculumData.length) {
+                return currentStudentInfo.savedLevelIdx;
+            }
+            return 0;
+        }
+
+        function checkAndTriggerStudentAlarms(showPopup = true) {
+            const stack = document.getElementById('kiosk-alert-stack');
+            if (!stack || !currentStudentInfo) return;
+            stack.innerHTML = '';
+
+            const alerts = [];
+
+            // 1. 교구가 1개 남았는지 확인 (현재 진행 단계 기준 남은 로봇 수가 1개일 때)
+            const activeLvlIdx = getActiveCurriculumLevelIndexForStudent();
+            if (curriculumData[activeLvlIdx]) {
+                const lvlObj = curriculumData[activeLvlIdx];
+                const totalInLvl = lvlObj.robots.length;
+                const doneInLvl = getCompletedCountForLevel(activeLvlIdx);
+                const remaining = totalInLvl - doneInLvl;
+                const cleanLvlName = stripOlloPrefix(lvlObj.levelName);
+                const nextLvlName = curriculumData[activeLvlIdx + 1]
+                    ? stripOlloPrefix(curriculumData[activeLvlIdx + 1].levelName)
+                    : "다음 과정";
+
+                if (totalInLvl > 0 && remaining === 1) {
+                    const msg = `🚨 [${cleanLvlName}] 교구(로봇)가 딱 1개 남았습니다! 다음 진도(${nextLvlName})를 나가야 합니다.`;
+                    alerts.push({
+                        type: 'warn-kit',
+                        icon: '📦',
+                        title: '다음 진도(교구) 준비 알람!',
+                        bannerText: msg,
+                        popupHtml: `<b>${currentStudentInfo.shortDisplayName}</b> 학생의 <b>[${cleanLvlName}]</b> 교구가 <b>딱 1개</b> 남았습니다.<br><br>다음 수업부터 <b>[${nextLvlName}]</b> 진도를 나가야 하니 다음 교구를 준비해 주세요!`,
+                        isDanger: false
+                    });
+                }
+            }
+
+            // 2. 교구비 신청 완료 체크 여부 확인
+            if (!currentStudentInfo.materialFeeApplied) {
+                const msg = `💳 교구비 신청이 아직 완료되지 않았습니다! [교구비 신청 완료] 체크를 확인해 주세요.`;
+                alerts.push({
+                    type: 'warn-fee',
+                    icon: '💳',
+                    title: '교구비 미신청 알람!',
+                    bannerText: msg,
+                    popupHtml: `<b>${currentStudentInfo.shortDisplayName}</b> 학생의 <b>교구비 신청이 아직 체크되지 않았습니다!</b><br><br>교구비 신청을 진행한 뒤 아래 <b>[💳 교구비 신청 완료]</b> 칸에 체크해 주세요.`,
+                    isDanger: true
+                });
+            }
+
+            alerts.forEach(a => {
+                const div = document.createElement('div');
+                div.className = `kiosk-alert-banner ${a.type}`;
+                div.innerHTML = `<span>${a.bannerText}</span>`;
+                stack.appendChild(div);
+            });
+
+            if (showPopup && alerts.length > 0) {
+                if (alerts.length === 1) {
+                    showKioskAlarmModal(alerts[0].icon, alerts[0].title, alerts[0].popupHtml, alerts[0].isDanger);
+                } else {
+                    const combinedHtml = alerts.map(a => `<div style="margin-bottom:10px; padding:10px; border-radius:10px; background:#f8fafc; border:1px solid #e2e8f0;">${a.popupHtml}</div>`).join('');
+                    showKioskAlarmModal('🔔', '수업 확인 알람 (교구 & 교구비)', combinedHtml, true);
+                }
+            }
         }
 
         function refreshStudentProgressUI() {
@@ -3806,6 +4368,7 @@
             }
 
             refreshStudentProgressUI();
+            checkAndTriggerStudentAlarms(false);
         }
 
         function renderStudentRobots() {
@@ -4316,9 +4879,11 @@
 
                 currentStudentPhotos = await getPhotosFromDB(currentSelectedSchool, currentStudentInfo);
                 refreshStudentProgressUI();
+                renderStudentClassOpsUI();
 
                 alert(`🎉 [${lvlName} - ${robName}] 완성 인증 완료!\n${isCreative ? '학생 진도표 및 창작 목록에 추가되었습니다.' : '진도율에 반영되었습니다.'}${cloudInfoMsg}${localInfoMsg}`);
-                showScreen('screen-student'); 
+                showScreen('screen-student');
+                checkAndTriggerStudentAlarms(true);
             } catch(error) {
                 console.error("저장 에러:", error);
                 alert("사진 저장에 실패했습니다.");
