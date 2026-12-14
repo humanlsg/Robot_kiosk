@@ -1505,6 +1505,259 @@
             transform: scale(0.96);
         }
 
+        /* 🖥️ 첫 화면 전체화면 모드 토글 버튼 */
+        .btn-fullscreen-toggle {
+            position: absolute;
+            top: 24px;
+            right: 105px;
+            background: #f1f5f9;
+            color: #1e293b;
+            border: 2px solid #cbd5e1;
+            border-radius: 14px;
+            padding: 10px 16px;
+            font-size: 0.95rem;
+            font-weight: 800;
+            cursor: pointer;
+            z-index: 999;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            transition: all 0.2s;
+        }
+        .btn-fullscreen-toggle.is-fullscreen {
+            background: #eff6ff;
+            border-color: #3b82f6;
+            color: #1d4ed8;
+        }
+        .btn-fullscreen-toggle:active { transform: scale(0.96); }
+
+        @media (max-width: 600px) {
+            .btn-fullscreen-toggle {
+                top: 76px;
+                left: 24px;
+                right: auto;
+                padding: 8px 12px;
+                font-size: 0.85rem;
+            }
+        }
+
+        /* 🔒 관리자 비밀번호 설정 카드 & 입력 모달 */
+        .admin-pw-card {
+            background: #fffbeb;
+            border: 2px solid #f59e0b;
+            border-radius: 14px;
+            padding: 1.2rem;
+            margin-bottom: 1.2rem;
+        }
+        .admin-pw-row {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.6rem;
+            flex-wrap: wrap;
+        }
+        .admin-pw-row input {
+            flex: 1;
+            min-width: 190px;
+            padding: 0.75rem;
+            font-size: 1rem;
+            font-weight: bold;
+            border: 2px solid #fcd34d;
+            border-radius: 10px;
+            outline: none;
+            background: #fff;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+        .btn-pw-set {
+            padding: 0.75rem 1.1rem;
+            background: #d97706;
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: bold;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .btn-pw-clear {
+            padding: 0.75rem 1.1rem;
+            background: #64748b;
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: bold;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .pw-prompt-input {
+            width: 100%;
+            padding: 0.9rem 1rem;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border: 2px solid #cbd5e1;
+            border-radius: 12px;
+            outline: none;
+            text-align: center;
+            margin-bottom: 1rem;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+        .pw-prompt-input:focus {
+            border-color: #005BAC;
+        }
+
+        /* 🗓️ 학교별 일정 달력 화면 (#screen-calendar) */
+        #screen-calendar {
+            justify-content: flex-start;
+            padding-top: 22px;
+            background-color: #f8fafc;
+            overflow-y: auto;
+        }
+        .cal-container {
+            width: 94%;
+            max-width: 1050px;
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 1.4rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            margin-bottom: 120px;
+        }
+        .cal-top-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.7rem;
+            margin-bottom: 1rem;
+            padding-bottom: 0.8rem;
+            border-bottom: 3px solid #005BAC;
+        }
+        .cal-nav-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            background: #f1f5f9;
+            padding: 0.7rem 1rem;
+            border-radius: 12px;
+            margin-bottom: 1rem;
+        }
+        .cal-month-controls {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+        .btn-cal-nav {
+            padding: 0.45rem 0.85rem;
+            font-size: 1rem;
+            font-weight: 800;
+            background: #ffffff;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        .btn-cal-nav:active { transform: scale(0.95); }
+        .cal-current-ym {
+            font-size: 1.25rem;
+            font-weight: 900;
+            color: #0f172a;
+            min-width: 125px;
+            text-align: center;
+        }
+        .cal-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 6px;
+        }
+        .cal-weekday-hdr {
+            text-align: center;
+            font-weight: 900;
+            font-size: 0.92rem;
+            padding: 0.5rem 0;
+            border-radius: 8px;
+            background: #e2e8f0;
+            color: #334155;
+        }
+        .cal-weekday-hdr.sun { background: #fee2e2; color: #dc2626; }
+        .cal-weekday-hdr.sat { background: #dbeafe; color: #2563eb; }
+        .cal-day-cell {
+            min-height: 92px;
+            background: #ffffff;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 6px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            cursor: pointer;
+            transition: transform 0.12s, border-color 0.12s;
+            overflow: hidden;
+        }
+        .cal-day-cell:hover {
+            border-color: #005BAC;
+        }
+        .cal-day-cell:active {
+            transform: scale(0.98);
+        }
+        .cal-day-cell.other-month {
+            background: #f8fafc;
+            opacity: 0.45;
+        }
+        .cal-day-cell.is-today {
+            border: 2.5px solid #FFBC0D;
+            background: #fffbeb;
+        }
+        .cal-day-cell.is-holiday {
+            background: #fff1f2;
+            border-color: #fecdd3;
+        }
+        .cal-day-num-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 900;
+            font-size: 0.95rem;
+        }
+        .cal-day-num.sun, .cal-day-num.holiday { color: #dc2626; }
+        .cal-day-num.sat { color: #2563eb; }
+        .cal-class-dot {
+            font-size: 0.7rem;
+            font-weight: 800;
+            background: #dbeafe;
+            color: #1d4ed8;
+            padding: 1px 5px;
+            border-radius: 6px;
+        }
+        .cal-holiday-badge {
+            font-size: 0.74rem;
+            font-weight: 800;
+            background: #fee2e2;
+            color: #b91c1c;
+            padding: 2px 5px;
+            border-radius: 6px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .cal-event-badge {
+            font-size: 0.76rem;
+            font-weight: 800;
+            background: #dcfce7;
+            color: #15803d;
+            border-left: 3px solid #16a34a;
+            padding: 2px 5px;
+            border-radius: 5px;
+            word-break: keep-all;
+            line-height: 1.25;
+        }
+        @media (max-width: 680px) {
+            .cal-day-cell { min-height: 68px; padding: 4px; }
+            .cal-holiday-badge, .cal-event-badge { font-size: 0.68rem; }
+        }
+
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
     </style>
 </head>
@@ -1519,6 +1772,9 @@
     <div id="screen-intro" class="screen active">
         <button class="btn-backup-status" id="intro-backup-badge" onclick="handleIntroStatusClick()" title="클릭하면 구글 드라이브 최신 데이터를 불러오거나 백업합니다.">
             💾 데이터 상태 확인 중...
+        </button>
+        <button class="btn-fullscreen-toggle" id="btn-fullscreen-toggle" onclick="toggleFullscreenMode()" title="전체화면 모드를 켜거나 끕니다.">
+            🖥️ 전체화면 켜기
         </button>
         <button class="btn-admin" onclick="openAdminScreen()">⚙️</button>
         <div class="robot-illustration" id="intro-logo-container" onclick="goToSchoolSelection()">
@@ -1550,6 +1806,22 @@
                 <div style="font-size:0.85rem; color:#15803d;" id="cloud-last-sync-text">마지막 클라우드 동기화: 기록 없음</div>
             </div>
             
+            <!-- 0-1. 🔒 관리자 모드 비밀번호 설정 / 해제 -->
+            <div class="admin-pw-card">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:4px;">
+                    <h3 style="font-size:1.2rem; color:#92400e;">🔒 관리자 모드 비밀번호 설정 / 해제</h3>
+                    <span class="cloud-status-pill" id="admin-pw-status-badge" style="background:#fef3c7; color:#92400e;">비밀번호 없음 (바로 진입)</span>
+                </div>
+                <p style="font-size:0.88rem; color:#78350f; margin-bottom:0.5rem; line-height:1.45;">
+                    <b>문자, 숫자, 특수문자</b>를 자유롭게 조합하여 관리자 모드 비밀번호를 설정하거나, <b>[비밀번호 없애기]</b>를 눌러 잠금을 해제할 수 있습니다.
+                </p>
+                <div class="admin-pw-row">
+                    <input type="text" id="admin-new-password-input" placeholder="새 비밀번호 입력 (문자·숫자·특수문자 모두 허용)" autocomplete="off">
+                    <button class="btn-pw-set" onclick="saveAdminPassword()">🔐 비밀번호 설정</button>
+                    <button class="btn-pw-clear" onclick="clearAdminPassword()">🔓 비밀번호 없애기</button>
+                </div>
+            </div>
+
             <!-- 1. 출강 학교 등록 (학교명 + 수업 요일 + 시작 시간) -->
             <div>
                 <h3 style="margin-bottom: 0.4rem; font-size: 1.3rem;">1. 출강 학교 및 수업 요일·시간 등록 (최대 6개)</h3>
@@ -1733,7 +2005,10 @@
 
     <!-- ② 소속(학교) 선택 화면 -->
     <div id="screen-school" class="screen">
-        <h1>소속 학교를 선택하세요</h1>
+        <div style="display:flex; align-items:center; justify-content:center; gap:12px; flex-wrap:wrap; margin-bottom:2rem;">
+            <h1 style="margin-bottom:0;">소속 학교를 선택하세요</h1>
+            <button class="btn-open-att-book" style="font-size:1.1rem; padding:0.65rem 1.1rem; background:#0f766e;" onclick="openSchoolCalendarScreen()">🗓️ 학교별 일정 달력</button>
+        </div>
         <div class="school-grid" id="school-list"></div>
         <div class="bottom-nav">
             <div class="btn-nav" onclick="showScreen('screen-intro')">🏠</div>
@@ -1748,6 +2023,7 @@
                     <div style="display:flex; align-items:center; justify-content:center; gap:8px; flex-wrap:wrap;">
                         <h2 id="current-school-title">학교명</h2>
                         <button class="btn-open-att-book" onclick="openAttendanceBookScreen()">📅 출석부 보기</button>
+                        <button class="btn-open-att-book" style="background:#0f766e;" onclick="openSchoolCalendarScreen()">🗓️ 일정달력</button>
                     </div>
                     <div id="current-school-schedule-badge" style="font-size:0.88rem; font-weight:bold; color:#005BAC;"></div>
                     <div id="school-unapplied-fee-summary" style="font-size:0.82rem; font-weight:bold; color:#be123c; cursor:pointer;" onclick="alertUnappliedFeeStudents()"></div>
@@ -1982,6 +2258,47 @@
         </div>
     </div>
 
+    <!-- 🗓️ 학교별 일정 저장 달력 화면 (#screen-calendar) -->
+    <div id="screen-calendar" class="screen">
+        <div class="cal-container">
+            <div class="cal-top-header">
+                <h2 id="cal-screen-title" style="font-size:1.5rem; color:#0f172a;">🗓️ 학교별 수업 일정 달력</h2>
+                <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
+                    <span id="cal-holiday-sync-badge" class="cloud-status-pill" style="font-size:0.82rem;">🇰🇷 대한민국 공휴일 자동 반영됨</span>
+                </div>
+            </div>
+            <div class="cal-nav-bar">
+                <select id="cal-school-select" class="admin-select" onchange="onCalendarSchoolChange()"></select>
+                <div class="cal-month-controls">
+                    <button class="btn-cal-nav" onclick="changeCalendarMonth(-1)">◀ 이전달</button>
+                    <span class="cal-current-ym" id="cal-current-ym-label">2026년 12월</span>
+                    <button class="btn-cal-nav" onclick="changeCalendarMonth(1)">다음달 ▶</button>
+                    <button class="btn-cal-nav" style="background:#e0f2fe; color:#0369a1; border-color:#7dd3fc;" onclick="goCalendarToday()">오늘</button>
+                </div>
+                <span style="font-size:0.85rem; color:#475569; font-weight:bold;">💡 날짜 칸을 누르면 해당 학교의 일정을 등록·수정할 수 있습니다.</span>
+            </div>
+            <div class="cal-grid" id="cal-grid-container"></div>
+        </div>
+        <div class="bottom-nav">
+            <div class="btn-nav" onclick="backFromSchoolCalendar()">⬅️</div>
+            <div class="btn-nav" onclick="showScreen('screen-intro')">🏠</div>
+        </div>
+    </div>
+
+    <!-- 🔒 관리자 비밀번호 입력 모달 -->
+    <div id="admin-pw-modal" class="kiosk-alarm-modal">
+        <div class="kiosk-alarm-box" style="border-color:#005BAC; max-width:420px;">
+            <div class="kiosk-alarm-icon">🔒</div>
+            <div class="kiosk-alarm-title">관리자 모드 비밀번호 확인</div>
+            <div class="kiosk-alarm-body" style="margin-bottom:0.8rem;">설정된 관리자 비밀번호를 입력해주세요.</div>
+            <input type="password" id="admin-pw-verify-input" class="pw-prompt-input" placeholder="비밀번호 입력" onkeypress="if(event.key==='Enter') verifyAdminPasswordAndEnter()">
+            <div class="alarm-btn-row">
+                <button class="btn-alarm-next-month" style="border-color:#cbd5e1; background:#f1f5f9; color:#334155;" onclick="closeAdminPwModal()">취소</button>
+                <button class="btn-alarm-complete" style="background:#005BAC;" onclick="verifyAdminPasswordAndEnter()">확인</button>
+            </div>
+        </div>
+    </div>
+
     <script>
         let currentSelectedSchool = "";
         let mockStudents = []; 
@@ -2114,6 +2431,16 @@
                 if (data.schoolSchedules && typeof data.schoolSchedules === 'object') {
                     localStorage.setItem('robotSchoolSchedules', JSON.stringify(data.schoolSchedules));
                 }
+                if (data.schoolEvents && typeof data.schoolEvents === 'object') {
+                    localStorage.setItem('robotSchoolEvents', JSON.stringify(data.schoolEvents));
+                }
+                if (data.adminPassword !== null && data.adminPassword !== undefined) {
+                    if (String(data.adminPassword) === "") localStorage.removeItem('kioskAdminPassword');
+                    else localStorage.setItem('kioskAdminPassword', String(data.adminPassword));
+                }
+                if (data.holidays && typeof data.holidays === 'object' && Object.keys(data.holidays).length > 0) {
+                    localStorage.setItem('koreanHolidaysCache', JSON.stringify(data.holidays));
+                }
                 if (Array.isArray(data.curriculum) && data.curriculum.length > 0) {
                     localStorage.setItem('robotCurriculum', JSON.stringify(data.curriculum));
                     loadCurriculum();
@@ -2124,6 +2451,7 @@
                 if (data.customIntroLogo) {
                     localStorage.setItem('customIntroLogo', data.customIntroLogo);
                     renderIntroLogo();
+            updateFullscreenButtonUI();
                 }
 
                 // 구글 드라이브 사진 기록을 로컬 IndexedDB와 병합 동기화
@@ -2207,6 +2535,8 @@
                     action: "syncState",
                     schools: JSON.parse(localStorage.getItem('robotSchools') || '[]'),
                     schoolSchedules: JSON.parse(localStorage.getItem('robotSchoolSchedules') || '{}'),
+                    schoolEvents: JSON.parse(localStorage.getItem('robotSchoolEvents') || '{}'),
+                    adminPassword: localStorage.getItem('kioskAdminPassword') || "",
                     curriculum: JSON.parse(localStorage.getItem('robotCurriculum') || '[]'),
                     students: JSON.parse(localStorage.getItem('robotStudents') || '[]'),
                     customIntroLogo: localStorage.getItem('customIntroLogo') || null
@@ -2454,6 +2784,7 @@
                     try {
                         localStorage.setItem('customIntroLogo', dataUrl);
                         renderIntroLogo();
+            updateFullscreenButtonUI();
                         markDataChanged();
                         alert("인트로 로고 이미지가 성공적으로 변경되었습니다!");
                     } catch (err) {
@@ -2470,6 +2801,7 @@
             const logoInput = document.getElementById('logo-file-input');
             if (logoInput) logoInput.value = '';
             renderIntroLogo();
+            updateFullscreenButtonUI();
             markDataChanged();
             alert("기본 로보티즈 스팀컵 로봇 로고로 복원되었습니다.");
         }
@@ -2830,6 +3162,7 @@
 
                     loadCurriculum();
                     renderIntroLogo();
+            updateFullscreenButtonUI();
                     initAdminSchools();
                     renderAdminCurriculum();
                     initAdminProgSection();
@@ -3019,6 +3352,7 @@
         async function initApp() {
             try { await initDB(); } catch (e) { console.error("IndexedDB 초기화 실패", e); }
             renderIntroLogo();
+            updateFullscreenButtonUI();
             initChosungPad();
             loadCurriculum();
             loadAutoDownloadSetting();
@@ -3045,8 +3379,58 @@
             }
         }
 
-        function openAdminScreen() {
+        function getAdminPassword() {
+            return localStorage.getItem('kioskAdminPassword') || "";
+        }
+
+        function updateAdminPasswordUI() {
+            const pw = getAdminPassword();
+            const badge = document.getElementById('admin-pw-status-badge');
+            const input = document.getElementById('admin-new-password-input');
+            if (badge) {
+                if (pw) {
+                    badge.style.background = "#dcfce7";
+                    badge.style.color = "#166534";
+                    badge.innerText = "🔐 비밀번호 설정됨 (잠금 활성)";
+                } else {
+                    badge.style.background = "#fef3c7";
+                    badge.style.color = "#92400e";
+                    badge.innerText = "🔓 비밀번호 없음 (바로 진입)";
+                }
+            }
+            if (input) {
+                input.value = pw;
+            }
+        }
+
+        function saveAdminPassword() {
+            const input = document.getElementById('admin-new-password-input');
+            const newPw = input ? input.value : "";
+            if (!newPw || newPw.trim() === "") {
+                alert("비밀번호를 입력하거나, 잠금을 해제하려면 [비밀번호 없애기] 버튼을 눌러주세요.");
+                return;
+            }
+            localStorage.setItem('kioskAdminPassword', newPw);
+            updateAdminPasswordUI();
+            markDataChanged();
+            alert("🔐 관리자 모드 비밀번호가 설정되었습니다! (문자·숫자·특수문자 모두 적용)");
+        }
+
+        function clearAdminPassword() {
+            if (!getAdminPassword()) {
+                alert("현재 설정된 비밀번호가 없습니다.");
+                return;
+            }
+            if (!confirm("관리자 모드 비밀번호를 없애시겠습니까?\n해제하면 톱니바퀴(⚙️)를 누를 때 비밀번호 없이 바로 열립니다.")) return;
+            localStorage.removeItem('kioskAdminPassword');
+            updateAdminPasswordUI();
+            markDataChanged();
+            alert("🔓 관리자 모드 비밀번호가 해제되었습니다.");
+        }
+
+        function enterAdminScreenDirect() {
             updateCloudStatusUI();
+            updateAdminPasswordUI();
             initAdminSchools();
             renderAdminCurriculum();
             detectDeviceAndStoragePath();
@@ -3056,6 +3440,40 @@
             updateBackupStatusUI();
             initAdminProgSection();
             showScreen('screen-admin');
+        }
+
+        function openAdminScreen() {
+            const pw = getAdminPassword();
+            if (!pw) {
+                enterAdminScreenDirect();
+                return;
+            }
+            const modal = document.getElementById('admin-pw-modal');
+            const input = document.getElementById('admin-pw-verify-input');
+            if (input) input.value = '';
+            if (modal) modal.classList.add('active');
+            setTimeout(() => { if (input) input.focus(); }, 60);
+        }
+
+        function closeAdminPwModal() {
+            const modal = document.getElementById('admin-pw-modal');
+            if (modal) modal.classList.remove('active');
+        }
+
+        function verifyAdminPasswordAndEnter() {
+            const pw = getAdminPassword();
+            const input = document.getElementById('admin-pw-verify-input');
+            const typed = input ? input.value : "";
+            if (typed === pw) {
+                closeAdminPwModal();
+                enterAdminScreenDirect();
+            } else {
+                alert("❌ 비밀번호가 일치하지 않습니다. 다시 확인해주세요.");
+                if (input) {
+                    input.value = '';
+                    input.focus();
+                }
+            }
         }
 
         function getSchoolSchedulesMap() {
@@ -5702,6 +6120,303 @@
             link.click();
             document.body.removeChild(link);
             setTimeout(() => URL.revokeObjectURL(url), 3000);
+        }
+
+
+        // ==========================================
+        // 🖥️ 전체화면 모드 설정 및 해제
+        // ==========================================
+        function updateFullscreenButtonUI() {
+            const btn = document.getElementById('btn-fullscreen-toggle');
+            if (!btn) return;
+            const isFs = Boolean(
+                document.fullscreenElement ||
+                document.webkitFullscreenElement ||
+                document.msFullscreenElement
+            );
+            if (isFs) {
+                btn.classList.add('is-fullscreen');
+                btn.innerHTML = '🗗 전체화면 해제';
+            } else {
+                btn.classList.remove('is-fullscreen');
+                btn.innerHTML = '🖥️ 전체화면 켜기';
+            }
+        }
+
+        async function toggleFullscreenMode() {
+            const isFs = Boolean(
+                document.fullscreenElement ||
+                document.webkitFullscreenElement ||
+                document.msFullscreenElement
+            );
+            try {
+                if (!isFs) {
+                    const el = document.documentElement;
+                    if (el.requestFullscreen) await el.requestFullscreen();
+                    else if (el.webkitRequestFullscreen) await el.webkitRequestFullscreen();
+                    else if (el.msRequestFullscreen) await el.msRequestFullscreen();
+                } else {
+                    if (document.exitFullscreen) await document.exitFullscreen();
+                    else if (document.webkitExitFullscreen) await document.webkitExitFullscreen();
+                    else if (document.msExitFullscreen) await document.msExitFullscreen();
+                }
+            } catch (err) {
+                alert("현재 브라우저 환경에서는 전체화면 전환이 제한되어 있습니다.");
+            } finally {
+                updateFullscreenButtonUI();
+            }
+        }
+
+        ['fullscreenchange', 'webkitfullscreenchange', 'msfullscreenchange'].forEach(evt => {
+            document.addEventListener(evt, updateFullscreenButtonUI);
+        });
+
+        // ==========================================
+        // 🗓️ 학교별 일정 달력 & 접속 시 대한민국 공휴일 자동 반영
+        // ==========================================
+        let calCurrentYear = new Date().getFullYear();
+        let calCurrentMonth = new Date().getMonth() + 1; // 1~12
+        let calReturnScreen = "screen-school";
+
+        // 오프라인/백업용 대한민국 주요 고정·음력(2025~2028) 공휴일 기본 테이블
+        const BUILTIN_KOREAN_HOLIDAYS = {
+            // 2025
+            "2025-01-01": "신정", "2025-01-27": "임시공휴일", "2025-01-28": "설날 연휴", "2025-01-29": "설날", "2025-01-30": "설날 연휴",
+            "2025-03-01": "삼일절", "2025-03-03": "대체공휴일(삼일절)", "2025-05-05": "어린이날·부처님오신날", "2025-05-06": "대체공휴일",
+            "2025-06-03": "대통령 선거일(임시공휴일)", "2025-06-06": "현충일", "2025-08-15": "광복절",
+            "2025-10-03": "개천절", "2025-10-05": "추석 연휴", "2025-10-06": "추석", "2025-10-07": "추석 연휴", "2025-10-08": "대체공휴일(추석)",
+            "2025-10-09": "한글날", "2025-12-25": "성탄절",
+            // 2026
+            "2026-01-01": "신정", "2026-02-16": "설날 연휴", "2026-02-17": "설날", "2026-02-18": "설날 연휴",
+            "2026-03-01": "삼일절", "2026-03-02": "대체공휴일(삼일절)", "2026-05-05": "어린이날", "2026-05-24": "부처님오신날", "2026-05-25": "대체공휴일(부처님오신날)",
+            "2026-06-03": "전국동시지방선거", "2026-06-06": "현충일", "2026-08-15": "광복절", "2026-08-17": "대체공휴일(광복절)",
+            "2026-09-24": "추석 연휴", "2026-09-25": "추석", "2026-09-26": "추석 연휴",
+            "2026-10-03": "개천절", "2026-10-05": "대체공휴일(개천절)", "2026-10-09": "한글날", "2026-12-25": "성탄절",
+            // 2027
+            "2027-01-01": "신정", "2027-02-06": "설날 연휴", "2027-02-07": "설날", "2027-02-08": "설날 연휴", "2027-02-09": "대체공휴일(설날)",
+            "2027-03-01": "삼일절", "2027-05-05": "어린이날", "2027-05-13": "부처님오신날", "2027-06-06": "현충일",
+            "2027-08-15": "광복절", "2027-08-16": "대체공휴일(광복절)",
+            "2027-09-14": "추석 연휴", "2027-09-15": "추석", "2027-09-16": "추석 연휴",
+            "2027-10-03": "개천절", "2027-10-04": "대체공휴일(개천절)", "2027-10-09": "한글날", "2027-10-11": "대체공휴일(한글날)", "2027-12-25": "성탄절",
+            // 2028
+            "2028-01-01": "신정", "2028-01-26": "설날 연휴", "2028-01-27": "설날", "2028-01-28": "설날 연휴",
+            "2028-03-01": "삼일절", "2028-05-02": "부처님오신날", "2028-05-05": "어린이날", "2028-06-06": "현충일",
+            "2028-08-15": "광복절", "2028-10-02": "추석 연휴", "2028-10-03": "개천절·추석", "2028-10-04": "추석 연휴", "2028-10-05": "대체공휴일",
+            "2028-10-09": "한글날", "2028-12-25": "성탄절"
+        };
+
+        function getMergedKoreanHolidays() {
+            let cached = {};
+            try {
+                cached = JSON.parse(localStorage.getItem('koreanHolidaysCache') || '{}') || {};
+            } catch (e) {}
+            // 구글 공식 공휴일(임시공휴일 포함) 캐시가 있으면 우선 덮어써서 최신 임시공휴일까지 자동 반영!
+            return { ...BUILTIN_KOREAN_HOLIDAYS, ...cached };
+        }
+
+        function getSchoolEventsMap() {
+            try {
+                return JSON.parse(localStorage.getItem('robotSchoolEvents') || '{}') || {};
+            } catch (e) {
+                return {};
+            }
+        }
+
+        function openSchoolCalendarScreen() {
+            if (document.getElementById('screen-student').classList.contains('active')) {
+                calReturnScreen = 'screen-student';
+            } else if (document.getElementById('screen-school').classList.contains('active')) {
+                calReturnScreen = 'screen-school';
+            } else {
+                calReturnScreen = 'screen-intro';
+            }
+
+            const schoolSel = document.getElementById('cal-school-select');
+            let savedSchools = [];
+            try { savedSchools = JSON.parse(localStorage.getItem('robotSchools')) || []; } catch (e) {}
+            let activeSchools = savedSchools.filter(s => s !== "");
+
+            let allStudents = [];
+            try { allStudents = JSON.parse(localStorage.getItem('robotStudents')) || []; } catch (e) {}
+            allStudents.forEach(s => {
+                if (s.school && !activeSchools.some(as => normalizeSchoolName(as) === normalizeSchoolName(s.school))) {
+                    activeSchools.push(s.school);
+                }
+            });
+
+            if (activeSchools.length === 0) {
+                alert("관리자 모드(⚙️)에서 출강 학교를 먼저 등록해주세요.");
+                return;
+            }
+
+            schoolSel.innerHTML = '';
+            activeSchools.forEach(sc => {
+                const opt = document.createElement('option');
+                opt.value = sc;
+                opt.textContent = `🏫 ${sc}`;
+                schoolSel.appendChild(opt);
+            });
+
+            if (currentSelectedSchool && activeSchools.includes(currentSelectedSchool)) {
+                schoolSel.value = currentSelectedSchool;
+            } else {
+                schoolSel.value = activeSchools[0];
+            }
+
+            const now = new Date();
+            calCurrentYear = now.getFullYear();
+            calCurrentMonth = now.getMonth() + 1;
+
+            renderSchoolCalendar();
+            showScreen('screen-calendar');
+        }
+
+        function backFromSchoolCalendar() {
+            if (calReturnScreen === 'screen-student' && currentSelectedSchool) {
+                loadStudentScreen(currentSelectedSchool);
+            } else if (calReturnScreen === 'screen-school') {
+                goToSchoolSelection();
+            } else {
+                showScreen('screen-intro');
+            }
+        }
+
+        function onCalendarSchoolChange() {
+            renderSchoolCalendar();
+        }
+
+        function changeCalendarMonth(delta) {
+            calCurrentMonth += delta;
+            if (calCurrentMonth < 1) {
+                calCurrentMonth = 12;
+                calCurrentYear -= 1;
+            } else if (calCurrentMonth > 12) {
+                calCurrentMonth = 1;
+                calCurrentYear += 1;
+            }
+            renderSchoolCalendar();
+        }
+
+        function goCalendarToday() {
+            const now = new Date();
+            calCurrentYear = now.getFullYear();
+            calCurrentMonth = now.getMonth() + 1;
+            renderSchoolCalendar();
+        }
+
+        function renderSchoolCalendar() {
+            const schoolName = document.getElementById('cal-school-select')?.value || "";
+            const titleEl = document.getElementById('cal-screen-title');
+            const ymLabel = document.getElementById('cal-current-ym-label');
+            const gridEl = document.getElementById('cal-grid-container');
+            if (!gridEl) return;
+
+            const schedInfo = getSchoolScheduleInfo(schoolName);
+            const schedTxt = formatSchoolScheduleText(schoolName);
+            if (titleEl) {
+                titleEl.innerText = `🗓️ [${schoolName}] 수업 일정 달력${schedTxt ? ' (' + schedTxt + ')' : ''}`;
+            }
+            if (ymLabel) {
+                ymLabel.innerText = `${calCurrentYear}년 ${calCurrentMonth}월`;
+            }
+
+            const holidays = getMergedKoreanHolidays();
+            const allEvents = getSchoolEventsMap();
+            const schoolEvents = allEvents[schoolName] || {};
+            const todayStr = getTodayDateString();
+
+            const weekdays = ['일', '월', '화', '수', '목', '금', '토'];
+            let html = '';
+            weekdays.forEach((wd, idx) => {
+                const cls = idx === 0 ? 'sun' : (idx === 6 ? 'sat' : '');
+                html += `<div class="cal-weekday-hdr ${cls}">${wd}</div>`;
+            });
+
+            const firstDayObj = new Date(calCurrentYear, calCurrentMonth - 1, 1);
+            const startWeekday = firstDayObj.getDay();
+            const daysInMonth = new Date(calCurrentYear, calCurrentMonth, 0).getDate();
+            const prevMonthDays = new Date(calCurrentYear, calCurrentMonth - 1, 0).getDate();
+
+            // 이전 달 빈칸
+            for (let i = startWeekday - 1; i >= 0; i--) {
+                const dayNum = prevMonthDays - i;
+                html += `<div class="cal-day-cell other-month"><div class="cal-day-num-row"><span>${dayNum}</span></div></div>`;
+            }
+
+            // 이번 달 날짜 칸
+            for (let d = 1; d <= daysInMonth; d++) {
+                const dateStr = `${calCurrentYear}-${String(calCurrentMonth).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+                const dt = new Date(calCurrentYear, calCurrentMonth - 1, d);
+                const wdIdx = dt.getDay();
+                const wdName = weekdays[wdIdx];
+
+                const holidayName = holidays[dateStr] || "";
+                const eventText = schoolEvents[dateStr] || "";
+                const isToday = (dateStr === todayStr);
+                const isRegularClassDay = (schedInfo.day && schedInfo.day === wdName && !holidayName);
+
+                let cellCls = 'cal-day-cell';
+                if (isToday) cellCls += ' is-today';
+                if (holidayName) cellCls += ' is-holiday';
+
+                let numCls = 'cal-day-num';
+                if (wdIdx === 0 || holidayName) numCls += ' holiday';
+                else if (wdIdx === 6) numCls += ' sat';
+
+                const classBadge = isRegularClassDay ? `<span class="cal-class-dot">수업일</span>` : '';
+                const holidayHtml = holidayName ? `<div class="cal-holiday-badge" title="${holidayName}">🇰🇷 ${holidayName}</div>` : '';
+                const eventHtml = eventText ? `<div class="cal-event-badge">📌 ${eventText}</div>` : '';
+
+                html += `
+                    <div class="${cellCls}" onclick="editSchoolCalendarDate('${schoolName.replace(/'/g, "\'")}', '${dateStr}')">
+                        <div class="cal-day-num-row">
+                            <span class="${numCls}">${d}</span>
+                            ${classBadge}
+                        </div>
+                        ${holidayHtml}
+                        ${eventHtml}
+                    </div>
+                `;
+            }
+
+            // 다음 달 마무리 빈칸 (7열 맞추기)
+            const totalCells = startWeekday + daysInMonth;
+            const remainder = totalCells % 7;
+            if (remainder > 0) {
+                for (let n = 1; n <= (7 - remainder); n++) {
+                    html += `<div class="cal-day-cell other-month"><div class="cal-day-num-row"><span>${n}</span></div></div>`;
+                }
+            }
+
+            gridEl.innerHTML = html;
+        }
+
+        function editSchoolCalendarDate(schoolName, dateStr) {
+            const holidays = getMergedKoreanHolidays();
+            const holidayName = holidays[dateStr] ? `
+(공휴일: ${holidays[dateStr]})` : '';
+            const allEvents = getSchoolEventsMap();
+            if (!allEvents[schoolName]) allEvents[schoolName] = {};
+            const currentNote = allEvents[schoolName][dateStr] || "";
+
+            const input = prompt(
+                `🗓️ [${schoolName}] ${formatDateWithKoreanWeekday(dateStr)}${holidayName}
+
+저장할 학교 일정을 입력하세요 (내용을 모두 지우고 확인을 누르면 일정 삭제):`,
+                currentNote
+            );
+            if (input === null) return;
+
+            const trimmed = input.trim();
+            if (trimmed) {
+                allEvents[schoolName][dateStr] = trimmed;
+            } else {
+                delete allEvents[schoolName][dateStr];
+            }
+
+            localStorage.setItem('robotSchoolEvents', JSON.stringify(allEvents));
+            markDataChanged();
+            renderSchoolCalendar();
         }
 
         window.onload = initApp;
