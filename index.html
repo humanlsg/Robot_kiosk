@@ -771,6 +771,7 @@
         .right-panel { width: 62%; padding: 2rem 2.2rem; display: flex; flex-direction: column; justify-content: flex-start; overflow-y: auto; padding-bottom: 130px; }
         .student-header-row { display: flex; align-items: baseline; gap: 0.8rem; margin-bottom: 1.2rem; border-bottom: 2px solid #eee; padding-bottom: 0.8rem; flex-wrap: wrap; }
         .right-panel h1 { font-size: 2.1rem; }
+        .btn-mobile-show-list { display: none; }
         .right-panel .school-badge { font-size: 1.15rem; color: #555; font-weight: bold; background: #eee; padding: 0.25rem 0.7rem; border-radius: 8px; }
 
         /* 단계 및 로봇 선택 영역 */
@@ -1113,6 +1114,28 @@
             .student-layout { flex-direction: column; }
             .left-panel { width: 100%; height: 38%; border-right: none; border-bottom: 2px solid #eee; padding: 0.9rem; padding-bottom: 0.9rem; }
             .right-panel { width: 100%; height: 62%; padding: 1.1rem; padding-bottom: 110px; justify-content: flex-start; }
+            .student-layout:not(.has-selected-student) .left-panel {
+                height: 100%;
+                border-bottom: none;
+                padding-bottom: 110px;
+            }
+            .student-layout:not(.has-selected-student) .right-panel {
+                display: none;
+            }
+            .btn-mobile-show-list {
+                display: inline-flex;
+                align-items: center;
+                gap: 4px;
+                background: #f1f5f9;
+                color: #005BAC;
+                border: 1.5px solid #cbd5e1;
+                border-radius: 10px;
+                padding: 0.35rem 0.7rem;
+                font-size: 0.88rem;
+                font-weight: 800;
+                cursor: pointer;
+                margin-left: auto;
+            }
             
             .level-btn-grid { grid-template-columns: repeat(4, 1fr); }
             .robot-btn-grid { grid-template-columns: repeat(3, 1fr); }
@@ -2190,6 +2213,7 @@
                     <div class="student-header-row">
                         <h1 id="detail-name">학생이름</h1>
                         <div class="school-badge" id="detail-school">소속 학교 · 학년 반</div>
+                        <button class="btn-mobile-show-list" onclick="showFullStudentListMobile()">📋 목록 전체보기</button>
                     </div>
 
                     <!-- 🔔 실시간 알람 배너 영역 (교구 1개 남음 / 교구비 미신청 경고) -->
@@ -4801,6 +4825,8 @@
             renderStudentSessionFilterBar();
             renderStudentList();
             
+            const stuLayout = document.querySelector('#screen-student .student-layout');
+            if (stuLayout) stuLayout.classList.remove('has-selected-student');
             document.getElementById('student-detail-placeholder').style.display = 'block';
             document.getElementById('student-detail-content').style.display = 'none';
             showScreen('screen-student');
@@ -4951,11 +4977,11 @@
 
             return currentStudentPhotos.some(p => {
                 if (isCreativePhoto(p)) return false;
+                if (p.levelName && p.robotName) {
+                    return stripOlloPrefix(p.levelName) === lvlName && p.robotName.trim() === robName.trim();
+                }
                 if (typeof p.levelIdx === 'number' && typeof p.robotIdx === 'number') {
                     return p.levelIdx === lIdx && p.robotIdx === rIdx;
-                }
-                if (p.levelName && p.robotName) {
-                    return stripOlloPrefix(p.levelName) === lvlName && p.robotName === robName;
                 }
                 return p.level === (lIdx + 1) && p.robotCount === (rIdx + 1);
             });
@@ -5002,6 +5028,11 @@
             return `${y}년 ${parseInt(m, 10)}월`;
         }
 
+        function showFullStudentListMobile() {
+            const stuLayout = document.querySelector('#screen-student .student-layout');
+            if (stuLayout) stuLayout.classList.remove('has-selected-student');
+        }
+
         async function selectStudent(index) {
             const student = mockStudents[index];
             currentStudentInfo = student;
@@ -5043,6 +5074,8 @@
             // 학생 선택 진입 시에는 '다음달로 신청' 예약된 월이 도래했을 때 계속 알림 팝업 띄움
             checkStudentEntryRecurringAlarm();
 
+            const stuLayout = document.querySelector('#screen-student .student-layout');
+            if (stuLayout) stuLayout.classList.add('has-selected-student');
             document.getElementById('student-detail-placeholder').style.display = 'none';
             document.getElementById('student-detail-content').style.display = 'block';
         }
