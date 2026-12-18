@@ -666,13 +666,11 @@
                     activeStageFilter = "ALL";
                     renderAlbumScreen();
                 } else {
-                    showLookupError(data.message || "일치하는 학생 정보를 찾을 수 없습니다.
-학교명·학년·반·번호·이름을 다시 확인해주세요.");
+                    showLookupError(data.message || "일치하는 학생 정보를 찾을 수 없습니다.\n학교명·학년·반·번호·이름을 다시 확인해주세요.");
                 }
             } catch (err) {
                 console.error(err);
-                showLookupError("서버에 연결하지 못했습니다.
-잠시 후 다시 시도해주세요.");
+                showLookupError("서버에 연결하지 못했습니다.\n잠시 후 다시 시도해주세요.");
             } finally {
                 if (submitBtn) {
                     submitBtn.disabled = false;
@@ -741,7 +739,7 @@
                 const cnt = allLoadedPhotos.filter(p => (p.isCreative ? "창작" : (p.levelName || "기타")) === st).length;
                 const isCreative = (st === "창작");
                 const isActive = (activeStageFilter === st);
-                html += `<button class="filter-chip ${isCreative ? 'creative' : ''} ${isActive ? 'active' : ''}" onclick="setStageFilter('${st.replace(/'/g, "\'")}')">${isCreative ? '✨ ' : ''}${st} (${cnt})</button>`;
+                html += `<button class="filter-chip ${isCreative ? 'creative' : ''} ${isActive ? 'active' : ''}" onclick="setStageFilter('${st.replace(/'/g, "\\'")}')">${isCreative ? '✨ ' : ''}${st} (${cnt})</button>`;
             });
             bar.innerHTML = html;
         }
