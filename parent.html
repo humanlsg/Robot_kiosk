@@ -237,7 +237,7 @@
             transform: scale(0.96);
         }
 
-        /* 단계 필터 바 */
+        /* 카테고리 필터 바 (진도/단계 번호 완전 비노출) */
         .filter-bar {
             display: flex;
             gap: 0.45rem;
@@ -248,7 +248,7 @@
         }
         .filter-chip {
             flex: 0 0 auto;
-            padding: 0.48rem 0.9rem;
+            padding: 0.5rem 0.95rem;
             border-radius: 999px;
             border: 1.5px solid #cbd5e1;
             background: #ffffff;
@@ -263,9 +263,24 @@
             border-color: #005BAC;
             color: #ffffff;
         }
+        .filter-chip.creative {
+            border-color: #fcd34d;
+            color: #b45309;
+            background: #fffbeb;
+        }
         .filter-chip.creative.active {
             background: #d97706;
             border-color: #d97706;
+            color: #ffffff;
+        }
+        .filter-chip.activity {
+            border-color: #c4b5fd;
+            color: #6d28d9;
+            background: #f5f3ff;
+        }
+        .filter-chip.activity.active {
+            background: #7c3aed;
+            border-color: #7c3aed;
             color: #ffffff;
         }
 
@@ -323,6 +338,9 @@
         .photo-stage-tag.creative {
             background: rgba(217, 119, 6, 0.95);
         }
+        .photo-stage-tag.activity {
+            background: rgba(124, 58, 237, 0.95);
+        }
         .photo-card-body {
             padding: 0.7rem 0.75rem;
             display: flex;
@@ -330,7 +348,7 @@
             gap: 3px;
         }
         .photo-robot-name {
-            font-size: 0.98rem;
+            font-size: 0.95rem;
             font-weight: 800;
             color: #0f172a;
             white-space: nowrap;
@@ -468,7 +486,7 @@
         <div class="hero-header">
             <div class="hero-pill">🤖 방과후 로봇교실 학부모 전용</div>
             <h1 class="hero-title">우리 아이 로봇 앨범</h1>
-            <p class="hero-sub">자녀의 학교·학년·반·번호·이름을 입력하면<br>수업 시간에 완성한 로봇 인증 사진을 바로 볼 수 있습니다.</p>
+            <p class="hero-sub">자녀의 학교·학년·반·번호·이름을 입력하면<br>완성한 작품 사진과 수업 활동 모습을 한눈에 볼 수 있습니다.</p>
         </div>
 
         <!-- 🔍 학부모 조회 입력 카드 -->
@@ -547,11 +565,11 @@
     <div id="lightbox-modal" class="lightbox-modal" onclick="onLightboxBackdropClick(event)">
         <button class="btn-lightbox-close" onclick="closeLightbox()">✕</button>
         <div class="lightbox-img-box">
-            <img id="lightbox-img" src="" alt="로봇 완성 사진" referrerpolicy="no-referrer">
+            <img id="lightbox-img" src="" alt="수업 사진" referrerpolicy="no-referrer">
         </div>
         <div class="lightbox-caption">
-            <div class="cap-title" id="lightbox-title">[1단계] 로봇 이름</div>
-            <div class="cap-date" id="lightbox-date">2026. 12. 18.</div>
+            <div class="cap-title" id="lightbox-title">로봇 완성 작품</div>
+            <div class="cap-date" id="lightbox-date">2026. 12. 23.</div>
         </div>
         <div class="lightbox-controls">
             <button class="btn-lb-nav" onclick="moveLightbox(-1)">◀ 이전</button>
@@ -569,7 +587,7 @@
         let loadedStudent = null;
         let allLoadedPhotos = [];
         let filteredPhotos = [];
-        let activeStageFilter = "ALL";
+        let activeCategoryFilter = "ALL";
         let currentLightboxIdx = 0;
 
         function loadSavedParentInfo() {
@@ -645,6 +663,46 @@
             await fetchParentAlbum(lastQueryPayload);
         }
 
+        // 서버 구버전(v9 이하) 응답이 오더라도 학부모 화면에서 진도(단계·교구 로봇이름)를 안전하게 가리는 정규화 함수
+        function normalizePhotoForParentView(p) {
+            let category = p.category || "";
+            if (!category) {
+                if (p.isActivity || p.levelIdx === -88 || p.levelIdx === -98 || p.levelName === "활동사진" || p.levelName === "활동모습") {
+                    category = "activity";
+                } else if (p.isCreative || p.levelIdx === -99 || p.levelName === "창작") {
+                    category = "creative";
+                } else {
+                    category = "robot";
+                }
+            }
+
+            let categoryLabel = p.categoryLabel || "";
+            let displayTitle = p.displayTitle || "";
+
+            if (category === "robot") {
+                // 교구 진도(단계 번호, 교구 로봇 이름) 완전 비노출
+                categoryLabel = "로봇 완성";
+                displayTitle = "로봇 완성 작품";
+            } else if (category === "creative") {
+                categoryLabel = "창작 작품";
+                displayTitle = displayTitle || p.robotName || "나만의 창작 로봇";
+            } else {
+                categoryLabel = categoryLabel || ((p.isActivity || p.levelIdx === -88) ? "수업 활동" : "활동 모습");
+                displayTitle = displayTitle || p.robotName || "수업 활동 모습";
+            }
+
+            return {
+                id: p.id,
+                category: category,
+                categoryLabel: categoryLabel,
+                displayTitle: displayTitle,
+                date: p.date || "",
+                driveFileId: p.driveFileId || "",
+                imageUrl: p.imageUrl || "",
+                downloadUrl: p.downloadUrl || ""
+            };
+        }
+
         async function fetchParentAlbum(payload) {
             const submitBtn = document.getElementById('btn-lookup-submit');
             if (submitBtn) {
@@ -662,8 +720,9 @@
 
                 if (data.status === "ok" && data.student) {
                     loadedStudent = data.student;
-                    allLoadedPhotos = Array.isArray(data.photos) ? data.photos : [];
-                    activeStageFilter = "ALL";
+                    const rawPhotos = Array.isArray(data.photos) ? data.photos : [];
+                    allLoadedPhotos = rawPhotos.map(normalizePhotoForParentView);
+                    activeCategoryFilter = "ALL";
                     renderAlbumScreen();
                 } else {
                     showLookupError(data.message || "일치하는 학생 정보를 찾을 수 없습니다.\n학교명·학년·반·번호·이름을 다시 확인해주세요.");
@@ -720,42 +779,35 @@
                 return;
             }
 
-            // 사진에 존재하는 단계 목록 추출 (숫자 단계 오름차순 + 창작은 맨 뒤)
-            const stageSet = new Set();
-            allLoadedPhotos.forEach(p => {
-                stageSet.add(p.isCreative ? "창작" : (p.levelName || "기타"));
-            });
-            const stages = [...stageSet].sort((a, b) => {
-                if (a === "창작") return 1;
-                if (b === "창작") return -1;
-                const na = parseInt(a.replace(/[^0-9]/g, ""), 10);
-                const nb = parseInt(b.replace(/[^0-9]/g, ""), 10);
-                if (!isNaN(na) && !isNaN(nb)) return na - nb;
-                return a.localeCompare(b);
-            });
+            const robotCnt = allLoadedPhotos.filter(p => p.category === "robot").length;
+            const creativeCnt = allLoadedPhotos.filter(p => p.category === "creative").length;
+            const activityCnt = allLoadedPhotos.filter(p => p.category === "activity").length;
 
-            let html = `<button class="filter-chip ${activeStageFilter === 'ALL' ? 'active' : ''}" onclick="setStageFilter('ALL')">전체 (${allLoadedPhotos.length})</button>`;
-            stages.forEach(st => {
-                const cnt = allLoadedPhotos.filter(p => (p.isCreative ? "창작" : (p.levelName || "기타")) === st).length;
-                const isCreative = (st === "창작");
-                const isActive = (activeStageFilter === st);
-                html += `<button class="filter-chip ${isCreative ? 'creative' : ''} ${isActive ? 'active' : ''}" onclick="setStageFilter('${st.replace(/'/g, "\\'")}')">${isCreative ? '✨ ' : ''}${st} (${cnt})</button>`;
-            });
+            let html = `<button class="filter-chip ${activeCategoryFilter === 'ALL' ? 'active' : ''}" onclick="setCategoryFilter('ALL')">전체 (${allLoadedPhotos.length})</button>`;
+            if (robotCnt > 0) {
+                html += `<button class="filter-chip ${activeCategoryFilter === 'robot' ? 'active' : ''}" onclick="setCategoryFilter('robot')">🤖 로봇 완성 (${robotCnt})</button>`;
+            }
+            if (creativeCnt > 0) {
+                html += `<button class="filter-chip creative ${activeCategoryFilter === 'creative' ? 'active' : ''}" onclick="setCategoryFilter('creative')">✨ 창작 작품 (${creativeCnt})</button>`;
+            }
+            if (activityCnt > 0) {
+                html += `<button class="filter-chip activity ${activeCategoryFilter === 'activity' ? 'active' : ''}" onclick="setCategoryFilter('activity')">📸 활동 모습 (${activityCnt})</button>`;
+            }
             bar.innerHTML = html;
         }
 
-        function setStageFilter(stage) {
-            activeStageFilter = stage;
+        function setCategoryFilter(cat) {
+            activeCategoryFilter = cat;
             renderFilterBar();
             renderPhotoGrid();
         }
 
         function renderPhotoGrid() {
             const grid = document.getElementById('album-grid');
-            if (activeStageFilter === "ALL") {
+            if (activeCategoryFilter === "ALL") {
                 filteredPhotos = [...allLoadedPhotos];
             } else {
-                filteredPhotos = allLoadedPhotos.filter(p => (p.isCreative ? "창작" : (p.levelName || "기타")) === activeStageFilter);
+                filteredPhotos = allLoadedPhotos.filter(p => p.category === activeCategoryFilter);
             }
 
             if (filteredPhotos.length === 0) {
@@ -763,8 +815,8 @@
                 grid.innerHTML = `
                     <div class="empty-state">
                         <div class="emoji">📷</div>
-                        <strong>아직 등록된 로봇 완성 사진이 없습니다.</strong><br>
-                        수업 시간에 로봇을 완성하고 촬영하면 이곳에 자동으로 올라옵니다!
+                        <strong>아직 등록된 수업 사진이 없습니다.</strong><br>
+                        수업 시간에 작품을 완성하거나 활동사진을 찍으면 이곳에 자동으로 올라옵니다!
                     </div>
                 `;
                 return;
@@ -778,16 +830,17 @@
                 card.className = 'photo-card';
                 card.onclick = () => openLightbox(idx);
 
-                const stageLabel = photo.isCreative ? "✨ 창작" : (photo.levelName || "로봇");
+                const iconPrefix = photo.category === "activity" ? "📸 " : (photo.category === "creative" ? "✨ " : "🤖 ");
+                const tagCls = photo.category === "activity" ? "activity" : (photo.category === "creative" ? "creative" : "");
                 const imgUrl = getPhotoDisplayUrl(photo);
 
                 card.innerHTML = `
                     <div class="photo-thumb-wrap">
-                        <img src="${imgUrl}" alt="${photo.robotName}" loading="lazy" referrerpolicy="no-referrer" onerror="handleImgFallback(this, '${photo.driveFileId || ''}')">
-                        <span class="photo-stage-tag ${photo.isCreative ? 'creative' : ''}">${stageLabel}</span>
+                        <img src="${imgUrl}" alt="${photo.displayTitle}" loading="lazy" referrerpolicy="no-referrer" onerror="handleImgFallback(this, '${photo.driveFileId || ''}')">
+                        <span class="photo-stage-tag ${tagCls}">${iconPrefix}${photo.categoryLabel}</span>
                     </div>
                     <div class="photo-card-body">
-                        <div class="photo-robot-name">${photo.robotName}</div>
+                        <div class="photo-robot-name">${photo.displayTitle}</div>
                         <div class="photo-date-text">${photo.date || ''}</div>
                     </div>
                 `;
@@ -810,8 +863,8 @@
             imgEl.src = getPhotoDisplayUrl(photo);
             imgEl.onerror = () => handleImgFallback(imgEl, photo.driveFileId || "");
 
-            const stageTxt = photo.isCreative ? "✨ 창작" : (photo.levelName || "로봇");
-            document.getElementById('lightbox-title').innerText = `[${stageTxt}] ${photo.robotName}`;
+            const iconPrefix = photo.category === "activity" ? "📸 " : (photo.category === "creative" ? "✨ " : "🤖 ");
+            document.getElementById('lightbox-title').innerText = `${iconPrefix}[${photo.categoryLabel}] ${photo.displayTitle}`;
             document.getElementById('lightbox-date').innerText = `${photo.date || ''} (${currentLightboxIdx + 1} / ${filteredPhotos.length})`;
 
             const dlLink = document.getElementById('lightbox-download-link');
