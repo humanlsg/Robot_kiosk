@@ -914,6 +914,61 @@
             border-radius: 10px;
             font-weight: bold;
         }
+        /* 📸 학생 개인 활동모습 탭 전용 스타일 */
+        .btn-select-level.personal-activity-level-btn {
+            background: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 100%);
+            border-color: #8b5cf6;
+        }
+        .btn-select-level.personal-activity-level-btn .lvl-title-txt {
+            color: #6d28d9;
+        }
+        .btn-select-level.personal-activity-level-btn .lvl-count {
+            color: #7c3aed;
+        }
+        .btn-select-level.personal-activity-level-btn.selected {
+            background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%);
+            border-color: #5b21b6;
+            box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.38);
+        }
+        .btn-select-level.personal-activity-level-btn.selected .lvl-title-txt,
+        .btn-select-level.personal-activity-level-btn.selected .lvl-count {
+            color: #ffffff;
+        }
+        .personal-activity-work-card {
+            background: #f5f3ff;
+            border: 2px solid #c4b5fd;
+            border-radius: 14px;
+            padding: 0.9rem 0.6rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.15s;
+        }
+        .personal-activity-work-card:active {
+            transform: scale(0.96);
+        }
+        .personal-activity-work-card .pa-title {
+            font-size: 0.98rem;
+            font-weight: 800;
+            color: #5b21b6;
+            word-break: keep-all;
+        }
+        .personal-activity-work-card .pa-date {
+            font-size: 0.75rem;
+            color: #7c3aed;
+        }
+        .personal-activity-work-card .pa-badge {
+            font-size: 0.75rem;
+            background: #7c3aed;
+            color: #fff;
+            padding: 1px 7px;
+            border-radius: 10px;
+            font-weight: bold;
+        }
 
         .robot-btn-grid {
             display: grid;
@@ -1888,6 +1943,276 @@
             }
         }
 
+        /* 📷 학교별 학생 활동사진 화면 (#screen-activity) & 학생 태그 모달 */
+        #screen-activity {
+            justify-content: flex-start;
+            padding-top: 22px;
+            background-color: #f8fafc;
+            overflow-y: auto;
+        }
+        .act-container {
+            width: 94%;
+            max-width: 1050px;
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 1.4rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            margin-bottom: 120px;
+        }
+        .act-top-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.7rem;
+            margin-bottom: 1rem;
+            padding-bottom: 0.8rem;
+            border-bottom: 3px solid #7c3aed;
+        }
+        .act-controls-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            background: #f5f3ff;
+            border: 1.5px solid #ddd6fe;
+            padding: 0.85rem 1rem;
+            border-radius: 14px;
+            margin-bottom: 1.1rem;
+        }
+        .act-action-btns {
+            display: flex;
+            gap: 0.55rem;
+            flex-wrap: wrap;
+        }
+        .btn-act-shoot {
+            padding: 0.65rem 1.1rem;
+            background: #7c3aed;
+            color: #ffffff;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.98rem;
+            font-weight: 900;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-act-upload {
+            padding: 0.65rem 1rem;
+            background: #0284c7;
+            color: #ffffff;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-act-shoot:active, .btn-act-upload:active { transform: scale(0.96); }
+
+        .act-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+        }
+        @media (max-width: 720px) {
+            .act-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+            }
+        }
+        .act-card {
+            background: #ffffff;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 14px;
+            overflow: hidden;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.14s;
+        }
+        .act-card:active { transform: scale(0.97); }
+        .act-card-thumb {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 4 / 3;
+            background: #f1f5f9;
+            overflow: hidden;
+        }
+        .act-card-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .act-card-date-badge {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            background: rgba(15, 23, 42, 0.78);
+            color: #ffffff;
+            font-size: 0.74rem;
+            font-weight: 800;
+            padding: 2px 7px;
+            border-radius: 8px;
+        }
+        .act-card-body {
+            padding: 0.7rem 0.75rem;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .act-card-title {
+            font-size: 0.98rem;
+            font-weight: 900;
+            color: #0f172a;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .act-card-targets {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #6d28d9;
+            background: #f5f3ff;
+            border: 1px solid #ddd6fe;
+            padding: 3px 7px;
+            border-radius: 8px;
+            line-height: 1.35;
+            word-break: keep-all;
+        }
+
+        /* 활동사진 태그/저장 모달 */
+        .act-tag-modal-box {
+            width: 95%;
+            max-width: 560px;
+            max-height: 92dvh;
+            overflow-y: auto;
+            background: #ffffff;
+            border-radius: 22px;
+            padding: 1.4rem;
+            text-align: left;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+            border: 4px solid #7c3aed;
+        }
+        .act-tag-preview-wrap {
+            width: 100%;
+            max-height: 220px;
+            background: #f1f5f9;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 0.9rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .act-tag-preview-wrap img {
+            max-width: 100%;
+            max-height: 220px;
+            object-fit: contain;
+            display: block;
+        }
+        .act-field-label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 800;
+            color: #1e293b;
+            margin-bottom: 0.35rem;
+        }
+        .act-text-input {
+            width: 100%;
+            padding: 0.7rem 0.85rem;
+            font-size: 0.98rem;
+            font-weight: 700;
+            border: 2px solid #cbd5e1;
+            border-radius: 10px;
+            outline: none;
+            margin-bottom: 0.75rem;
+            background: #fff;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+        .act-text-input:focus {
+            border-color: #7c3aed;
+        }
+        .act-chip-toolbar {
+            display: flex;
+            gap: 0.4rem;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-bottom: 0.55rem;
+        }
+        .act-chip-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            max-height: 165px;
+            overflow-y: auto;
+            padding: 0.6rem;
+            background: #f8fafc;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 12px;
+            margin-bottom: 1rem;
+        }
+        .btn-act-stu-chip {
+            padding: 0.45rem 0.72rem;
+            font-size: 0.88rem;
+            font-weight: 800;
+            background: #ffffff;
+            color: #334155;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 10px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.12s;
+        }
+        .btn-act-stu-chip input[type="checkbox"] {
+            width: 17px;
+            height: 17px;
+            accent-color: #7c3aed;
+            cursor: pointer;
+            pointer-events: none;
+        }
+        .btn-act-stu-chip.selected {
+            background: #f5f3ff;
+            border-color: #7c3aed;
+            color: #5b21b6;
+            box-shadow: 0 0 0 1px #7c3aed;
+        }
+        .act-card-targets.unassigned {
+            color: #b45309;
+            background: #fffbeb;
+            border-color: #fcd34d;
+        }
+        .camera-capture-btn-row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .btn-capture-instant {
+            background-color: #7c3aed;
+            color: #ffffff;
+            font-size: 1.7rem;
+            font-weight: 900;
+            padding: 0.95rem 2.2rem;
+            border-radius: 50px;
+            border: none;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-capture-instant:active { transform: scale(0.95); }
+
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
     </style>
 </head>
@@ -1912,6 +2237,8 @@
     </div>
 
     <input type="file" id="camera-fallback-input" accept="image/*" capture="user" style="display: none;" onchange="handleFallbackPhoto(event)">
+    <input type="file" id="activity-file-input" accept="image/*" multiple style="display: none;" onchange="handleActivityFileUpload(event)">
+    <input type="file" id="personal-activity-file-input" accept="image/*" style="display: none;" onchange="handlePersonalActivityFileUpload(event)">
     <input type="file" id="backup-restore-input" accept=".json" style="display: none;" onchange="handleRestoreBackupFile(event)">
     <canvas id="camera-canvas" style="display: none;"></canvas>
     <div id="sync-toast" class="sync-toast">☁️ 구글 드라이브 동기화 중...</div>
@@ -2171,6 +2498,7 @@
         <div style="display:flex; align-items:center; justify-content:center; gap:12px; flex-wrap:wrap; margin-bottom:2rem;">
             <h1 style="margin-bottom:0;">소속 학교를 선택하세요</h1>
             <button class="btn-open-att-book" style="font-size:1.1rem; padding:0.65rem 1.1rem; background:#0f766e;" onclick="openSchoolCalendarScreen()">🗓️ 학교별 일정 달력</button>
+            <button class="btn-open-att-book" style="font-size:1.1rem; padding:0.65rem 1.1rem; background:#7c3aed;" onclick="openActivityPhotoScreen()">📷 학교별 종합활동사진</button>
         </div>
         <div class="school-grid" id="school-list"></div>
         <div class="bottom-nav">
@@ -2187,6 +2515,7 @@
                         <h2 id="current-school-title">학교명</h2>
                         <button class="btn-open-att-book" onclick="openAttendanceBookScreen()">📅 출석부 보기</button>
                         <button class="btn-open-att-book" style="background:#0f766e;" onclick="openSchoolCalendarScreen()">🗓️ 일정달력</button>
+                        <button class="btn-open-att-book" style="background:#7c3aed;" onclick="openActivityPhotoScreen()">📷 종합활동사진</button>
                     </div>
                     <div id="current-school-schedule-badge" style="font-size:0.88rem; font-weight:bold; color:#005BAC;"></div>
                     <div id="school-unapplied-fee-summary" style="font-size:0.82rem; font-weight:bold; color:#be123c; cursor:pointer;" onclick="alertUnappliedFeeStudents()"></div>
@@ -2267,6 +2596,23 @@
                         <div class="robot-btn-grid" id="student-creative-list"></div>
                     </div>
 
+                    <!-- 📸 학생 개인 활동모습 전용 박스 (활동모습 선택 시 표시) -->
+                    <div class="selection-box" id="personal-activity-selection-box" style="display: none; border: 2px solid #8b5cf6; background: #faf5ff;">
+                        <div class="selection-title">
+                            <span style="color:#6d28d9;">📸 학생 수업 활동모습 기록하기</span>
+                            <span style="font-size:0.9rem; color:#7c3aed; font-weight:bold;" id="personal-activity-count-badge">누적 활동모습: 0장</span>
+                        </div>
+                        <div class="selection-subtitle" style="color:#5b21b6;">
+                            💡 수업 시간에 열심히 조립하거나 테스트하는 <b>활동모습</b>을 촬영해 저장하세요! 진도율에는 영향을 주지 않으며 학부모 전용 앨범에 바로 공유됩니다.
+                        </div>
+                        <div style="margin-bottom: 0.9rem; display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
+                            <input type="text" id="personal-activity-title-input" placeholder="활동모습 설명 입력 (비워두면 '수업 활동모습 1호'로 자동 저장)" style="flex:1; min-width:200px; padding:0.75rem; font-size:1rem; font-weight:bold; border:2px solid #c4b5fd; border-radius:10px; outline:none; background:#fff; user-select:text; -webkit-user-select:text;">
+                            <button type="button" class="btn-act-upload" style="padding:0.72rem 0.95rem;" onclick="document.getElementById('personal-activity-file-input').click()">🖼️ 사진 불러오기</button>
+                        </div>
+                        <div style="font-size:0.92rem; font-weight:bold; color:#5b21b6; margin-bottom:0.5rem;">📷 지금까지 저장한 활동모습 목록 (터치 시 사진 보기):</div>
+                        <div class="robot-btn-grid" id="student-personal-activity-list"></div>
+                    </div>
+
                     <div class="progress-section">
                         <div class="progress-box">
                             <div class="progress-label">
@@ -2292,6 +2638,13 @@
                             <div class="progress-label">
                                 <span style="color:#b45309;">✨ 나만의 창작 로봇 인증</span>
                                 <span style="color:#d97706;" id="text-creative-progress">총 0개 완성</span>
+                            </div>
+                        </div>
+
+                        <div class="progress-box" id="personal-activity-progress-row" style="margin-top:0.65rem; padding-top:0.65rem; border-top:1px dashed #e2e8f0;">
+                            <div class="progress-label">
+                                <span style="color:#6d28d9;">📸 학생 수업 활동모습</span>
+                                <span style="color:#7c3aed;" id="text-personal-activity-progress">총 0장 저장</span>
                             </div>
                         </div>
                     </div>
@@ -2333,11 +2686,16 @@
                 <div class="countdown-subtext">🤖 로봇과 함께 포즈를 잡아주세요!</div>
             </div>
         </div>
-        <button class="btn-capture" id="btn-camera-capture" onclick="handleCaptureButtonClick()">
-            <span class="icon">📸</span> 5초 뒤 찰칵!
-        </button>
+        <div class="camera-capture-btn-row">
+            <button class="btn-capture-instant" id="btn-camera-instant" onclick="takeSnapshot()">
+                <span class="icon">📸</span> 지금 바로 촬영!
+            </button>
+            <button class="btn-capture" id="btn-camera-capture" onclick="handleCaptureButtonClick()">
+                <span class="icon">📸</span> 5초 뒤 찰칵!
+            </button>
+        </div>
         <div class="bottom-nav">
-            <div class="btn-nav" onclick="stopCamera(); showScreen('screen-student')">⬅️</div>
+            <div class="btn-nav" onclick="closeCameraBack()">⬅️</div>
             <div class="btn-nav" onclick="stopCamera(); showScreen('screen-intro')">🏠</div>
         </div>
     </div>
@@ -2463,6 +2821,79 @@
         </div>
     </div>
 
+    <!-- 📷 학교별 종합 수업활동사진 화면 (#screen-activity) -->
+    <div id="screen-activity" class="screen">
+        <div class="act-container">
+            <div class="act-top-header">
+                <h2 id="act-screen-title" style="font-size:1.5rem; color:#0f172a;">📷 학교별 종합 수업활동사진</h2>
+                <span class="cloud-status-pill" style="background:#f5f3ff; color:#6d28d9;">체크한 학생 학부모 앨범 자동 공유</span>
+            </div>
+            <div class="act-controls-bar">
+                <select id="act-school-select" class="admin-select" onchange="renderActivityPhotoGallery()"></select>
+                <div class="act-action-btns">
+                    <button class="btn-act-shoot" onclick="openActivityCamera()">📸 카메라로 종합활동사진 찍기</button>
+                    <button class="btn-act-upload" onclick="document.getElementById('activity-file-input').click()">🖼️ 사진 불러오기 (여러 장 가능)</button>
+                </div>
+            </div>
+            <div style="font-size:0.88rem; color:#475569; margin-bottom:0.9rem; line-height:1.5;">
+                💡 수업 종합활동사진을 찍거나 불러온 뒤 <b>사진에 나온 학생을 체크(☑️)</b>해 두면, 해당 학부모님이 반·번호·이름으로 접속할 때 함께 볼 수 있습니다.<br>
+                💡 사진을 먼저 저장해 둔 뒤, <b>아래 목록에서 사진을 터치해 볼 수 있는 학생을 나중에 선택하거나 수정</b>할 수도 있습니다.
+            </div>
+            <div id="act-gallery-grid" class="act-grid"></div>
+        </div>
+        <div class="bottom-nav">
+            <div class="btn-nav" onclick="backFromActivityScreen()">⬅️</div>
+            <div class="btn-nav" onclick="showScreen('screen-intro')">🏠</div>
+        </div>
+    </div>
+
+    <!-- 🏷️ 종합활동사진 저장 & 볼 수 있는 학생 체크 모달 -->
+    <div id="activity-tag-modal" class="kiosk-alarm-modal">
+        <div class="act-tag-modal-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
+                <h3 id="act-tag-modal-title" style="font-size:1.25rem; font-weight:900; color:#4c1d95;">📷 종합활동사진 저장 및 학생 체크</h3>
+                <button style="background:none; border:none; font-size:1.4rem; cursor:pointer; font-weight:900; color:#64748b;" onclick="closeActivityTagModal()">✖</button>
+            </div>
+
+            <div class="act-tag-preview-wrap">
+                <img id="act-tag-preview-img" src="" alt="종합활동사진 미리보기" referrerpolicy="no-referrer">
+            </div>
+
+            <label class="act-field-label" for="act-title-input">📝 활동 제목 / 설명 (선택)</label>
+            <input type="text" id="act-title-input" class="act-text-input" placeholder="예: 로봇 축구 대결, 협동 미션 (비워두면 '수업 활동사진')">
+
+            <label class="act-field-label" for="act-names-input">☑️ 이 사진을 볼 수 있는 학생 체크 (또는 이름 직접 입력 · 전체 공개는 '전체')</label>
+            <input type="text" id="act-names-input" class="act-text-input" placeholder="아래에서 학생을 체크하면 자동 입력됩니다 (비워두고 나중에 선택 가능)" oninput="onActivityNamesInputTyped()">
+
+            <div class="act-chip-toolbar">
+                <select id="act-tag-session-filter" class="admin-select" style="padding:0.35rem 0.6rem; font-size:0.86rem;" onchange="renderActivityTagStudentChips()">
+                    <option value="">⏰ 전체 부</option>
+                </select>
+                <input type="text" id="act-tag-stu-search" class="admin-select" style="flex:1; min-width:110px; padding:0.35rem 0.65rem; font-size:0.86rem;" placeholder="🔍 이름/초성 찾기" oninput="renderActivityTagStudentChips()">
+                <button type="button" class="btn-batch-action" style="padding:0.4rem 0.7rem; font-size:0.82rem; background:#7c3aed;" onclick="selectAllVisibleActivityStudents()">☑️ 표시 학생 전체체크</button>
+                <button type="button" class="btn-batch-action secondary" style="padding:0.4rem 0.7rem; font-size:0.82rem;" onclick="clearActivityTagSelection()">전체해제</button>
+            </div>
+
+            <div id="act-student-chip-grid" class="act-chip-grid"></div>
+
+            <div class="alarm-btn-row">
+                <button class="btn-alarm-next-month" style="border-color:#cbd5e1; background:#f1f5f9; color:#334155;" onclick="closeActivityTagModal()">취소</button>
+                <button class="btn-alarm-complete" id="btn-save-activity-photo" style="background:#7c3aed;" onclick="saveActivityPhoto()">☁️ 저장 및 학부모 공유</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 🔍 저장된 종합활동사진 크게 보기 / 학생 선택·수정 / 삭제 모달 -->
+    <div id="activity-detail-modal" class="photo-modal">
+        <button class="btn-close-modal" onclick="closeActivityDetailModal()">✖</button>
+        <img id="act-detail-img" src="" alt="종합활동사진 확대" referrerpolicy="no-referrer">
+        <div class="modal-info" id="act-detail-info">활동사진 정보</div>
+        <div class="modal-actions">
+            <button class="btn-delete-photo" style="background:#7c3aed;" onclick="openEditActivityPhotoFromDetail()">☑️ 볼 수 있는 학생 선택 / 수정</button>
+            <button class="btn-delete-photo" onclick="deleteCurrentActivityDetailPhoto()">🗑️ 이 사진 삭제</button>
+        </div>
+    </div>
+
     <script>
         let currentSelectedSchool = "";
         let mockStudents = []; 
@@ -2477,6 +2908,7 @@
         let isCameraMirrored = localStorage.getItem('preferredCameraMirror') !== 'false';
 
         const CREATIVE_LEVEL_IDX = -99;
+        const PERSONAL_ACTIVITY_LEVEL_IDX = -98;
         let selectedLevelIdx = -1;
         let selectedRobotIdx = -1;
         let curriculumData = [];
@@ -2624,6 +3056,9 @@
                 // 구글 드라이브 사진 기록을 로컬 IndexedDB와 병합 동기화
                 if (db && Array.isArray(data.photos)) {
                     await syncCloudPhotosToLocalDB(data.photos);
+                }
+                if (db && Array.isArray(data.activityPhotos)) {
+                    await syncCloudActivityPhotosToLocalDB(data.activityPhotos);
                 }
 
                 const nowStr = new Date().toLocaleString();
@@ -3169,6 +3604,7 @@
 
             try {
                 const allPhotos = await getAllPhotosFromDB();
+                const allActivityPhotos = await getAllActivityPhotosFromDB();
                 const now = new Date();
                 const dateStr = getTodayDateString();
                 const timeStr = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
@@ -3182,7 +3618,8 @@
                     robotCurriculum: JSON.parse(localStorage.getItem('robotCurriculum') || '[]'),
                     robotStudents: JSON.parse(localStorage.getItem('robotStudents') || '[]'),
                     customIntroLogo: localStorage.getItem('customIntroLogo') || null,
-                    photos: allPhotos
+                    photos: allPhotos,
+                    activityPhotos: allActivityPhotos
                 };
 
                 const jsonString = JSON.stringify(backupPayload);
@@ -3255,9 +3692,10 @@
                     lvl.robots.forEach((rName, rIdx) => {
                         const legacyDone = Array.isArray(stu.legacyRobots) && stu.legacyRobots.includes(`L${lIdx}_R${rIdx}`);
                         const photoDone = stuPhotos.some(p => {
-                            if (isCreativePhoto(p)) return false;
+                            if (isCreativePhoto(p) || isPersonalActivityPhoto(p)) return false;
+                            if (p.levelName && p.robotName) return stripOlloPrefix(p.levelName) === stripOlloPrefix(lvl.levelName) && p.robotName.trim() === rName.trim();
                             if (typeof p.levelIdx === 'number' && typeof p.robotIdx === 'number') return p.levelIdx === lIdx && p.robotIdx === rIdx;
-                            return stripOlloPrefix(p.levelName) === stripOlloPrefix(lvl.levelName) && p.robotName === rName;
+                            return false;
                         });
                         if (legacyDone || photoDone) completedCnt++;
                     });
@@ -3266,7 +3704,9 @@
                 const creativeCnt = stuPhotos.filter(p => isCreativePhoto(p)).length;
                 const curLvlName = stu.savedLevelIdx === CREATIVE_LEVEL_IDX
                     ? "창작"
-                    : ((typeof stu.savedLevelIdx === 'number' && curriculumData[stu.savedLevelIdx]) ? curriculumData[stu.savedLevelIdx].levelName : "1단계");
+                    : (stu.savedLevelIdx === PERSONAL_ACTIVITY_LEVEL_IDX
+                        ? "활동모습"
+                        : ((typeof stu.savedLevelIdx === 'number' && curriculumData[stu.savedLevelIdx]) ? curriculumData[stu.savedLevelIdx].levelName : "1단계"));
                 const pct = totalRobotsAll > 0 ? Math.round((completedCnt / totalRobotsAll) * 100) : 0;
                 const sessTxt = normalizeSessionLabel(stu.session);
 
@@ -3325,6 +3765,16 @@
                             data.photos.forEach(p => store.put(p));
                             tx.oncomplete = () => resolve();
                             tx.onerror = (err) => reject(err);
+                        });
+                    }
+                    if (db && db.objectStoreNames.contains(activityStoreName) && Array.isArray(data.activityPhotos)) {
+                        await new Promise((resolve) => {
+                            const tx = db.transaction([activityStoreName], "readwrite");
+                            const store = tx.objectStore(activityStoreName);
+                            store.clear();
+                            data.activityPhotos.forEach(p => store.put(p));
+                            tx.oncomplete = () => resolve();
+                            tx.onerror = () => resolve();
                         });
                     }
 
@@ -3390,18 +3840,94 @@
         let db;
         const dbName = "RobotKioskDB";
         const storeName = "photos";
+        const activityStoreName = "activityPhotos";
 
         function initDB() {
             return new Promise((resolve, reject) => {
-                const request = indexedDB.open(dbName, 1);
+                const request = indexedDB.open(dbName, 2);
                 request.onupgradeneeded = (event) => {
                     const db = event.target.result;
                     if (!db.objectStoreNames.contains(storeName)) {
                         db.createObjectStore(storeName, { keyPath: "id", autoIncrement: true });
                     }
+                    if (!db.objectStoreNames.contains(activityStoreName)) {
+                        db.createObjectStore(activityStoreName, { keyPath: "id", autoIncrement: true });
+                    }
                 };
                 request.onsuccess = (event) => { db = event.target.result; resolve(db); };
                 request.onerror = (event) => { reject(event.target.error); };
+            });
+        }
+
+        function addActivityPhotoToDB(photoData) {
+            return new Promise((resolve, reject) => {
+                if (!db || !db.objectStoreNames.contains(activityStoreName)) { resolve(); return; }
+                const tx = db.transaction([activityStoreName], "readwrite");
+                const store = tx.objectStore(activityStoreName);
+                const req = store.put(photoData);
+                req.onsuccess = (e) => resolve(e.target.result);
+                req.onerror = (e) => reject(e.target.error);
+            });
+        }
+
+        function deleteActivityPhotoFromDB(id) {
+            return new Promise((resolve, reject) => {
+                if (!db || !db.objectStoreNames.contains(activityStoreName)) { resolve(); return; }
+                const tx = db.transaction([activityStoreName], "readwrite");
+                const store = tx.objectStore(activityStoreName);
+                const req = store.delete(id);
+                req.onsuccess = () => resolve();
+                req.onerror = (e) => reject(e.target.error);
+            });
+        }
+
+        function getAllActivityPhotosFromDB() {
+            return new Promise((resolve) => {
+                if (!db || !db.objectStoreNames.contains(activityStoreName)) { resolve([]); return; }
+                const tx = db.transaction([activityStoreName], "readonly");
+                const store = tx.objectStore(activityStoreName);
+                const req = store.getAll();
+                req.onsuccess = (e) => resolve((e.target.result || []).sort((a, b) => b.id - a.id));
+                req.onerror = () => resolve([]);
+            });
+        }
+
+        async function getActivityPhotosBySchoolFromDB(schoolName) {
+            const all = await getAllActivityPhotosFromDB();
+            const targetNorm = normalizeSchoolName(schoolName);
+            return all.filter(p => {
+                const pNorm = normalizeSchoolName(p.school);
+                return (p.school === schoolName) || (pNorm && targetNorm && (pNorm === targetNorm || pNorm.includes(targetNorm) || targetNorm.includes(pNorm)));
+            });
+        }
+
+        async function syncCloudActivityPhotosToLocalDB(cloudActivityPhotos) {
+            return new Promise((resolve) => {
+                if (!db || !db.objectStoreNames.contains(activityStoreName)) { resolve(); return; }
+                const tx = db.transaction([activityStoreName], "readwrite");
+                const store = tx.objectStore(activityStoreName);
+                const getAllReq = store.getAll();
+                getAllReq.onsuccess = (e) => {
+                    const localPhotos = e.target.result || [];
+                    const cloudIds = new Set(cloudActivityPhotos.map(p => Number(p.id)));
+
+                    localPhotos.forEach(lp => {
+                        if (lp.driveFileId && !cloudIds.has(Number(lp.id))) {
+                            store.delete(lp.id);
+                        }
+                    });
+
+                    cloudActivityPhotos.forEach(cp => {
+                        const existing = localPhotos.find(lp => Number(lp.id) === Number(cp.id));
+                        if (!existing) {
+                            store.put(cp);
+                        } else {
+                            store.put({ ...existing, ...cp, image: cp.image || existing.image });
+                        }
+                    });
+                };
+                tx.oncomplete = () => resolve();
+                tx.onerror = () => resolve();
             });
         }
 
@@ -4970,13 +5496,23 @@
                 .sort((a, b) => a.id - b.id);
         }
 
+        function isPersonalActivityPhoto(p) {
+            return p && (p.levelIdx === PERSONAL_ACTIVITY_LEVEL_IDX || p.isPersonalActivity === true || stripOlloPrefix(p.levelName) === "활동모습");
+        }
+
+        function getPersonalActivityPhotosForCurrentStudent() {
+            return currentStudentPhotos
+                .filter(p => isPersonalActivityPhoto(p))
+                .sort((a, b) => a.id - b.id);
+        }
+
         function hasPhotoForRobot(lIdx, rIdx) {
             if (!curriculumData[lIdx]) return false;
             const lvlName = stripOlloPrefix(curriculumData[lIdx].levelName);
             const robName = curriculumData[lIdx].robots[rIdx];
 
             return currentStudentPhotos.some(p => {
-                if (isCreativePhoto(p)) return false;
+                if (isCreativePhoto(p) || isPersonalActivityPhoto(p)) return false;
                 if (p.levelName && p.robotName) {
                     return stripOlloPrefix(p.levelName) === lvlName && p.robotName.trim() === robName.trim();
                 }
@@ -5058,6 +5594,9 @@
 
             if (student.savedLevelIdx === CREATIVE_LEVEL_IDX) {
                 selectedLevelIdx = CREATIVE_LEVEL_IDX;
+                selectedRobotIdx = -1;
+            } else if (student.savedLevelIdx === PERSONAL_ACTIVITY_LEVEL_IDX) {
+                selectedLevelIdx = PERSONAL_ACTIVITY_LEVEL_IDX;
                 selectedRobotIdx = -1;
             } else if (curriculumData.length > 0) {
                 let initLvl = (typeof student.savedLevelIdx === 'number' && student.savedLevelIdx >= 0 && student.savedLevelIdx < curriculumData.length)
@@ -5326,6 +5865,18 @@
             `;
             creativeBtn.onclick = () => selectLevel(CREATIVE_LEVEL_IDX);
             levelContainer.appendChild(creativeBtn);
+
+            // 📸 학생 개인 활동모습 버튼 추가 (창작 옆)
+            const paCount = getPersonalActivityPhotosForCurrentStudent().length;
+            const paBtn = document.createElement('button');
+            paBtn.className = 'btn-select-level personal-activity-level-btn'
+                + (selectedLevelIdx === PERSONAL_ACTIVITY_LEVEL_IDX ? ' selected' : '');
+            paBtn.innerHTML = `
+                <span class="lvl-title-txt">📸 활동모습</span>
+                <span class="lvl-count">${paCount > 0 ? `${paCount}장 저장` : '수업 활동'}</span>
+            `;
+            paBtn.onclick = () => selectLevel(PERSONAL_ACTIVITY_LEVEL_IDX);
+            levelContainer.appendChild(paBtn);
         }
 
         function selectLevel(lIdx) {
@@ -5347,11 +5898,13 @@
         function renderStudentRobots() {
             const box = document.getElementById('robot-selection-box');
             const creativeBox = document.getElementById('creative-selection-box');
+            const paBox = document.getElementById('personal-activity-selection-box');
             const robotContainer = document.getElementById('student-robot-list');
             robotContainer.innerHTML = '';
 
             if (selectedLevelIdx === CREATIVE_LEVEL_IDX) {
                 box.style.display = 'none';
+                if (paBox) paBox.style.display = 'none';
                 if (creativeBox) {
                     creativeBox.style.display = 'block';
                     renderCreativeRobotList();
@@ -5359,7 +5912,18 @@
                 return;
             }
 
+            if (selectedLevelIdx === PERSONAL_ACTIVITY_LEVEL_IDX) {
+                box.style.display = 'none';
+                if (creativeBox) creativeBox.style.display = 'none';
+                if (paBox) {
+                    paBox.style.display = 'block';
+                    renderPersonalActivityPhotoList();
+                }
+                return;
+            }
+
             if (creativeBox) creativeBox.style.display = 'none';
+            if (paBox) paBox.style.display = 'none';
 
             if (selectedLevelIdx < 0 || selectedLevelIdx >= curriculumData.length) {
                 box.style.display = 'none';
@@ -5431,6 +5995,60 @@
             });
         }
 
+        function renderPersonalActivityPhotoList() {
+            const listEl = document.getElementById('student-personal-activity-list');
+            const badgeEl = document.getElementById('personal-activity-count-badge');
+            if (!listEl) return;
+
+            const paPhotos = getPersonalActivityPhotosForCurrentStudent();
+            if (badgeEl) badgeEl.innerText = `누적 활동모습: ${paPhotos.length}장`;
+
+            if (paPhotos.length === 0) {
+                listEl.innerHTML = `<div style="grid-column: 1 / -1; color: #5b21b6; background:#ede9fe; padding:0.9rem; border-radius:10px; text-align:center; font-size:0.92rem;">아직 저장된 활동모습 사진이 없어요! 아래 <b>[📸 활동모습 촬영하기]</b> 또는 위 <b>[🖼️ 사진 불러오기]</b> 버튼으로 수업 중인 모습을 기록해보세요!</div>`;
+                return;
+            }
+
+            listEl.innerHTML = '';
+            paPhotos.forEach((photo, idx) => {
+                const title = photo.robotName || `수업 활동모습 ${idx + 1}호`;
+                const card = document.createElement('div');
+                card.className = 'personal-activity-work-card';
+                card.onclick = () => openPhotoModal(photo.id, photo.image, photo.date, `[📸 활동모습] ${title}`);
+                card.innerHTML = `
+                    <span class="pa-title">📸 ${idx + 1}. ${title}</span>
+                    <span class="pa-date">${photo.date || ''}</span>
+                    <span class="pa-badge">✅ 학부모 공유됨</span>
+                `;
+                listEl.appendChild(card);
+            });
+        }
+
+        function getPendingPersonalActivityName() {
+            const inputEl = document.getElementById('personal-activity-title-input');
+            const typed = inputEl ? inputEl.value.trim() : "";
+            if (typed) return typed;
+            const nextNum = getPersonalActivityPhotosForCurrentStudent().length + 1;
+            return `수업 활동모습 ${nextNum}호`;
+        }
+
+        function handlePersonalActivityFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = e => {
+                const img = new Image();
+                img.onload = () => {
+                    currentPhotoBase64 = processImageToCanvas(img, false);
+                    cameraMode = "robot";
+                    selectedLevelIdx = PERSONAL_ACTIVITY_LEVEL_IDX;
+                    showPreviewWithInfo();
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+            event.target.value = "";
+        }
+
         function selectRobot(rIdx) {
             selectedRobotIdx = rIdx;
             renderStudentRobots();
@@ -5449,6 +6067,9 @@
             if (selectedLevelIdx === CREATIVE_LEVEL_IDX) {
                 photoBtn.classList.add('btn-camera-highlight');
                 photoLabel.innerText = `창작 로봇 촬영하기`;
+            } else if (selectedLevelIdx === PERSONAL_ACTIVITY_LEVEL_IDX) {
+                photoBtn.classList.add('btn-camera-highlight');
+                photoLabel.innerText = `활동모습 촬영하기`;
             } else if (selectedLevelIdx >= 0 && selectedRobotIdx >= 0 && curriculumData[selectedLevelIdx]) {
                 const rName = curriculumData[selectedLevelIdx].robots[selectedRobotIdx];
                 photoBtn.classList.add('btn-camera-highlight');
@@ -5481,6 +6102,11 @@
             if (creativeProgText) {
                 creativeProgText.innerText = `총 ${creativeCount}개 완성 (진도표 자동 합산)`;
             }
+            const paCount = getPersonalActivityPhotosForCurrentStudent().length;
+            const paProgText = document.getElementById('text-personal-activity-progress');
+            if (paProgText) {
+                paProgText.innerText = `총 ${paCount}장 저장됨 (학부모 앨범 연동)`;
+            }
 
             const totalPercent = totalRobotsAllLevels > 0 ? Math.round((totalCompletedAllLevels / totalRobotsAllLevels) * 100) : 0;
             labelTotal.innerText = `전체 마스터 진도율 (1~${curriculumData.length}단계 합산${creativeCount > 0 ? ` + 창작 ${creativeCount}개` : ''})`;
@@ -5493,6 +6119,14 @@
                 textCurrent.innerText = `누적 ${creativeCount}개 완성!`;
                 barCurrent.style.width = creativeCount > 0 ? `100%` : `0%`;
                 barCurrent.innerText = `${creativeCount}개`;
+                return;
+            }
+
+            if (selectedLevelIdx === PERSONAL_ACTIVITY_LEVEL_IDX) {
+                labelCurrent.innerText = `현재 [📸 활동모습] 기록 현황`;
+                textCurrent.innerText = `누적 ${paCount}장 저장됨`;
+                barCurrent.style.width = paCount > 0 ? `100%` : `0%`;
+                barCurrent.innerText = `${paCount}장`;
                 return;
             }
 
@@ -5571,16 +6205,43 @@
             return `창작 로봇 ${nextNum}호`;
         }
 
-        async function openCameraScreen(explicitDeviceId = null) {
-            const isCreative = (selectedLevelIdx === CREATIVE_LEVEL_IDX);
-            if (!isCreative && (selectedLevelIdx < 0 || selectedRobotIdx < 0)) {
-                alert("촬영하기 전에 먼저 [1️⃣ 단계]와 [2️⃣ 오늘 완성한 로봇 이름]을 선택해주세요!");
-                return;
-            }
+        let cameraMode = "robot"; // "robot" | "activity"
 
-            const lvlName = isCreative ? "창작" : stripOlloPrefix(curriculumData[selectedLevelIdx].levelName);
-            const robName = isCreative ? getPendingCreativeRobotName() : curriculumData[selectedLevelIdx].robots[selectedRobotIdx];
-            document.getElementById('camera-guide-title').innerText = `[${lvlName}] ${robName} 로봇과 함께 찍어보세요!`;
+        function closeCameraBack() {
+            stopCamera();
+            if (cameraMode === "activity") {
+                showScreen('screen-activity');
+            } else {
+                showScreen('screen-student');
+            }
+        }
+
+        async function openCameraScreen(explicitDeviceId = null, mode = "robot") {
+            cameraMode = mode || "robot";
+            const instantBtn = document.getElementById('btn-camera-instant');
+
+            if (cameraMode === "activity") {
+                const schoolName = document.getElementById('act-school-select')?.value || currentSelectedSchool || "학교";
+                document.getElementById('camera-guide-title').innerText = `📷 [${schoolName}] 종합 수업활동사진을 촬영하세요!`;
+                if (instantBtn) instantBtn.style.display = 'inline-flex';
+            } else {
+                const isCreative = (selectedLevelIdx === CREATIVE_LEVEL_IDX);
+                const isPersonalAct = (selectedLevelIdx === PERSONAL_ACTIVITY_LEVEL_IDX);
+                if (!isCreative && !isPersonalAct && (selectedLevelIdx < 0 || selectedRobotIdx < 0)) {
+                    alert("촬영하기 전에 먼저 [1️⃣ 단계]와 [2️⃣ 오늘 완성한 로봇 이름]을 선택해주세요!");
+                    return;
+                }
+                if (isPersonalAct) {
+                    const paName = getPendingPersonalActivityName();
+                    document.getElementById('camera-guide-title').innerText = `📸 [활동모습] ${paName} 촬영`;
+                    if (instantBtn) instantBtn.style.display = 'inline-flex';
+                } else {
+                    const lvlName = isCreative ? "창작" : stripOlloPrefix(curriculumData[selectedLevelIdx].levelName);
+                    const robName = isCreative ? getPendingCreativeRobotName() : curriculumData[selectedLevelIdx].robots[selectedRobotIdx];
+                    document.getElementById('camera-guide-title').innerText = `[${lvlName}] ${robName} 로봇과 함께 찍어보세요!`;
+                    if (instantBtn) instantBtn.style.display = 'none';
+                }
+            }
 
             try {
                 if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error("WebRTC 미지원");
@@ -5631,7 +6292,11 @@
                 await refreshCameraDeviceList(activeDeviceId);
                 applyCameraMirrorUI();
                 showScreen('screen-camera');
-                startFiveSecondCountdown();
+                if (cameraMode === "activity" || selectedLevelIdx === PERSONAL_ACTIVITY_LEVEL_IDX) {
+                    clearCameraCountdown();
+                } else {
+                    startFiveSecondCountdown();
+                }
             } catch (err) {
                 document.getElementById('camera-fallback-input').click();
             }
@@ -5640,7 +6305,7 @@
         function onCameraSelectChange(newDeviceId) {
             if (!newDeviceId) return;
             localStorage.setItem('preferredCameraDeviceId', newDeviceId);
-            openCameraScreen(newDeviceId);
+            openCameraScreen(newDeviceId, cameraMode);
         }
         
         async function switchCamera() {
@@ -5651,13 +6316,13 @@
                 const nextDevice = availableVideoDevices[nextIdx];
                 if (nextDevice && nextDevice.deviceId) {
                     localStorage.setItem('preferredCameraDeviceId', nextDevice.deviceId);
-                    await openCameraScreen(nextDevice.deviceId);
+                    await openCameraScreen(nextDevice.deviceId, cameraMode);
                     return;
                 }
             }
             localStorage.removeItem('preferredCameraDeviceId');
             currentFacingMode = (currentFacingMode === "user") ? "environment" : "user";
-            openCameraScreen("");
+            openCameraScreen("", cameraMode);
         }
 
         let cameraCountdownTimer = null;
@@ -5757,9 +6422,10 @@
 
         function showPreviewWithInfo() {
             const isCreative = (selectedLevelIdx === CREATIVE_LEVEL_IDX);
-            const lvlName = isCreative ? "✨ 창작" : stripOlloPrefix(curriculumData[selectedLevelIdx]?.levelName || "");
-            const robName = isCreative ? getPendingCreativeRobotName() : (curriculumData[selectedLevelIdx]?.robots[selectedRobotIdx] || "");
-            document.getElementById('preview-robot-info').innerText = `🤖 ${lvlName} - ${robName}`;
+            const isPersonalAct = (selectedLevelIdx === PERSONAL_ACTIVITY_LEVEL_IDX);
+            const lvlName = isPersonalAct ? "📸 활동모습" : (isCreative ? "✨ 창작" : stripOlloPrefix(curriculumData[selectedLevelIdx]?.levelName || ""));
+            const robName = isPersonalAct ? getPendingPersonalActivityName() : (isCreative ? getPendingCreativeRobotName() : (curriculumData[selectedLevelIdx]?.robots[selectedRobotIdx] || ""));
+            document.getElementById('preview-robot-info').innerText = `${isPersonalAct ? '' : '🤖 '}${lvlName} - ${robName}`;
             document.getElementById('preview-image').src = currentPhotoBase64;
             showScreen('screen-preview');
         }
@@ -5767,8 +6433,13 @@
         function takeSnapshot() {
             const video = document.getElementById('camera-stream');
             currentPhotoBase64 = processImageToCanvas(video, true);
-            stopCamera(); 
-            showPreviewWithInfo();
+            stopCamera();
+            if (cameraMode === "activity") {
+                showScreen('screen-activity');
+                openActivityTagModalForNewPhoto(currentPhotoBase64);
+            } else {
+                showPreviewWithInfo();
+            }
         }
 
         function handleFallbackPhoto(event) {
@@ -5779,11 +6450,17 @@
                 const img = new Image();
                 img.onload = () => {
                     currentPhotoBase64 = processImageToCanvas(img, false);
-                    showPreviewWithInfo();
+                    if (cameraMode === "activity") {
+                        showScreen('screen-activity');
+                        openActivityTagModalForNewPhoto(currentPhotoBase64);
+                    } else {
+                        showPreviewWithInfo();
+                    }
                 };
                 img.src = e.target.result;
             };
             reader.readAsDataURL(file);
+            event.target.value = "";
         }
 
         async function savePhoto() {
@@ -5796,9 +6473,16 @@
             }
 
             const isCreative = (selectedLevelIdx === CREATIVE_LEVEL_IDX);
-            const creativeNextIdx = isCreative ? getCreativePhotosForCurrentStudent().length : selectedRobotIdx;
-            const lvlName = isCreative ? "창작" : stripOlloPrefix(curriculumData[selectedLevelIdx]?.levelName || `${selectedLevelIdx + 1}단계`);
-            const robName = isCreative ? getPendingCreativeRobotName() : (curriculumData[selectedLevelIdx]?.robots[selectedRobotIdx] || `${selectedRobotIdx + 1}번 로봇`);
+            const isPersonalAct = (selectedLevelIdx === PERSONAL_ACTIVITY_LEVEL_IDX);
+            const nextSubIdx = isPersonalAct
+                ? getPersonalActivityPhotosForCurrentStudent().length
+                : (isCreative ? getCreativePhotosForCurrentStudent().length : selectedRobotIdx);
+            const lvlName = isPersonalAct
+                ? "활동모습"
+                : (isCreative ? "창작" : stripOlloPrefix(curriculumData[selectedLevelIdx]?.levelName || `${selectedLevelIdx + 1}단계`));
+            const robName = isPersonalAct
+                ? getPendingPersonalActivityName()
+                : (isCreative ? getPendingCreativeRobotName() : (curriculumData[selectedLevelIdx]?.robots[selectedRobotIdx] || `${selectedRobotIdx + 1}번 로봇`));
             const now = new Date();
             const dateStr = getTodayDateString();
             const photoId = Date.now();
@@ -5814,12 +6498,13 @@
                 studentClassNum: currentStudentInfo.classNum || 0,
                 studentSession: normalizeSessionLabel(currentStudentInfo.session),
                 isCreative: isCreative,
+                isPersonalActivity: isPersonalAct,
                 levelIdx: selectedLevelIdx,
-                robotIdx: creativeNextIdx,
+                robotIdx: nextSubIdx,
                 levelName: lvlName,
                 robotName: robName,
-                level: isCreative ? 0 : (selectedLevelIdx + 1),
-                robotCount: creativeNextIdx + 1,
+                level: (isCreative || isPersonalAct) ? 0 : (selectedLevelIdx + 1),
+                robotCount: nextSubIdx + 1,
                 date: now.toLocaleDateString(),
                 image: currentPhotoBase64 
             };
@@ -5849,6 +6534,10 @@
                     const cInput = document.getElementById('creative-robot-title-input');
                     if (cInput) cInput.value = '';
                 }
+                if (isPersonalAct) {
+                    const paInput = document.getElementById('personal-activity-title-input');
+                    if (paInput) paInput.value = '';
+                }
 
                 currentStudentPhotos = await getPhotosFromDB(currentSelectedSchool, currentStudentInfo);
                 refreshStudentProgressUI();
@@ -5856,7 +6545,10 @@
                 updateSchoolUnappliedFeeSummary();
                 renderStudentList();
 
-                alert(`🎉 [${lvlName} - ${robName}] 완성 인증 완료!\n${isCreative ? '학생 진도표 및 창작 목록에 추가되었습니다.' : '진도율에 반영되었습니다.'}${cloudInfoMsg}${localInfoMsg}`);
+                const doneNotice = isPersonalAct
+                    ? '학생 활동모습 목록과 학부모 앨범에 저장되었습니다.'
+                    : (isCreative ? '학생 진도표 및 창작 목록에 추가되었습니다.' : '진도율에 반영되었습니다.');
+                alert(`🎉 [${lvlName} - ${robName}] 저장 완료!\n${doneNotice}${cloudInfoMsg}${localInfoMsg}`);
                 showScreen('screen-student');
             } catch(error) {
                 console.error("저장 에러:", error);
@@ -6666,6 +7358,564 @@
             localStorage.setItem('robotSchoolEvents', JSON.stringify(allEvents));
             markDataChanged();
             renderSchoolCalendar();
+        }
+
+
+        // ==========================================
+        // 📷 학교별 학생 활동사진 촬영 · 학생 이름 지정 · 학부모 앨범 공유
+        // ==========================================
+        let actReturnScreen = "screen-student";
+        let actEditingPhotoId = null; // null이면 신규 저장, 숫자면 기존 사진 수정
+        let actPendingImageBase64 = "";
+        let actSelectedStudentKeys = new Set();
+        let actSchoolStudentsCache = [];
+        let actCurrentDetailPhoto = null;
+
+        async function uploadActivityPhotoToGoogleDrive(photoObj, fileName) {
+            const url = getGoogleWebAppUrl();
+            if (!url) return null;
+            showSyncToast("☁️ 구글 드라이브에 활동사진 업로드 중...");
+            try {
+                const res = await fetch(url, {
+                    method: "POST",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({
+                        action: "uploadActivityPhoto",
+                        fileName: fileName,
+                        photo: photoObj
+                    })
+                });
+                const result = await res.json();
+                hideSyncToast();
+                if (result.status === "ok") {
+                    localStorage.setItem('googleLastSyncStr', new Date().toLocaleString());
+                    updateCloudStatusUI();
+                    return result;
+                }
+                return null;
+            } catch (err) {
+                console.error("활동사진 업로드 오류:", err);
+                hideSyncToast();
+                return null;
+            }
+        }
+
+        async function updateActivityPhotoInGoogleDrive(photoId, title, targetKeys, targetNames) {
+            const url = getGoogleWebAppUrl();
+            if (!url) return;
+            showSyncToast("☁️ 구글 시트에 활동사진 정보 수정 중...");
+            try {
+                await fetch(url, {
+                    method: "POST",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({
+                        action: "updateActivityPhoto",
+                        photoId: photoId,
+                        title: title,
+                        targetStudentKeys: targetKeys,
+                        targetStudentNames: targetNames
+                    })
+                });
+            } catch (err) {
+                console.error("활동사진 수정 오류:", err);
+            } finally {
+                hideSyncToast();
+            }
+        }
+
+        async function deleteActivityPhotoFromGoogleDrive(photoId) {
+            const url = getGoogleWebAppUrl();
+            if (!url) return;
+            showSyncToast("☁️ 구글 드라이브에서 활동사진 삭제 중...");
+            try {
+                await fetch(url, {
+                    method: "POST",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({
+                        action: "deleteActivityPhoto",
+                        photoId: photoId
+                    })
+                });
+            } catch (err) {
+                console.error("활동사진 삭제 오류:", err);
+            } finally {
+                hideSyncToast();
+            }
+        }
+
+        function openActivityPhotoScreen() {
+            if (document.getElementById('screen-student').classList.contains('active')) {
+                actReturnScreen = 'screen-student';
+            } else if (document.getElementById('screen-school').classList.contains('active')) {
+                actReturnScreen = 'screen-school';
+            } else {
+                actReturnScreen = 'screen-intro';
+            }
+
+            const schoolSel = document.getElementById('act-school-select');
+            let savedSchools = [];
+            try { savedSchools = JSON.parse(localStorage.getItem('robotSchools')) || []; } catch (e) {}
+            let activeSchools = savedSchools.filter(s => s !== "");
+
+            let allStudents = [];
+            try { allStudents = JSON.parse(localStorage.getItem('robotStudents')) || []; } catch (e) {}
+            allStudents.forEach(s => {
+                if (s.school && !activeSchools.some(as => normalizeSchoolName(as) === normalizeSchoolName(s.school))) {
+                    activeSchools.push(s.school);
+                }
+            });
+
+            if (activeSchools.length === 0) {
+                alert("관리자 모드(⚙️)에서 출강 학교를 먼저 등록해주세요.");
+                return;
+            }
+
+            schoolSel.innerHTML = '';
+            activeSchools.forEach(sc => {
+                const opt = document.createElement('option');
+                opt.value = sc;
+                opt.textContent = `🏫 ${sc}`;
+                schoolSel.appendChild(opt);
+            });
+
+            if (currentSelectedSchool && activeSchools.includes(currentSelectedSchool)) {
+                schoolSel.value = currentSelectedSchool;
+            } else {
+                schoolSel.value = activeSchools[0];
+            }
+
+            renderActivityPhotoGallery();
+            showScreen('screen-activity');
+        }
+
+        function backFromActivityScreen() {
+            if (actReturnScreen === 'screen-student' && currentSelectedSchool) {
+                loadStudentScreen(currentSelectedSchool);
+            } else if (actReturnScreen === 'screen-school') {
+                goToSchoolSelection();
+            } else {
+                showScreen('screen-intro');
+            }
+        }
+
+        function openActivityCamera() {
+            openCameraScreen(null, "activity");
+        }
+
+        function readFileAsResizedBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = e => {
+                    const img = new Image();
+                    img.onload = () => resolve(processImageToCanvas(img, false));
+                    img.onerror = reject;
+                    img.src = e.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function handleActivityFileUpload(event) {
+            const files = Array.from(event.target.files || []);
+            event.target.value = "";
+            if (files.length === 0) return;
+
+            if (files.length === 1) {
+                try {
+                    const resized = await readFileAsResizedBase64(files[0]);
+                    openActivityTagModalForNewPhoto(resized);
+                } catch (err) {
+                    alert("사진을 불러오는 중 오류가 발생했습니다.");
+                }
+                return;
+            }
+
+            // 여러 장을 한 번에 올릴 경우 먼저 종합활동사진함에 저장한 뒤, 사진을 눌러 볼 수 있는 학생을 체크할 수 있도록 처리
+            const schoolName = document.getElementById('act-school-select')?.value || currentSelectedSchool || "";
+            const dateStr = getTodayDateString();
+            let uploadedCount = 0;
+
+            for (let i = 0; i < files.length; i++) {
+                try {
+                    showSyncToast(`📷 종합활동사진 업로드 중 (${i + 1} / ${files.length})...`);
+                    const resized = await readFileAsResizedBase64(files[i]);
+                    const photoId = Date.now() + i;
+                    const titleVal = `수업 활동사진`;
+                    const fileName = `${schoolName}_종합활동사진_${dateStr}_${photoId}.jpg`.replace(/[\\/:*?"<>|\s]+/g, '_');
+
+                    const newActPhoto = {
+                        id: photoId,
+                        school: schoolName,
+                        title: titleVal,
+                        targetStudentKeys: [],
+                        targetStudentNames: "",
+                        date: new Date().toLocaleDateString(),
+                        image: resized
+                    };
+
+                    if (getGoogleWebAppUrl()) {
+                        const cloudRes = await uploadActivityPhotoToGoogleDrive(newActPhoto, fileName);
+                        if (cloudRes && cloudRes.driveFileId) {
+                            newActPhoto.driveFileId = cloudRes.driveFileId;
+                        }
+                    }
+                    await addActivityPhotoToDB(newActPhoto);
+                    uploadedCount++;
+                } catch (err) {
+                    console.error("다중 활동사진 업로드 오류:", err);
+                }
+            }
+            hideSyncToast();
+            await renderActivityPhotoGallery();
+            alert(`✅ [${schoolName}] 종합활동사진 ${uploadedCount}장이 저장되었습니다!\n각 사진을 터치하여 볼 수 있는 학생을 체크해 주세요.`);
+        }
+
+        async function renderActivityPhotoGallery() {
+            const schoolName = document.getElementById('act-school-select')?.value || "";
+            const titleEl = document.getElementById('act-screen-title');
+            const grid = document.getElementById('act-gallery-grid');
+            if (titleEl) titleEl.innerText = `📷 [${schoolName}] 종합 수업활동사진`;
+            if (!grid) return;
+
+            const photos = await getActivityPhotosBySchoolFromDB(schoolName);
+            if (photos.length === 0) {
+                grid.style.display = 'block';
+                grid.innerHTML = `
+                    <div style="text-align:center; padding:3rem 1rem; color:#64748b; border:2px dashed #cbd5e1; border-radius:16px; line-height:1.6;">
+                        <div style="font-size:2.5rem; margin-bottom:0.5rem;">📷</div>
+                        <b>아직 등록된 [${schoolName}] 활동사진이 없습니다.</b><br>
+                        위 <b>[📸 카메라로 활동사진 찍기]</b> 또는 <b>[🖼️ 사진 파일 불러오기]</b>를 눌러 첫 활동사진을 올려보세요!
+                    </div>
+                `;
+                return;
+            }
+
+            grid.style.display = 'grid';
+            grid.innerHTML = '';
+            photos.forEach(photo => {
+                const card = document.createElement('div');
+                card.className = 'act-card';
+                card.onclick = () => openActivityDetailModal(photo);
+
+                const hasTargets = Boolean(photo.targetStudentNames && photo.targetStudentNames.trim());
+                const targetTxt = hasTargets ? `☑️ ${photo.targetStudentNames}` : "⚠️ 학생 미지정 (터치해 학생 선택)";
+                card.innerHTML = `
+                    <div class="act-card-thumb">
+                        <img src="${photo.image}" alt="${photo.title || '종합활동사진'}" loading="lazy" referrerpolicy="no-referrer">
+                        <span class="act-card-date-badge">${photo.date || ''}</span>
+                    </div>
+                    <div class="act-card-body">
+                        <div class="act-card-title">${photo.title || '수업 활동사진'}</div>
+                        <div class="act-card-targets ${hasTargets ? '' : 'unassigned'}">${targetTxt}</div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function prepareActivityTagModalCommon(schoolName) {
+            actSchoolStudentsCache = processStudentData(getStudentsBySchool(schoolName));
+            const sessSel = document.getElementById('act-tag-session-filter');
+            const searchInput = document.getElementById('act-tag-stu-search');
+            if (searchInput) searchInput.value = '';
+
+            if (sessSel) {
+                const sessions = [...new Set(actSchoolStudentsCache.map(s => normalizeSessionLabel(s.session)).filter(Boolean))].sort();
+                sessSel.innerHTML = `<option value="">⏰ 전체 부</option>`;
+                sessions.forEach(sec => {
+                    const opt = document.createElement('option');
+                    opt.value = sec;
+                    opt.textContent = sec;
+                    sessSel.appendChild(opt);
+                });
+            }
+        }
+
+        function openActivityTagModalForNewPhoto(base64Img) {
+            const schoolName = document.getElementById('act-school-select')?.value || currentSelectedSchool || "";
+            actEditingPhotoId = null;
+            actPendingImageBase64 = base64Img;
+            actSelectedStudentKeys = new Set();
+
+            prepareActivityTagModalCommon(schoolName);
+
+            document.getElementById('act-tag-modal-title').innerText = `📷 [${schoolName}] 새 활동사진 저장 & 학생 지정`;
+            document.getElementById('act-tag-preview-img').src = base64Img;
+            document.getElementById('act-title-input').value = "";
+            document.getElementById('act-names-input').value = "";
+            document.getElementById('btn-save-activity-photo').innerText = "☁️ 저장 및 학부모 공유";
+
+            renderActivityTagStudentChips();
+            document.getElementById('activity-tag-modal').classList.add('active');
+            setTimeout(() => {
+                const inp = document.getElementById('act-names-input');
+                if (inp) inp.focus();
+            }, 80);
+        }
+
+        function openEditActivityPhotoFromDetail() {
+            if (!actCurrentDetailPhoto) return;
+            const photo = actCurrentDetailPhoto;
+            closeActivityDetailModal();
+
+            actEditingPhotoId = photo.id;
+            actPendingImageBase64 = photo.image;
+            actSelectedStudentKeys = new Set(Array.isArray(photo.targetStudentKeys) ? photo.targetStudentKeys : []);
+
+            prepareActivityTagModalCommon(photo.school);
+
+            document.getElementById('act-tag-modal-title').innerText = `✏️ [${photo.school}] 활동사진 공개 학생·제목 수정`;
+            document.getElementById('act-tag-preview-img').src = photo.image;
+            document.getElementById('act-title-input').value = photo.title || "";
+            document.getElementById('act-names-input').value = photo.targetStudentNames || "";
+            document.getElementById('btn-save-activity-photo').innerText = "💾 수정 내용 저장";
+
+            renderActivityTagStudentChips();
+            document.getElementById('activity-tag-modal').classList.add('active');
+        }
+
+        function closeActivityTagModal() {
+            document.getElementById('activity-tag-modal').classList.remove('active');
+        }
+
+        function renderActivityTagStudentChips() {
+            const grid = document.getElementById('act-student-chip-grid');
+            if (!grid) return;
+            const sessFilter = document.getElementById('act-tag-session-filter')?.value || "";
+            const query = document.getElementById('act-tag-stu-search')?.value || "";
+
+            const visible = actSchoolStudentsCache.filter(stu => {
+                if (sessFilter && normalizeSessionLabel(stu.session) !== sessFilter) return false;
+                if (query && !matchesNameOrChosung(stu.name, query)) return false;
+                return true;
+            });
+
+            if (visible.length === 0) {
+                grid.innerHTML = `<div style="width:100%; text-align:center; color:#94a3b8; font-size:0.86rem; padding:0.5rem;">표시할 학생이 없습니다. 위 입력칸에 학생 이름을 직접 입력해도 됩니다.</div>`;
+                return;
+            }
+
+            grid.innerHTML = '';
+            visible.forEach(stu => {
+                const key = getStudentUniqueKey(stu);
+                const isSel = actSelectedStudentKeys.has(key);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'btn-act-stu-chip' + (isSel ? ' selected' : '');
+                btn.innerHTML = `<input type="checkbox" ${isSel ? 'checked' : ''} tabindex="-1"><span>${stu.displayName}</span>`;
+                btn.onclick = () => toggleActivityStudentChip(key);
+                grid.appendChild(btn);
+            });
+        }
+
+        function syncActivityNamesInputFromKeys() {
+            const input = document.getElementById('act-names-input');
+            if (!input) return;
+
+            // 기존에 수동 입력해 둔 토큰 중 등록 학생 목록에 없는 이름(예: '전체' 또는 미등록 이름) 보존
+            const rawTokens = input.value.split(/[,，\/\n]+/).map(s => s.trim()).filter(Boolean);
+            const allKnownNames = new Set();
+            actSchoolStudentsCache.forEach(s => {
+                allKnownNames.add(s.name);
+                allKnownNames.add(s.displayName);
+                allKnownNames.add(s.shortDisplayName);
+            });
+            const extraManualTokens = rawTokens.filter(t => !allKnownNames.has(t));
+
+            // 선택된 칩들의 이름 수집 (동명이인이면 displayName, 단독 이름이면 name으로 깔끔하게 표시)
+            const nameCounts = {};
+            actSchoolStudentsCache.forEach(s => { nameCounts[s.name] = (nameCounts[s.name] || 0) + 1; });
+
+            const selectedLabels = [];
+            actSchoolStudentsCache.forEach(s => {
+                const key = getStudentUniqueKey(s);
+                if (actSelectedStudentKeys.has(key)) {
+                    selectedLabels.push(nameCounts[s.name] > 1 ? s.displayName : s.name);
+                }
+            });
+
+            input.value = [...selectedLabels, ...extraManualTokens].join(', ');
+        }
+
+        function toggleActivityStudentChip(stuKey) {
+            if (actSelectedStudentKeys.has(stuKey)) {
+                actSelectedStudentKeys.delete(stuKey);
+            } else {
+                actSelectedStudentKeys.add(stuKey);
+            }
+            syncActivityNamesInputFromKeys();
+            renderActivityTagStudentChips();
+        }
+
+        function onActivityNamesInputTyped() {
+            const input = document.getElementById('act-names-input');
+            if (!input) return;
+            const tokens = input.value.split(/[,，\/\n]+/).map(s => s.trim()).filter(Boolean);
+            const tokenSet = new Set(tokens);
+
+            const nameCounts = {};
+            actSchoolStudentsCache.forEach(s => { nameCounts[s.name] = (nameCounts[s.name] || 0) + 1; });
+
+            const newKeys = new Set();
+            actSchoolStudentsCache.forEach(s => {
+                const key = getStudentUniqueKey(s);
+                if (tokenSet.has(s.displayName) || (nameCounts[s.name] === 1 && tokenSet.has(s.name))) {
+                    newKeys.add(key);
+                } else if (actSelectedStudentKeys.has(key) && tokenSet.has(s.name)) {
+                    newKeys.add(key);
+                }
+            });
+            actSelectedStudentKeys = newKeys;
+            renderActivityTagStudentChips();
+        }
+
+        function selectAllVisibleActivityStudents() {
+            const sessFilter = document.getElementById('act-tag-session-filter')?.value || "";
+            const query = document.getElementById('act-tag-stu-search')?.value || "";
+            actSchoolStudentsCache.forEach(stu => {
+                if (sessFilter && normalizeSessionLabel(stu.session) !== sessFilter) return;
+                if (query && !matchesNameOrChosung(stu.name, query)) return;
+                actSelectedStudentKeys.add(getStudentUniqueKey(stu));
+            });
+            syncActivityNamesInputFromKeys();
+            renderActivityTagStudentChips();
+        }
+
+        function clearActivityTagSelection() {
+            actSelectedStudentKeys.clear();
+            const inp = document.getElementById('act-names-input');
+            if (inp) inp.value = "";
+            renderActivityTagStudentChips();
+        }
+
+        async function saveActivityPhoto() {
+            const schoolName = document.getElementById('act-school-select')?.value || currentSelectedSchool || "";
+            const titleVal = (document.getElementById('act-title-input')?.value || "").trim() || "수업 활동사진";
+            const rawNamesVal = (document.getElementById('act-names-input')?.value || "").trim();
+
+            const nameTokens = rawNamesVal
+                .split(/[,，\/\n]+/)
+                .map(s => s.trim())
+                .filter(Boolean);
+
+            if (nameTokens.length === 0 && actSelectedStudentKeys.size === 0) {
+                const saveLater = confirm("아직 이 사진을 볼 수 있는 학생이 체크되지 않았습니다.\n학생 미지정 상태로 먼저 저장하고 나중에 사진을 눌러 선택하시겠습니까?");
+                if (!saveLater) return;
+            }
+
+            // 입력된 이름과 선택된 칩의 키를 최종 정리
+            const finalKeysSet = new Set(actSelectedStudentKeys);
+            const nameCounts = {};
+            actSchoolStudentsCache.forEach(s => { nameCounts[s.name] = (nameCounts[s.name] || 0) + 1; });
+
+            nameTokens.forEach(tok => {
+                actSchoolStudentsCache.forEach(s => {
+                    if (tok === s.displayName || (nameCounts[s.name] === 1 && tok === s.name)) {
+                        finalKeysSet.add(getStudentUniqueKey(s));
+                    }
+                });
+            });
+
+            const finalKeys = [...finalKeysSet];
+            const finalNamesStr = nameTokens.join(", ");
+
+            const saveBtn = document.getElementById('btn-save-activity-photo');
+            if (saveBtn) {
+                saveBtn.disabled = true;
+                saveBtn.innerText = "저장 및 업로드 중...";
+            }
+
+            try {
+                if (actEditingPhotoId !== null) {
+                    // 기존 활동사진 수정
+                    const all = await getAllActivityPhotosFromDB();
+                    const existing = all.find(p => Number(p.id) === Number(actEditingPhotoId));
+                    if (existing) {
+                        existing.title = titleVal;
+                        existing.targetStudentKeys = finalKeys;
+                        existing.targetStudentNames = finalNamesStr;
+                        await addActivityPhotoToDB(existing);
+                    }
+                    await updateActivityPhotoInGoogleDrive(actEditingPhotoId, titleVal, finalKeys, finalNamesStr);
+                    closeActivityTagModal();
+                    await renderActivityPhotoGallery();
+                    alert(`✅ 종합활동사진 정보 및 볼 수 있는 학생 목록이 수정되었습니다!\n☑️ 공개 대상: ${finalNamesStr || '미지정 (나중에 선택 가능)'}`);
+                } else {
+                    // 신규 활동사진 저장 및 구글 드라이브 업로드
+                    const now = new Date();
+                    const dateStr = getTodayDateString();
+                    const photoId = Date.now();
+                    const fileName = `${schoolName}_종합활동사진_${titleVal}_${dateStr}_${photoId}.jpg`.replace(/[\\/:*?"<>|\s]+/g, '_');
+
+                    const newActPhoto = {
+                        id: photoId,
+                        school: schoolName,
+                        title: titleVal,
+                        targetStudentKeys: finalKeys,
+                        targetStudentNames: finalNamesStr,
+                        date: now.toLocaleDateString(),
+                        image: actPendingImageBase64
+                    };
+
+                    let cloudMsg = "";
+                    if (getGoogleWebAppUrl()) {
+                        const cloudRes = await uploadActivityPhotoToGoogleDrive(newActPhoto, fileName);
+                        if (cloudRes && cloudRes.driveFileId) {
+                            newActPhoto.driveFileId = cloudRes.driveFileId;
+                            cloudMsg = `
+☁️ 구글 드라이브 [${schoolName} > _활동사진] 저장 및 학부모 앨범 공유 완료!`;
+                        } else {
+                            cloudMsg = `
+⚠️ 구글 드라이브 전송 지연 (기기 내부 DB에는 안전 저장됨)`;
+                        }
+                    }
+
+                    await addActivityPhotoToDB(newActPhoto);
+                    await saveActualFileToDevice(actPendingImageBase64, fileName);
+                    closeActivityTagModal();
+                    await renderActivityPhotoGallery();
+                    alert(`🎉 [${titleVal}] 종합활동사진이 저장되었습니다!\n☑️ 볼 수 있는 학생: ${finalNamesStr || '미지정 (사진을 눌러 나중에 선택 가능)'}${cloudMsg}`);
+                }
+            } catch (err) {
+                console.error("활동사진 저장 오류:", err);
+                alert("활동사진 저장 중 오류가 발생했습니다.");
+            } finally {
+                if (saveBtn) {
+                    saveBtn.disabled = false;
+                    saveBtn.innerText = actEditingPhotoId !== null ? "💾 수정 내용 저장" : "☁️ 저장 및 학부모 공유";
+                }
+            }
+        }
+
+        function openActivityDetailModal(photo) {
+            actCurrentDetailPhoto = photo;
+            const imgEl = document.getElementById('act-detail-img');
+            imgEl.src = photo.image;
+            const targetTxt = photo.targetStudentNames || "지정된 학생 없음";
+            document.getElementById('act-detail-info').innerHTML =
+                `${photo.date || ''}<br><b>📷 ${photo.title || '수업 활동사진'}</b><br>` +
+                `<span style="font-size:1.05rem; color:#fde68a;">👀 볼 수 있는 학생: ${targetTxt}</span>`;
+            document.getElementById('activity-detail-modal').classList.add('active');
+        }
+
+        function closeActivityDetailModal() {
+            document.getElementById('activity-detail-modal').classList.remove('active');
+        }
+
+        async function deleteCurrentActivityDetailPhoto() {
+            if (!actCurrentDetailPhoto) return;
+            if (!confirm("이 활동사진을 삭제하시겠습니까?\n(삭제하면 학부모 앨범에서도 바로 사라집니다)")) return;
+            const targetId = actCurrentDetailPhoto.id;
+            try {
+                await deleteActivityPhotoFromDB(targetId);
+                await deleteActivityPhotoFromGoogleDrive(targetId);
+                actCurrentDetailPhoto = null;
+                closeActivityDetailModal();
+                await renderActivityPhotoGallery();
+            } catch (err) {
+                alert("활동사진 삭제 중 오류가 발생했습니다.");
+            }
         }
 
         window.onload = initApp;
