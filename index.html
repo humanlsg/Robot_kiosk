@@ -545,15 +545,97 @@
 
         /* 🎥 카메라 화면 상단 고정 컨트롤 바 */
         .camera-top-bar {
-            width: 92%;
-            max-width: 550px;
+            width: 94%;
+            max-width: 660px;
             display: flex;
             align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-            margin-bottom: 12px;
+            justify-content: center;
+            gap: 7px;
+            margin-bottom: 8px;
             z-index: 10;
             flex-wrap: wrap;
+        }
+        .camera-quality-select {
+            padding: 9px 11px;
+            font-size: 0.94rem;
+            font-weight: 800;
+            background-color: #1e293b;
+            color: #fde047;
+            border: 2px solid #eab308;
+            border-radius: 12px;
+            outline: none;
+            cursor: pointer;
+        }
+        .camera-status-bar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 8px;
+            z-index: 10;
+        }
+        .cam-res-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: rgba(15, 23, 42, 0.85);
+            color: #86efac;
+            border: 1.5px solid #22c55e;
+            border-radius: 999px;
+            padding: 4px 12px;
+            font-size: 0.84rem;
+            font-weight: 800;
+        }
+        .cam-res-badge.low-res {
+            color: #fde68a;
+            border-color: #f59e0b;
+            background: rgba(120, 53, 15, 0.65);
+        }
+        .btn-native-rear-cam {
+            background-color: #0284c7;
+            color: #ffffff;
+            border: 1.5px solid #38bdf8;
+            border-radius: 12px;
+            padding: 9px 13px;
+            font-size: 0.94rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            white-space: nowrap;
+        }
+        .btn-native-rear-cam:active { transform: scale(0.95); }
+        .cam-focus-ring {
+            position: absolute;
+            width: 68px;
+            height: 68px;
+            border: 2.5px solid #FFBC0D;
+            border-radius: 14px;
+            box-shadow: 0 0 12px rgba(255, 188, 13, 0.7);
+            pointer-events: none;
+            z-index: 18;
+            display: none;
+            transform: translate(-50%, -50%);
+            animation: focusPulse 0.65s ease-out;
+        }
+        .cam-focus-ring.active { display: block; }
+        @keyframes focusPulse {
+            0% { transform: translate(-50%, -50%) scale(1.35); opacity: 0.6; }
+            45% { transform: translate(-50%, -50%) scale(0.96); opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+        }
+        .preview-quality-pill {
+            display: inline-block;
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: #0369a1;
+            background: #e0f2fe;
+            border: 1px solid #bae6fd;
+            border-radius: 999px;
+            padding: 3px 12px;
+            margin-bottom: 0.8rem;
         }
         .camera-device-select {
             flex: 1;
@@ -1049,8 +1131,8 @@
 
         /* 📸 카메라 & 미리보기 화면 */
         #screen-camera { background: #000; color: #fff; }
-        .video-container { width: 90%; max-width: 500px; aspect-ratio: 3/4; background: #222; border-radius: 20px; overflow: hidden; display: flex; justify-content: center; align-items: center; position: relative; margin-bottom: 1.2rem; }
-        #camera-stream { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+        .video-container { width: 92%; max-width: 680px; max-height: 58dvh; aspect-ratio: 4/3; background: #111; border-radius: 20px; overflow: hidden; display: flex; justify-content: center; align-items: center; position: relative; margin-bottom: 0.9rem; cursor: pointer; }
+        #camera-stream { width: 100%; height: 100%; object-fit: contain; transform: scaleX(-1); background: #000; }
         .countdown-overlay {
             position: absolute;
             inset: 0;
@@ -1094,8 +1176,8 @@
         .preview-container { width: 90%; max-width: 600px; background: #ffffff; padding: 2rem; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); text-align: center; margin-bottom: 60px; }
         .preview-container h2 { font-size: 1.6rem; margin-bottom: 0.5rem; }
         .preview-robot-badge { font-size: 1.2rem; color: #4CAF50; font-weight: bold; margin-bottom: 1rem; }
-        .image-wrapper { width: 100%; aspect-ratio: 3/4; max-height: 48vh; background-color: #f0f0f0; border-radius: 15px; margin-bottom: 1.5rem; display: flex; overflow: hidden; }
-        .image-wrapper img { width: 100%; height: 100%; object-fit: cover; }
+        .image-wrapper { width: 100%; max-height: 52vh; min-height: 220px; background-color: #0f172a; border-radius: 15px; margin-bottom: 1.3rem; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+        .image-wrapper img { max-width: 100%; max-height: 52vh; width: auto; height: auto; object-fit: contain; display: block; }
         .preview-buttons { display: flex; gap: 1rem; }
         .btn-preview { flex: 1; padding: 1.2rem; font-size: 1.3rem; font-weight: bold; border: none; border-radius: 15px; cursor: pointer; }
         .btn-retake { background-color: #e0e0e0; color: #333; }
@@ -2237,6 +2319,7 @@
     </div>
 
     <input type="file" id="camera-fallback-input" accept="image/*" capture="user" style="display: none;" onchange="handleFallbackPhoto(event)">
+    <input type="file" id="rear-native-camera-input" accept="image/*" capture="environment" style="display: none;" onchange="handleFallbackPhoto(event)">
     <input type="file" id="activity-file-input" accept="image/*" multiple style="display: none;" onchange="handleActivityFileUpload(event)">
     <input type="file" id="personal-activity-file-input" accept="image/*" style="display: none;" onchange="handlePersonalActivityFileUpload(event)">
     <input type="file" id="backup-restore-input" accept=".json" style="display: none;" onchange="handleRestoreBackupFile(event)">
@@ -2353,6 +2436,26 @@
                         </div>
                     </div>
                 </div>
+
+                <div class="storage-toggle-row" style="background:#f5f3ff; border-color:#c4b5fd;">
+                    <span>📷 카메라 저장 화질 (후면 카메라·활동사진 포함)</span>
+                    <select id="select-camera-quality-admin" class="admin-select" style="padding:0.38rem 0.65rem;" onchange="onCameraQualityChange(this.value, false)">
+                        <option value="standard">표준 (긴 변 1280px · 빠른 업로드)</option>
+                        <option value="high" selected>고화질 (긴 변 1920px · 추천 기본값)</option>
+                        <option value="ultra">초고화질 (긴 변 2560px · 매우 선명)</option>
+                        <option value="original">원본급 (최대 3840px · 대용량)</option>
+                    </select>
+                </div>
+
+                <label class="storage-toggle-row" style="background:#f0f9ff; border-color:#bae6fd;">
+                    <span>✨ 후면 카메라 센서 고화질 캡처(ImageCapture API) 우선 사용</span>
+                    <input type="checkbox" id="chk-use-image-capture" checked onchange="toggleCameraQualityOptions()">
+                </label>
+
+                <label class="storage-toggle-row" style="background:#fffbeb; border-color:#fde68a;">
+                    <span>🪞 후면 카메라 자동 좌우반전 해제 (글자·로봇 뒤집힘 방지)</span>
+                    <input type="checkbox" id="chk-rear-auto-unmirror" checked onchange="toggleCameraQualityOptions()">
+                </label>
 
                 <label class="storage-toggle-row">
                     <span>💾 사진 촬영 시 기기 실제 폴더(Download)에도 .jpg 파일 함께 저장하기</span>
@@ -2674,13 +2777,26 @@
             <select id="camera-device-select" class="camera-device-select" onchange="onCameraSelectChange(this.value)">
                 <option value="">🎥 카메라 장비 자동 연결 중...</option>
             </select>
-            <button class="btn-cam-tool" onclick="switchCamera()">🔄 카메라 전환</button>
-            <button class="btn-cam-tool" id="btn-mirror-toggle" onclick="toggleCameraMirror()">🪞 좌우반전: ON</button>
+            <select id="camera-quality-select" class="camera-quality-select" onchange="onCameraQualityChange(this.value, true)" title="촬영 화질 선택">
+                <option value="standard">화질: 표준(1280)</option>
+                <option value="high" selected>화질: 고화질(1920)</option>
+                <option value="ultra">화질: 초고화질(2560)</option>
+                <option value="original">화질: 원본급(3840)</option>
+            </select>
+            <button class="btn-cam-tool" onclick="switchCamera()">🔄 전환</button>
+            <button class="btn-cam-tool" id="btn-mirror-toggle" onclick="toggleCameraMirror()">🪞 반전: ON</button>
+            <button class="btn-native-rear-cam" onclick="openNativeRearCamera()" title="스마트폰·태블릿 기본 후면 카메라 앱으로 최고 화질 촬영">📱 기기 카메라 앱</button>
         </div>
-        
-        <h2 id="camera-guide-title" style="margin-bottom: 12px; text-align: center; font-size: 1.4rem;">화면을 보고 사진을 찍어보세요!</h2>
-        <div class="video-container">
+
+        <h2 id="camera-guide-title" style="margin-bottom: 6px; text-align: center; font-size: 1.32rem;">화면을 보고 사진을 찍어보세요!</h2>
+        <div class="camera-status-bar">
+            <span id="camera-res-badge" class="cam-res-badge">📐 해상도 확인 중...</span>
+            <span id="camera-tip-badge" style="font-size:0.8rem; color:#cbd5e1;">💡 화면을 터치하면 초점을 다시 맞춥니다</span>
+        </div>
+
+        <div class="video-container" id="camera-video-container" onclick="triggerCameraRefocus(event)">
             <video id="camera-stream" autoplay playsinline></video>
+            <div id="camera-focus-ring" class="cam-focus-ring"></div>
             <div id="camera-countdown-overlay" class="countdown-overlay">
                 <div id="camera-countdown-number" class="countdown-number">5</div>
                 <div class="countdown-subtext">🤖 로봇과 함께 포즈를 잡아주세요!</div>
@@ -2705,6 +2821,7 @@
         <div class="preview-container">
             <h2>멋지게 잘 나왔나요?</h2>
             <div class="preview-robot-badge" id="preview-robot-info">선택한 로봇 정보</div>
+            <div class="preview-quality-pill" id="preview-quality-info" style="display:none;"></div>
             <div class="image-wrapper">
                 <img id="preview-image" src="" alt="미리보기">
             </div>
@@ -2858,6 +2975,9 @@
             <div class="act-tag-preview-wrap">
                 <img id="act-tag-preview-img" src="" alt="종합활동사진 미리보기" referrerpolicy="no-referrer">
             </div>
+            <div style="text-align:center; margin-top:-0.5rem; margin-bottom:0.65rem;">
+                <span class="preview-quality-pill" id="act-tag-quality-info" style="display:none; margin-bottom:0;"></span>
+            </div>
 
             <label class="act-field-label" for="act-title-input">📝 활동 제목 / 설명 (선택)</label>
             <input type="text" id="act-title-input" class="act-text-input" placeholder="예: 로봇 축구 대결, 협동 미션 (비워두면 '수업 활동사진')">
@@ -2905,7 +3025,91 @@
 
         let currentFacingMode = "user"; 
         let availableVideoDevices = [];
+        let isActiveCameraRear = false;
         let isCameraMirrored = localStorage.getItem('preferredCameraMirror') !== 'false';
+        let activeVideoTrack = null;
+        let lastCapturedPhotoMeta = null;
+        let pausedForNativeCamera = false;
+        let isCapturingSnapshot = false;
+
+        const CAMERA_QUALITY_PRESETS = {
+            standard: { label: "표준", maxEdge: 1280, jpegQuality: 0.86, idealW: 1280, idealH: 960 },
+            high:     { label: "고화질", maxEdge: 1920, jpegQuality: 0.92, idealW: 1920, idealH: 1440 },
+            ultra:    { label: "초고화질", maxEdge: 2560, jpegQuality: 0.94, idealW: 2560, idealH: 1920 },
+            original: { label: "원본급", maxEdge: 3840, jpegQuality: 0.95, idealW: 3840, idealH: 2160 }
+        };
+
+        function getCameraQualityKey() {
+            const saved = localStorage.getItem('preferredCameraQuality');
+            return (saved && CAMERA_QUALITY_PRESETS[saved]) ? saved : 'high';
+        }
+
+        function getCameraQualityPreset() {
+            return CAMERA_QUALITY_PRESETS[getCameraQualityKey()];
+        }
+
+        function shouldUseImageCapture() {
+            const saved = localStorage.getItem('useImageCaptureHighRes');
+            return saved === null ? true : (saved === 'true');
+        }
+
+        function shouldAutoUnmirrorRear() {
+            const saved = localStorage.getItem('autoUnmirrorRearCamera');
+            return saved === null ? true : (saved === 'true');
+        }
+
+        function getPreferredMirrorForSide(isRear) {
+            if (isRear) {
+                const savedRear = localStorage.getItem('preferredRearCameraMirror');
+                if (savedRear !== null) return savedRear === 'true';
+                return shouldAutoUnmirrorRear() ? false : true;
+            } else {
+                const savedFront = localStorage.getItem('preferredFrontCameraMirror') ?? localStorage.getItem('preferredCameraMirror');
+                return savedFront === null ? true : (savedFront !== 'false');
+            }
+        }
+
+        function syncCameraQualitySettingsUI() {
+            const key = getCameraQualityKey();
+            const adminSel = document.getElementById('select-camera-quality-admin');
+            const camSel = document.getElementById('camera-quality-select');
+            const chkIc = document.getElementById('chk-use-image-capture');
+            const chkUnm = document.getElementById('chk-rear-auto-unmirror');
+            if (adminSel) adminSel.value = key;
+            if (camSel) camSel.value = key;
+            if (chkIc) chkIc.checked = shouldUseImageCapture();
+            if (chkUnm) chkUnm.checked = shouldAutoUnmirrorRear();
+        }
+
+        function toggleCameraQualityOptions() {
+            const chkIc = document.getElementById('chk-use-image-capture');
+            const chkUnm = document.getElementById('chk-rear-auto-unmirror');
+            if (chkIc) localStorage.setItem('useImageCaptureHighRes', chkIc.checked ? 'true' : 'false');
+            if (chkUnm) {
+                localStorage.setItem('autoUnmirrorRearCamera', chkUnm.checked ? 'true' : 'false');
+                if (chkUnm.checked) {
+                    localStorage.setItem('preferredRearCameraMirror', 'false');
+                }
+            }
+            if (isActiveCameraRear) {
+                isCameraMirrored = getPreferredMirrorForSide(true);
+                applyCameraMirrorUI();
+            }
+        }
+
+        async function onCameraQualityChange(newKey, restartIfActive = false) {
+            if (!CAMERA_QUALITY_PRESETS[newKey]) return;
+            localStorage.setItem('preferredCameraQuality', newKey);
+            syncCameraQualitySettingsUI();
+
+            if (restartIfActive) {
+                const camScreen = document.getElementById('screen-camera');
+                if (camScreen && camScreen.classList.contains('active')) {
+                    const activeDevId = localStorage.getItem('preferredCameraDeviceId') || "";
+                    await openCameraScreen(activeDevId || null, cameraMode, { skipAutoCountdown: true });
+                }
+            }
+        }
 
         const CREATIVE_LEVEL_IDX = -99;
         const PERSONAL_ACTIVITY_LEVEL_IDX = -98;
@@ -4051,6 +4255,7 @@
             initChosungPad();
             loadCurriculum();
             loadAutoDownloadSetting();
+            syncCameraQualitySettingsUI();
             loadAutoBackupMinutesSetting();
             detectDeviceAndStoragePath();
             initAdminSchools();
@@ -4201,6 +4406,7 @@
             renderAdminCurriculum();
             detectDeviceAndStoragePath();
             loadAutoDownloadSetting();
+            syncCameraQualitySettingsUI();
             loadAutoBackupMinutesSetting();
             updateAdminDBStatus();
             updateBackupStatusUI();
@@ -6152,6 +6358,21 @@
         // ==========================================
         // 📸 카메라 제어 로직
         // ==========================================
+        function detectRearCamera(track, deviceId = "") {
+            if (track && track.getSettings) {
+                const settings = track.getSettings();
+                if (settings.facingMode === 'environment') return true;
+                if (settings.facingMode === 'user') return false;
+            }
+            const label = (
+                (track && track.label ? track.label : "") + " " +
+                ((availableVideoDevices.find(d => d.deviceId === deviceId) || {}).label || "")
+            ).toLowerCase();
+            if (/back|rear|environment|후면/.test(label)) return true;
+            if (/front|user|전면|selfie/.test(label)) return false;
+            return currentFacingMode === "environment";
+        }
+
         function applyCameraMirrorUI() {
             const video = document.getElementById('camera-stream');
             const mirrorBtn = document.getElementById('btn-mirror-toggle');
@@ -6159,15 +6380,152 @@
                 video.style.transform = isCameraMirrored ? "scaleX(-1)" : "scaleX(1)";
             }
             if (mirrorBtn) {
-                mirrorBtn.innerText = isCameraMirrored ? "🪞 좌우반전: ON" : "🪞 좌우반전: OFF";
+                const sideTxt = isActiveCameraRear ? " (후면)" : "";
+                mirrorBtn.innerText = isCameraMirrored ? `🪞 반전: ON${sideTxt}` : `🪞 반전: OFF${sideTxt}`;
             }
         }
 
         function toggleCameraMirror() {
             isCameraMirrored = !isCameraMirrored;
-            localStorage.setItem('preferredCameraMirror', isCameraMirrored ? 'true' : 'false');
+            if (isActiveCameraRear) {
+                localStorage.setItem('preferredRearCameraMirror', isCameraMirrored ? 'true' : 'false');
+            } else {
+                localStorage.setItem('preferredFrontCameraMirror', isCameraMirrored ? 'true' : 'false');
+                localStorage.setItem('preferredCameraMirror', isCameraMirrored ? 'true' : 'false');
+            }
             applyCameraMirrorUI();
         }
+
+        function formatByteSize(bytes) {
+            if (!bytes || bytes <= 0) return "";
+            if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(2)}MB`;
+            return `${Math.round(bytes / 1024)}KB`;
+        }
+
+        function estimateBase64Bytes(dataUrl) {
+            if (!dataUrl || !dataUrl.includes(',')) return 0;
+            const b64 = dataUrl.split(',')[1];
+            return Math.round((b64.length * 3) / 4);
+        }
+
+        function updateLiveCameraResolutionBadge() {
+            const video = document.getElementById('camera-stream');
+            const badge = document.getElementById('camera-res-badge');
+            const tip = document.getElementById('camera-tip-badge');
+            const container = document.getElementById('camera-video-container');
+            if (!video || !badge) return;
+
+            const vw = video.videoWidth || 0;
+            const vh = video.videoHeight || 0;
+            const preset = getCameraQualityPreset();
+            const sideLabel = isActiveCameraRear ? "후면" : "전면";
+
+            if (vw > 0 && vh > 0) {
+                if (container) {
+                    const ratio = vw / vh;
+                    // 화면 비율을 실제 카메라 센서 비율에 맞춰 불필요한 크롭/확대(저화질 체감) 방지
+                    container.style.aspectRatio = `${vw} / ${vh}`;
+                    container.style.maxWidth = ratio >= 1 ? "720px" : "460px";
+                }
+                const longEdge = Math.max(vw, vh);
+                const icAvailable = Boolean(shouldUseImageCapture() && isActiveCameraRear && typeof ImageCapture !== 'undefined');
+                badge.classList.remove('low-res');
+
+                if (longEdge < 1000 && isActiveCameraRear) {
+                    badge.classList.add('low-res');
+                    badge.innerText = `⚠️ ${vw}×${vh} · ${sideLabel} (저화질 스트림)`;
+                    if (tip) {
+                        tip.innerText = icAvailable
+                            ? "💡 촬영 시 센서 고화질 캡처 자동 적용 (더 선명하려면 [기기 카메라 앱])"
+                            : "💡 더 선명한 사진이 필요하면 [📱 기기 카메라 앱] 버튼을 눌러보세요";
+                    }
+                } else {
+                    const icTag = icAvailable ? " · 센서캡처" : "";
+                    badge.innerText = `📐 ${vw}×${vh} · ${sideLabel} · ${preset.label}${icTag}`;
+                    if (tip) {
+                        tip.innerText = "💡 화면을 터치하면 초점을 다시 맞춥니다";
+                    }
+                }
+            } else {
+                badge.classList.remove('low-res');
+                badge.innerText = `📐 해상도 확인 중... · ${sideLabel}`;
+            }
+        }
+
+        async function applyOptimalTrackConstraints(track) {
+            if (!track || typeof track.applyConstraints !== 'function') return;
+            try {
+                const caps = typeof track.getCapabilities === 'function' ? (track.getCapabilities() || {}) : {};
+                const adv = {};
+                if (Array.isArray(caps.focusMode) && caps.focusMode.includes('continuous')) {
+                    adv.focusMode = 'continuous';
+                }
+                if (Array.isArray(caps.exposureMode) && caps.exposureMode.includes('continuous')) {
+                    adv.exposureMode = 'continuous';
+                }
+                if (Array.isArray(caps.whiteBalanceMode) && caps.whiteBalanceMode.includes('continuous')) {
+                    adv.whiteBalanceMode = 'continuous';
+                }
+                if (Object.keys(adv).length > 0) {
+                    await track.applyConstraints({ advanced: [adv] });
+                }
+            } catch (e) {}
+        }
+
+        async function triggerCameraRefocus(event) {
+            const container = document.getElementById('camera-video-container');
+            const ring = document.getElementById('camera-focus-ring');
+            if (container && ring && event) {
+                const rect = container.getBoundingClientRect();
+                ring.style.left = `${event.clientX - rect.left}px`;
+                ring.style.top = `${event.clientY - rect.top}px`;
+                ring.classList.remove('active');
+                void ring.offsetWidth;
+                ring.classList.add('active');
+            }
+            if (!activeVideoTrack || typeof activeVideoTrack.applyConstraints !== 'function') return;
+            try {
+                const caps = typeof activeVideoTrack.getCapabilities === 'function' ? (activeVideoTrack.getCapabilities() || {}) : {};
+                if (Array.isArray(caps.focusMode)) {
+                    if (caps.focusMode.includes('single-shot')) {
+                        await activeVideoTrack.applyConstraints({ advanced: [{ focusMode: 'single-shot' }] });
+                    }
+                    if (caps.focusMode.includes('continuous')) {
+                        setTimeout(() => {
+                            if (activeVideoTrack && activeVideoTrack.readyState === 'live') {
+                                activeVideoTrack.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(() => {});
+                            }
+                        }, 300);
+                    }
+                }
+            } catch (e) {}
+        }
+
+        function openNativeRearCamera() {
+            clearCameraCountdown();
+            pausedForNativeCamera = true;
+            // Android/삼성 기본 카메라 앱이 하드웨어 잠금 오류 없이 열리도록 WebRTC 스트림 먼저 해제
+            stopCamera();
+            const input = document.getElementById('rear-native-camera-input');
+            if (input) {
+                input.value = "";
+                input.click();
+            }
+        }
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible' && pausedForNativeCamera) {
+                setTimeout(() => {
+                    if (!pausedForNativeCamera) return;
+                    pausedForNativeCamera = false;
+                    const camScreen = document.getElementById('screen-camera');
+                    if (camScreen && camScreen.classList.contains('active')) {
+                        const savedDevId = localStorage.getItem('preferredCameraDeviceId') || null;
+                        openCameraScreen(savedDevId, cameraMode, { skipAutoCountdown: true });
+                    }
+                }, 450);
+            }
+        });
 
         async function refreshCameraDeviceList(activeTrackDeviceId = "") {
             const selectEl = document.getElementById('camera-device-select');
@@ -6188,7 +6546,12 @@
                 availableVideoDevices.forEach((dev, idx) => {
                     const opt = document.createElement('option');
                     opt.value = dev.deviceId;
-                    opt.textContent = dev.label ? `🎥 ${dev.label}` : `🎥 카메라 장비 #${idx + 1}`;
+                    const rawLbl = dev.label || "";
+                    const lowerLbl = rawLbl.toLowerCase();
+                    let rolePrefix = "🎥";
+                    if (/back|rear|environment|후면/.test(lowerLbl)) rolePrefix = "📷 [후면]";
+                    else if (/front|user|전면|selfie/.test(lowerLbl)) rolePrefix = "🤳 [전면]";
+                    opt.textContent = rawLbl ? `${rolePrefix} ${rawLbl}` : `🎥 카메라 장비 #${idx + 1}`;
                     if (dev.deviceId && dev.deviceId === savedDeviceId) {
                         opt.selected = true;
                     }
@@ -6208,6 +6571,7 @@
         let cameraMode = "robot"; // "robot" | "activity"
 
         function closeCameraBack() {
+            pausedForNativeCamera = false;
             stopCamera();
             if (cameraMode === "activity") {
                 showScreen('screen-activity');
@@ -6216,8 +6580,37 @@
             }
         }
 
-        async function openCameraScreen(explicitDeviceId = null, mode = "robot") {
+        async function requestHighResCameraStream(targetDeviceId, facingMode, preset) {
+            const idealW = preset.idealW || 1920;
+            const idealH = preset.idealH || 1440;
+            const attempts = [];
+
+            if (targetDeviceId) {
+                attempts.push({ video: { deviceId: { exact: targetDeviceId }, width: { ideal: idealW }, height: { ideal: idealH } }, audio: false });
+                attempts.push({ video: { deviceId: { exact: targetDeviceId }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
+                attempts.push({ video: { deviceId: { exact: targetDeviceId } }, audio: false });
+            }
+            attempts.push({ video: { facingMode: { ideal: facingMode }, width: { ideal: idealW }, height: { ideal: idealH } }, audio: false });
+            attempts.push({ video: { facingMode: facingMode, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
+            attempts.push({ video: { facingMode: facingMode }, audio: false });
+            attempts.push({ video: { width: { ideal: idealW }, height: { ideal: idealH } }, audio: false });
+            attempts.push({ video: true, audio: false });
+
+            let lastErr = null;
+            for (const constraint of attempts) {
+                try {
+                    return await navigator.mediaDevices.getUserMedia(constraint);
+                } catch (err) {
+                    lastErr = err;
+                }
+            }
+            throw lastErr || new Error("카메라 열기 실패");
+        }
+
+        async function openCameraScreen(explicitDeviceId = null, mode = "robot", options = {}) {
             cameraMode = mode || "robot";
+            pausedForNativeCamera = false;
+            syncCameraQualitySettingsUI();
             const instantBtn = document.getElementById('btn-camera-instant');
 
             if (cameraMode === "activity") {
@@ -6239,7 +6632,7 @@
                     const lvlName = isCreative ? "창작" : stripOlloPrefix(curriculumData[selectedLevelIdx].levelName);
                     const robName = isCreative ? getPendingCreativeRobotName() : curriculumData[selectedLevelIdx].robots[selectedRobotIdx];
                     document.getElementById('camera-guide-title').innerText = `[${lvlName}] ${robName} 로봇과 함께 찍어보세요!`;
-                    if (instantBtn) instantBtn.style.display = 'none';
+                    if (instantBtn) instantBtn.style.display = 'inline-flex';
                 }
             }
 
@@ -6247,40 +6640,20 @@
                 if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error("WebRTC 미지원");
                 stopCamera();
 
+                // 활동사진/개인 활동모습 진입 시 명시적 장비 지정이 없다면 후면 카메라를 우선 시도하지 않고, 기존 선택값 존중
                 const targetDeviceId = explicitDeviceId !== null 
                     ? explicitDeviceId 
                     : localStorage.getItem('preferredCameraDeviceId');
 
-                let stream = null;
-
-                if (targetDeviceId) {
-                    try {
-                        stream = await navigator.mediaDevices.getUserMedia({
-                            video: { deviceId: { exact: targetDeviceId } },
-                            audio: false
-                        });
-                    } catch (deviceErr) {}
-                }
-
-                if (!stream) {
-                    try {
-                        stream = await navigator.mediaDevices.getUserMedia({
-                            video: { facingMode: currentFacingMode },
-                            audio: false
-                        });
-                    } catch (facingErr) {
-                        stream = await navigator.mediaDevices.getUserMedia({
-                            video: true,
-                            audio: false
-                        });
-                    }
-                }
+                const preset = getCameraQualityPreset();
+                const stream = await requestHighResCameraStream(targetDeviceId, currentFacingMode, preset);
 
                 videoStream = stream;
                 const video = document.getElementById('camera-stream');
                 video.srcObject = videoStream;
 
                 const videoTrack = videoStream.getVideoTracks()[0];
+                activeVideoTrack = videoTrack || null;
                 let activeDeviceId = "";
                 if (videoTrack && videoTrack.getSettings) {
                     activeDeviceId = videoTrack.getSettings().deviceId || "";
@@ -6289,14 +6662,24 @@
                     }
                 }
 
+                await applyOptimalTrackConstraints(videoTrack);
                 await refreshCameraDeviceList(activeDeviceId);
+
+                isActiveCameraRear = detectRearCamera(videoTrack, activeDeviceId);
+                isCameraMirrored = getPreferredMirrorForSide(isActiveCameraRear);
                 applyCameraMirrorUI();
+
+                video.onloadedmetadata = () => {
+                    updateLiveCameraResolutionBadge();
+                };
+                video.onresize = () => {
+                    updateLiveCameraResolutionBadge();
+                };
+                updateLiveCameraResolutionBadge();
+
                 showScreen('screen-camera');
-                if (cameraMode === "activity" || selectedLevelIdx === PERSONAL_ACTIVITY_LEVEL_IDX) {
-                    clearCameraCountdown();
-                } else {
-                    startFiveSecondCountdown();
-                }
+                // 카메라 진입 시 자동으로 카운트하지 않고, 사용자가 [5초 뒤 찰칵!] 버튼을 눌렀을 때만 카운트 시작
+                clearCameraCountdown();
             } catch (err) {
                 document.getElementById('camera-fallback-input').click();
             }
@@ -6305,7 +6688,7 @@
         function onCameraSelectChange(newDeviceId) {
             if (!newDeviceId) return;
             localStorage.setItem('preferredCameraDeviceId', newDeviceId);
-            openCameraScreen(newDeviceId, cameraMode);
+            openCameraScreen(newDeviceId, cameraMode, { skipAutoCountdown: true });
         }
         
         async function switchCamera() {
@@ -6316,13 +6699,13 @@
                 const nextDevice = availableVideoDevices[nextIdx];
                 if (nextDevice && nextDevice.deviceId) {
                     localStorage.setItem('preferredCameraDeviceId', nextDevice.deviceId);
-                    await openCameraScreen(nextDevice.deviceId, cameraMode);
+                    await openCameraScreen(nextDevice.deviceId, cameraMode, { skipAutoCountdown: true });
                     return;
                 }
             }
             localStorage.removeItem('preferredCameraDeviceId');
             currentFacingMode = (currentFacingMode === "user") ? "environment" : "user";
-            openCameraScreen("", cameraMode);
+            openCameraScreen("", cameraMode, { skipAutoCountdown: true });
         }
 
         let cameraCountdownTimer = null;
@@ -6384,6 +6767,7 @@
         }
 
         function handleCaptureButtonClick() {
+            if (isCapturingSnapshot) return;
             if (isCountingDown) {
                 clearCameraCountdown();
             } else {
@@ -6393,31 +6777,64 @@
 
         function stopCamera() {
             clearCameraCountdown();
-            if (videoStream) videoStream.getTracks().forEach(t => t.stop());
+            if (videoStream) {
+                videoStream.getTracks().forEach(t => t.stop());
+                videoStream = null;
+            }
+            activeVideoTrack = null;
         }
 
-        function processImageToCanvas(source, isVideo = false) {
+        function processImageToCanvas(source, isVideo = false, options = {}) {
             const canvas = document.getElementById('camera-canvas');
-            const MAX_WIDTH = 800; 
+            const preset = getCameraQualityPreset();
+            const maxEdge = preset.maxEdge || 1920;
+            const jpegQuality = preset.jpegQuality || 0.92;
             
-            let sourceWidth = isVideo ? source.videoWidth : source.width;
-            let sourceHeight = isVideo ? source.videoHeight : source.height;
+            const sourceWidth = isVideo ? source.videoWidth : (source.naturalWidth || source.width);
+            const sourceHeight = isVideo ? source.videoHeight : (source.naturalHeight || source.height);
             
-            let scale = MAX_WIDTH / sourceWidth;
-            if (scale > 1) scale = 1;
+            if (!sourceWidth || !sourceHeight) return "";
+
+            // 가로·세로 중 더 긴 변 기준으로 리사이징하여 가로 사진(후면) 화질 저하 방지!
+            const longEdge = Math.max(sourceWidth, sourceHeight);
+            const scale = longEdge > maxEdge ? (maxEdge / longEdge) : 1;
             
-            canvas.width = sourceWidth * scale;
-            canvas.height = sourceHeight * scale;
+            const targetW = Math.round(sourceWidth * scale);
+            const targetH = Math.round(sourceHeight * scale);
+            canvas.width = targetW;
+            canvas.height = targetH;
             
             const ctx = canvas.getContext('2d');
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
             
-            if (isVideo && isCameraMirrored) {
+            const applyMirror = (typeof options.mirror === 'boolean')
+                ? options.mirror
+                : (isVideo && isCameraMirrored);
+
+            if (applyMirror) {
                 ctx.translate(canvas.width, 0); 
                 ctx.scale(-1, 1);
             }
             
             ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
-            return canvas.toDataURL('image/jpeg', 0.85);
+            const dataUrl = canvas.toDataURL('image/jpeg', jpegQuality);
+            lastCapturedPhotoMeta = {
+                width: targetW,
+                height: targetH,
+                sourceW: sourceWidth,
+                sourceH: sourceHeight,
+                bytes: estimateBase64Bytes(dataUrl),
+                presetLabel: preset.label,
+                captureMethod: options.captureMethod || (isVideo ? "비디오 프레임" : "이미지 파일")
+            };
+            return dataUrl;
+        }
+
+        function formatCapturedMetaText(meta) {
+            if (!meta || !meta.width || !meta.height) return "";
+            const sizeTxt = formatByteSize(meta.bytes);
+            return `📐 ${meta.width}×${meta.height} · ${sizeTxt} · ${meta.captureMethod}`;
         }
 
         function showPreviewWithInfo() {
@@ -6427,29 +6844,131 @@
             const robName = isPersonalAct ? getPendingPersonalActivityName() : (isCreative ? getPendingCreativeRobotName() : (curriculumData[selectedLevelIdx]?.robots[selectedRobotIdx] || ""));
             document.getElementById('preview-robot-info').innerText = `${isPersonalAct ? '' : '🤖 '}${lvlName} - ${robName}`;
             document.getElementById('preview-image').src = currentPhotoBase64;
+            const qPill = document.getElementById('preview-quality-info');
+            if (qPill) {
+                const txt = formatCapturedMetaText(lastCapturedPhotoMeta);
+                if (txt) {
+                    qPill.innerText = txt;
+                    qPill.style.display = 'inline-block';
+                } else {
+                    qPill.style.display = 'none';
+                }
+            }
             showScreen('screen-preview');
         }
 
-        function takeSnapshot() {
-            const video = document.getElementById('camera-stream');
-            currentPhotoBase64 = processImageToCanvas(video, true);
-            stopCamera();
-            if (cameraMode === "activity") {
-                showScreen('screen-activity');
-                openActivityTagModalForNewPhoto(currentPhotoBase64);
-            } else {
-                showPreviewWithInfo();
+        function loadBlobToImage(blob) {
+            return new Promise((resolve, reject) => {
+                const objUrl = URL.createObjectURL(blob);
+                const img = new Image();
+                img.onload = () => {
+                    URL.revokeObjectURL(objUrl);
+                    resolve(img);
+                };
+                img.onerror = (err) => {
+                    URL.revokeObjectURL(objUrl);
+                    reject(err);
+                };
+                img.src = objUrl;
+            });
+        }
+
+        async function captureHighResViaImageCapture(track) {
+            if (!track || typeof ImageCapture === 'undefined') return null;
+            try {
+                const ic = new ImageCapture(track);
+                let photoSettings = {};
+                if (typeof ic.getPhotoCapabilities === 'function') {
+                    const caps = await ic.getPhotoCapabilities();
+                    const targetMax = getCameraQualityPreset().maxEdge || 1920;
+                    if (caps.imageWidth && caps.imageWidth.max) {
+                        photoSettings.imageWidth = Math.min(caps.imageWidth.max, Math.max(targetMax, 2560));
+                    }
+                    if (caps.imageHeight && caps.imageHeight.max) {
+                        photoSettings.imageHeight = Math.min(caps.imageHeight.max, Math.max(targetMax, 2560));
+                    }
+                    if (Array.isArray(caps.redEyeReduction) && caps.redEyeReduction.includes('controllable')) {
+                        photoSettings.redEyeReduction = false;
+                    }
+                }
+                const blob = await ic.takePhoto(photoSettings);
+                const img = await loadBlobToImage(blob);
+                return processImageToCanvas(img, false, {
+                    mirror: isCameraMirrored,
+                    captureMethod: "센서 고화질"
+                });
+            } catch (err) {
+                console.warn("ImageCapture takePhoto fallback to video frame:", err);
+                return null;
+            }
+        }
+
+        async function takeSnapshot() {
+            if (isCapturingSnapshot) return;
+            clearCameraCountdown();
+            isCapturingSnapshot = true;
+
+            const instantBtn = document.getElementById('btn-camera-instant');
+            const prevInstantHtml = instantBtn ? instantBtn.innerHTML : "";
+            if (instantBtn) {
+                instantBtn.disabled = true;
+                instantBtn.innerText = "✨ 고화질 처리 중...";
+            }
+
+            try {
+                const video = document.getElementById('camera-stream');
+                const preset = getCameraQualityPreset();
+                const streamLongEdge = Math.max(video.videoWidth || 0, video.videoHeight || 0);
+
+                // 후면 카메라 또는 비디오 스트림 해상도가 목표 화질보다 낮을 때 센서 고화질 캡처(ImageCapture API) 우선 시도!
+                const trySensorShot = Boolean(
+                    shouldUseImageCapture() &&
+                    activeVideoTrack &&
+                    activeVideoTrack.readyState === 'live' &&
+                    typeof ImageCapture !== 'undefined' &&
+                    (isActiveCameraRear || streamLongEdge < preset.maxEdge)
+                );
+
+                let capturedDataUrl = "";
+                if (trySensorShot) {
+                    capturedDataUrl = await captureHighResViaImageCapture(activeVideoTrack) || "";
+                }
+                if (!capturedDataUrl) {
+                    capturedDataUrl = processImageToCanvas(video, true, {
+                        mirror: isCameraMirrored,
+                        captureMethod: isActiveCameraRear ? "후면 카메라 프레임" : "전면 카메라 프레임"
+                    });
+                }
+
+                currentPhotoBase64 = capturedDataUrl;
+                stopCamera();
+                if (cameraMode === "activity") {
+                    showScreen('screen-activity');
+                    openActivityTagModalForNewPhoto(currentPhotoBase64);
+                } else {
+                    showPreviewWithInfo();
+                }
+            } finally {
+                isCapturingSnapshot = false;
+                if (instantBtn) {
+                    instantBtn.disabled = false;
+                    instantBtn.innerHTML = prevInstantHtml || `<span class="icon">📸</span> 지금 바로 촬영!`;
+                }
             }
         }
 
         function handleFallbackPhoto(event) {
+            pausedForNativeCamera = false;
             const file = event.target.files[0];
             if (!file) return;
             const reader = new FileReader();
             reader.onload = e => {
                 const img = new Image();
                 img.onload = () => {
-                    currentPhotoBase64 = processImageToCanvas(img, false);
+                    currentPhotoBase64 = processImageToCanvas(img, false, {
+                        mirror: false,
+                        captureMethod: "기기 카메라 앱"
+                    });
                     if (cameraMode === "activity") {
                         showScreen('screen-activity');
                         openActivityTagModalForNewPhoto(currentPhotoBase64);
@@ -7642,6 +8161,12 @@
 
             document.getElementById('act-tag-modal-title').innerText = `📷 [${schoolName}] 새 활동사진 저장 & 학생 지정`;
             document.getElementById('act-tag-preview-img').src = base64Img;
+            const aqPill = document.getElementById('act-tag-quality-info');
+            if (aqPill) {
+                const txt = formatCapturedMetaText(lastCapturedPhotoMeta);
+                aqPill.innerText = txt;
+                aqPill.style.display = txt ? 'inline-block' : 'none';
+            }
             document.getElementById('act-title-input').value = "";
             document.getElementById('act-names-input').value = "";
             document.getElementById('btn-save-activity-photo').innerText = "☁️ 저장 및 학부모 공유";
@@ -7667,6 +8192,8 @@
 
             document.getElementById('act-tag-modal-title').innerText = `✏️ [${photo.school}] 활동사진 공개 학생·제목 수정`;
             document.getElementById('act-tag-preview-img').src = photo.image;
+            const aqPill = document.getElementById('act-tag-quality-info');
+            if (aqPill) aqPill.style.display = 'none';
             document.getElementById('act-title-input').value = photo.title || "";
             document.getElementById('act-names-input').value = photo.targetStudentNames || "";
             document.getElementById('btn-save-activity-photo').innerText = "💾 수정 내용 저장";
