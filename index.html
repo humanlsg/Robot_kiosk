@@ -2295,6 +2295,442 @@
         }
         .btn-capture-instant:active { transform: scale(0.95); }
 
+
+        /* 📦 학교별 교구신청란 카드 (#screen-student 좌측 패널) */
+        .kit-req-panel {
+            background: #fffbeb;
+            border: 2px solid #f59e0b;
+            border-radius: 14px;
+            padding: 0.7rem 0.75rem;
+            margin-bottom: 0.85rem;
+            box-shadow: 0 3px 8px rgba(245, 158, 11, 0.12);
+        }
+        .kit-req-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            cursor: pointer;
+            flex-wrap: wrap;
+        }
+        .kit-req-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.96rem;
+            font-weight: 900;
+            color: #92400e;
+        }
+        .kit-req-count-pill {
+            font-size: 0.78rem;
+            font-weight: 900;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: #fee2e2;
+            color: #b91c1c;
+            border: 1px solid #fca5a5;
+        }
+        .kit-req-count-pill.all-done {
+            background: #dcfce7;
+            color: #15803d;
+            border-color: #86efac;
+        }
+        .kit-req-count-pill.empty {
+            background: #f1f5f9;
+            color: #64748b;
+            border-color: #cbd5e1;
+        }
+        .btn-kit-req-toggle {
+            background: #ffffff;
+            border: 1px solid #fcd34d;
+            color: #92400e;
+            font-size: 0.78rem;
+            font-weight: 800;
+            padding: 3px 8px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        .kit-req-body {
+            margin-top: 0.65rem;
+            padding-top: 0.6rem;
+            border-top: 1px dashed #fcd34d;
+        }
+        .kit-req-form-row {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+            margin-bottom: 0.5rem;
+        }
+        .kit-req-select,
+        .kit-req-input {
+            padding: 0.48rem 0.55rem;
+            font-size: 0.88rem;
+            font-weight: 800;
+            border: 1.5px solid #fcd34d;
+            border-radius: 8px;
+            background: #ffffff;
+            color: #0f172a;
+            outline: none;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+        .kit-req-select:focus,
+        .kit-req-input:focus {
+            border-color: #d97706;
+        }
+        .btn-kit-req-add {
+            padding: 0.48rem 0.8rem;
+            background: #d97706;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.86rem;
+            font-weight: 900;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .btn-kit-req-add:active { transform: scale(0.96); }
+        .kit-req-filter-row {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 0.5rem;
+            flex-wrap: wrap;
+        }
+        .btn-kit-filter {
+            padding: 3px 9px;
+            font-size: 0.78rem;
+            font-weight: 800;
+            border-radius: 999px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #475569;
+            cursor: pointer;
+        }
+        .btn-kit-filter.active {
+            background: #92400e;
+            border-color: #92400e;
+            color: #ffffff;
+        }
+        .kit-req-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            max-height: 220px;
+            overflow-y: auto;
+        }
+        .kit-req-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            background: #ffffff;
+            border: 1.5px solid #fda4af;
+            border-left: 5px solid #e11d48;
+            border-radius: 10px;
+            padding: 0.48rem 0.6rem;
+            transition: all 0.15s;
+        }
+        .kit-req-item.is-done {
+            background: #f0fdf4;
+            border-color: #86efac;
+            border-left-color: #16a34a;
+        }
+        .kit-req-item-info {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            flex-wrap: wrap;
+            min-width: 0;
+            flex: 1;
+        }
+        .kit-req-stage-tag {
+            background: #e0f2fe;
+            color: #0369a1;
+            font-size: 0.76rem;
+            font-weight: 900;
+            padding: 2px 7px;
+            border-radius: 6px;
+            white-space: nowrap;
+        }
+        .kit-req-stu-name {
+            font-size: 0.9rem;
+            font-weight: 900;
+            color: #0f172a;
+            word-break: keep-all;
+        }
+        .kit-req-check-wrap {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            padding: 3px 7px;
+            border-radius: 8px;
+            background: #fff1f2;
+            border: 1px solid #fecdd3;
+            white-space: nowrap;
+            transition: all 0.15s;
+        }
+        .kit-req-item.is-done .kit-req-check-wrap {
+            background: #dcfce7;
+            border-color: #86efac;
+        }
+        .kit-req-status-txt {
+            font-size: 0.76rem;
+            font-weight: 900;
+            color: #be123c;
+        }
+        .kit-req-item.is-done .kit-req-status-txt {
+            color: #15803d;
+        }
+        .kit-req-checkbox {
+            width: 20px;
+            height: 20px;
+            accent-color: #16a34a;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .btn-kit-req-del {
+            background: none;
+            border: none;
+            color: #94a3b8;
+            font-size: 0.95rem;
+            font-weight: 900;
+            cursor: pointer;
+            padding: 2px 4px;
+            line-height: 1;
+        }
+        .btn-kit-req-del:hover { color: #ef4444; }
+        .school-kit-pending-tag {
+            display: inline-block;
+            margin-top: 6px;
+            font-size: 0.9rem;
+            font-weight: 800;
+            background: #fff1f2;
+            color: #be123c;
+            border: 1.5px solid #fda4af;
+            padding: 3px 10px;
+            border-radius: 999px;
+        }
+
+        /* ⏱️ 학생별 로봇 완성 소요 기간 분석 카드 & 모달 & 전체 분석 화면 (#screen-pace) */
+        .pace-summary-card {
+            background: #f8fafc;
+            border: 2px solid #cbd5e1;
+            border-radius: 15px;
+            padding: 1rem 1.15rem;
+            margin-bottom: 1.2rem;
+        }
+        .pace-summary-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 0.75rem;
+        }
+        .pace-summary-title {
+            font-size: 1.08rem;
+            font-weight: 900;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-open-pace-detail {
+            padding: 0.42rem 0.85rem;
+            background: #0284c7;
+            color: #ffffff;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.86rem;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .btn-open-pace-detail:active { transform: scale(0.96); }
+        .pace-kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.6rem;
+            margin-bottom: 0.65rem;
+        }
+        @media (max-width: 600px) {
+            .pace-kpi-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        .pace-kpi-box {
+            background: #ffffff;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 0.65rem 0.75rem;
+            text-align: center;
+        }
+        .pace-kpi-label {
+            font-size: 0.78rem;
+            font-weight: 800;
+            color: #64748b;
+            margin-bottom: 3px;
+        }
+        .pace-kpi-value {
+            font-size: 1.12rem;
+            font-weight: 900;
+            color: #0f172a;
+        }
+        .pace-kpi-sub {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #0284c7;
+            margin-top: 2px;
+        }
+        .pace-recent-note {
+            font-size: 0.86rem;
+            font-weight: 700;
+            color: #334155;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 0.55rem 0.75rem;
+            line-height: 1.45;
+        }
+        .pace-badge {
+            display: inline-block;
+            font-size: 0.78rem;
+            font-weight: 900;
+            padding: 2px 8px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+        .pace-badge.fast { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
+        .pace-badge.normal { background: #dbeafe; color: #1d4ed8; border: 1px solid #93c5fd; }
+        .pace-badge.slow { background: #fef3c7; color: #b45309; border: 1px solid #fcd34d; }
+        .pace-badge.none { background: #f1f5f9; color: #64748b; border: 1px solid #cbd5e1; }
+
+        /* 학교 전체 속도 분석 화면 (#screen-pace) */
+        #screen-pace {
+            justify-content: flex-start;
+            padding-top: 22px;
+            background-color: #f8fafc;
+            overflow-y: auto;
+        }
+        .pace-screen-container {
+            width: 94%;
+            max-width: 1080px;
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 1.4rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            margin-bottom: 120px;
+        }
+        .pace-screen-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.7rem;
+            margin-bottom: 1rem;
+            padding-bottom: 0.8rem;
+            border-bottom: 3px solid #0284c7;
+        }
+        .pace-controls-bar {
+            display: flex;
+            gap: 0.55rem;
+            flex-wrap: wrap;
+            align-items: center;
+            background: #f0f9ff;
+            border: 1.5px solid #bae6fd;
+            padding: 0.8rem 1rem;
+            border-radius: 14px;
+            margin-bottom: 1rem;
+        }
+        .pace-school-summary-strip {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.7rem;
+            margin-bottom: 1rem;
+        }
+        @media (max-width: 720px) {
+            .pace-school-summary-strip { grid-template-columns: repeat(2, 1fr); }
+        }
+        .pace-table-row-click {
+            cursor: pointer;
+            transition: background-color 0.12s;
+        }
+        .pace-table-row-click:hover td {
+            background-color: #e0f2fe !important;
+        }
+
+        /* 학생별 상세 완성 속도 타임라인 모달 (#student-pace-modal) */
+        .pace-modal-box {
+            width: 95%;
+            max-width: 640px;
+            max-height: 90dvh;
+            overflow-y: auto;
+            background: #ffffff;
+            border-radius: 22px;
+            padding: 1.4rem;
+            text-align: left;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+            border: 4px solid #0284c7;
+        }
+        .pace-timeline-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 0.7rem;
+        }
+        .pace-timeline-item {
+            background: #f8fafc;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 0.7rem 0.85rem;
+        }
+        .pace-tl-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-bottom: 4px;
+        }
+        .pace-tl-robot {
+            font-size: 0.96rem;
+            font-weight: 900;
+            color: #0f172a;
+        }
+        .pace-tl-date {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #64748b;
+        }
+        .pace-tl-bar-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 4px;
+        }
+        .pace-tl-bar-track {
+            flex: 1;
+            height: 12px;
+            background: #e2e8f0;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+        .pace-tl-bar-fill {
+            height: 100%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #0ea5e9 0%, #0284c7 100%);
+        }
+        .pace-tl-bar-fill.slow {
+            background: linear-gradient(90deg, #f59e0b 0%, #ea580c 100%);
+        }
+        .pace-tl-bar-fill.fast {
+            background: linear-gradient(90deg, #22c55e 0%, #16a34a 100%);
+        }
+        .pace-tl-duration {
+            font-size: 0.84rem;
+            font-weight: 900;
+            color: #0369a1;
+            white-space: nowrap;
+        }
+
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
     </style>
 </head>
@@ -2602,6 +3038,7 @@
             <h1 style="margin-bottom:0;">소속 학교를 선택하세요</h1>
             <button class="btn-open-att-book" style="font-size:1.1rem; padding:0.65rem 1.1rem; background:#0f766e;" onclick="openSchoolCalendarScreen()">🗓️ 학교별 일정 달력</button>
             <button class="btn-open-att-book" style="font-size:1.1rem; padding:0.65rem 1.1rem; background:#7c3aed;" onclick="openActivityPhotoScreen()">📷 학교별 종합활동사진</button>
+            <button class="btn-open-att-book" style="font-size:1.1rem; padding:0.65rem 1.1rem; background:#0284c7;" onclick="openPaceAnalysisScreen()">📊 완성속도 분석</button>
         </div>
         <div class="school-grid" id="school-list"></div>
         <div class="bottom-nav">
@@ -2619,9 +3056,32 @@
                         <button class="btn-open-att-book" onclick="openAttendanceBookScreen()">📅 출석부 보기</button>
                         <button class="btn-open-att-book" style="background:#0f766e;" onclick="openSchoolCalendarScreen()">🗓️ 일정달력</button>
                         <button class="btn-open-att-book" style="background:#7c3aed;" onclick="openActivityPhotoScreen()">📷 종합활동사진</button>
+                        <button class="btn-open-att-book" style="background:#0284c7;" onclick="openPaceAnalysisScreen()">📊 속도분석</button>
+                        <button class="btn-open-att-book" style="background:#d97706;" onclick="focusSchoolKitRequestPanel()">📦 교구신청</button>
                     </div>
                     <div id="current-school-schedule-badge" style="font-size:0.88rem; font-weight:bold; color:#005BAC;"></div>
                     <div id="school-unapplied-fee-summary" style="font-size:0.82rem; font-weight:bold; color:#be123c; cursor:pointer;" onclick="alertUnappliedFeeStudents()"></div>
+                </div>
+
+                <!-- 📦 학교별 다음 수업 교구신청란 -->
+                <div class="kit-req-panel" id="school-kit-req-panel">
+                    <div class="kit-req-header" onclick="toggleSchoolKitReqBody()">
+                        <div class="kit-req-title-wrap">
+                            <span>📦 교구신청란</span>
+                            <span class="kit-req-count-pill empty" id="kit-req-pending-pill">신청 0건</span>
+                        </div>
+                        <button type="button" class="btn-kit-req-toggle" id="btn-kit-req-collapse">▲ 접기</button>
+                    </div>
+                    <div class="kit-req-body" id="kit-req-body">
+                        <div class="kit-req-form-row">
+                            <select id="kit-req-level-select" class="kit-req-select" style="width:94px;" title="신청 단계 선택"></select>
+                            <select id="kit-req-student-select" class="kit-req-select" style="flex:1; min-width:110px;" onchange="onKitReqStudentSelectChange()" title="학생 선택"></select>
+                            <input type="text" id="kit-req-custom-name" class="kit-req-input" style="display:none; flex:1; min-width:100px;" placeholder="학생 이름 직접 입력" onkeypress="if(event.key==='Enter') addSchoolKitRequest()">
+                            <button type="button" class="btn-kit-req-add" onclick="addSchoolKitRequest()">+ 추가</button>
+                        </div>
+                        <div class="kit-req-filter-row" id="kit-req-filter-row"></div>
+                        <div class="kit-req-list" id="school-kit-request-list"></div>
+                    </div>
                 </div>
 
                 <div class="search-box-wrap">
@@ -2749,6 +3209,37 @@
                                 <span style="color:#6d28d9;">📸 학생 수업 활동모습</span>
                                 <span style="color:#7c3aed;" id="text-personal-activity-progress">총 0장 저장</span>
                             </div>
+                        </div>
+                    </div>
+
+                    <!-- ⏱️ 학생별 로봇 완성 소요 기간 분석 요약 카드 -->
+                    <div class="pace-summary-card" id="student-pace-summary-card">
+                        <div class="pace-summary-header">
+                            <div class="pace-summary-title">
+                                <span>⏱️ 로봇 완성 속도 분석</span>
+                                <span class="pace-badge none" id="stu-pace-status-badge">데이터 수집 중</span>
+                            </div>
+                            <button type="button" class="btn-open-pace-detail" onclick="openCurrentStudentPaceModal()">📊 상세 타임라인 보기</button>
+                        </div>
+                        <div class="pace-kpi-grid">
+                            <div class="pace-kpi-box">
+                                <div class="pace-kpi-label">평균 완성 소요</div>
+                                <div class="pace-kpi-value" id="stu-pace-avg-val">-</div>
+                                <div class="pace-kpi-sub" id="stu-pace-avg-sub">2개 이상 완성 시 산출</div>
+                            </div>
+                            <div class="pace-kpi-box">
+                                <div class="pace-kpi-label">최단 ~ 최장</div>
+                                <div class="pace-kpi-value" id="stu-pace-minmax-val">-</div>
+                                <div class="pace-kpi-sub" id="stu-pace-interval-sub">분석 구간 0개</div>
+                            </div>
+                            <div class="pace-kpi-box">
+                                <div class="pace-kpi-label">최근 완성 후 경과</div>
+                                <div class="pace-kpi-value" id="stu-pace-since-val">-</div>
+                                <div class="pace-kpi-sub" id="stu-pace-last-robot-sub">완성 기록 없음</div>
+                            </div>
+                        </div>
+                        <div class="pace-recent-note" id="stu-pace-recent-note">
+                            💡 로봇 완성 사진을 2개 이상 찍으면 이전 로봇 완성 후 다음 로봇 완성까지 평균 며칠(몇 주)이 걸리는지 자동으로 분석됩니다.
                         </div>
                     </div>
 
@@ -3003,6 +3494,65 @@
         </div>
     </div>
 
+    <!-- 📊 학교별 학생 로봇 완성 속도 분석 화면 (#screen-pace) -->
+    <div id="screen-pace" class="screen">
+        <div class="pace-screen-container">
+            <div class="pace-screen-header">
+                <h2 id="pace-screen-title" style="font-size:1.5rem; color:#0f172a;">📊 학생별 로봇 완성 속도 분석</h2>
+                <button class="btn-backup-action green" style="padding:0.55rem 1rem; font-size:0.95rem;" onclick="exportPaceAnalysisCSV()">📥 속도 분석표 엑셀(.csv) 저장</button>
+            </div>
+            <div class="pace-controls-bar">
+                <select id="pace-school-select" class="admin-select" onchange="onPaceSchoolChange()"></select>
+                <select id="pace-session-select" class="admin-select" onchange="renderPaceAnalysisTable()">
+                    <option value="">⏰ 전체 부</option>
+                </select>
+                <select id="pace-sort-select" class="admin-select" onchange="renderPaceAnalysisTable()">
+                    <option value="avg_desc">정렬: 평균 소요 긴 순 (느린 순)</option>
+                    <option value="avg_asc">정렬: 평균 소요 짧은 순 (빠른 순)</option>
+                    <option value="since_desc">정렬: 최근 완성 경과일 긴 순</option>
+                    <option value="count_desc">정렬: 완성 로봇 많은 순</option>
+                    <option value="grade_asc">정렬: 학년·반·이름 순</option>
+                </select>
+                <label style="display:inline-flex; align-items:center; gap:6px; font-weight:800; font-size:0.9rem; color:#0369a1; cursor:pointer; background:#fff; padding:0.45rem 0.75rem; border-radius:10px; border:1.5px solid #7dd3fc;">
+                    <input type="checkbox" id="chk-pace-include-creative" style="width:18px; height:18px; cursor:pointer;" onchange="renderPaceAnalysisTable()">
+                    <span>✨ 창작 로봇 포함</span>
+                </label>
+            </div>
+            <div class="pace-school-summary-strip" id="pace-school-summary-strip"></div>
+            <div style="font-size:0.86rem; color:#475569; margin-bottom:0.75rem;">
+                💡 학생 이름을 클릭하면 <b>로봇 완성 후 다음 로봇 완성까지 걸린 구간별 상세 타임라인</b>을 확인할 수 있습니다. (출석부 기록이 있으면 수업 횟수도 함께 계산됩니다.)
+            </div>
+            <div class="att-table-wrapper" id="pace-table-wrapper"></div>
+        </div>
+        <div class="bottom-nav">
+            <div class="btn-nav" onclick="backFromPaceAnalysisScreen()">⬅️</div>
+            <div class="btn-nav" onclick="showScreen('screen-intro')">🏠</div>
+        </div>
+    </div>
+
+    <!-- 📈 개별 학생 로봇 완성 속도 상세 타임라인 모달 -->
+    <div id="student-pace-modal" class="kiosk-alarm-modal" onclick="if(event.target && event.target.id==='student-pace-modal') closeStudentPaceModal()">
+        <div class="pace-modal-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:0.7rem;">
+                <h3 id="pace-modal-title" style="font-size:1.25rem; font-weight:900; color:#0369a1;">📊 학생 로봇 완성 속도 상세 분석</h3>
+                <button style="background:none; border:none; font-size:1.45rem; cursor:pointer; font-weight:900; color:#64748b;" onclick="closeStudentPaceModal()">✖</button>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:0.85rem;">
+                <span id="pace-modal-subtitle" style="font-size:0.9rem; font-weight:800; color:#475569;"></span>
+                <label style="display:inline-flex; align-items:center; gap:6px; font-weight:800; font-size:0.86rem; color:#b45309; cursor:pointer; background:#fffbeb; padding:4px 10px; border-radius:999px; border:1px solid #fcd34d;">
+                    <input type="checkbox" id="chk-pace-modal-creative" style="width:16px; height:16px; cursor:pointer;" onchange="rerenderStudentPaceModal()">
+                    <span>✨ 창작 포함</span>
+                </label>
+            </div>
+            <div class="pace-kpi-grid" id="pace-modal-kpi-grid" style="grid-template-columns: repeat(4, 1fr);"></div>
+            <div style="font-size:0.9rem; font-weight:900; color:#1e293b; margin-top:0.85rem;">🕒 로봇 완성 구간별 소요 기간 타임라인</div>
+            <div class="pace-timeline-list" id="pace-modal-timeline"></div>
+            <div style="margin-top:1.1rem;">
+                <button class="btn-alarm-confirm" style="background:#0284c7; color:#fff;" onclick="closeStudentPaceModal()">닫기</button>
+            </div>
+        </div>
+    </div>
+
     <!-- 🔍 저장된 종합활동사진 크게 보기 / 학생 선택·수정 / 삭제 모달 -->
     <div id="activity-detail-modal" class="photo-modal">
         <button class="btn-close-modal" onclick="closeActivityDetailModal()">✖</button>
@@ -3251,6 +3801,9 @@
                 if (Array.isArray(data.students)) {
                     localStorage.setItem('robotStudents', JSON.stringify(data.students));
                 }
+                if (Array.isArray(data.kitRequests)) {
+                    localStorage.setItem('robotKitRequests', JSON.stringify(data.kitRequests));
+                }
                 if (data.customIntroLogo) {
                     localStorage.setItem('customIntroLogo', data.customIntroLogo);
                     renderIntroLogo();
@@ -3274,6 +3827,9 @@
                 renderAdminCurriculum();
                 initAdminProgSection();
                 updateAdminDBStatus();
+                if (currentSelectedSchool && document.getElementById('screen-student')?.classList.contains('active')) {
+                    renderSchoolKitRequestPanel();
+                }
 
                 hideSyncToast();
                 if (showAlert) {
@@ -3346,6 +3902,7 @@
                     siteAccessPassword: getSiteAccessPassword(),
                     curriculum: JSON.parse(localStorage.getItem('robotCurriculum') || '[]'),
                     students: JSON.parse(localStorage.getItem('robotStudents') || '[]'),
+                    kitRequests: JSON.parse(localStorage.getItem('robotKitRequests') || '[]'),
                     customIntroLogo: localStorage.getItem('customIntroLogo') || null
                 };
 
@@ -3821,6 +4378,7 @@
                     robotSchools: JSON.parse(localStorage.getItem('robotSchools') || '[]'),
                     robotCurriculum: JSON.parse(localStorage.getItem('robotCurriculum') || '[]'),
                     robotStudents: JSON.parse(localStorage.getItem('robotStudents') || '[]'),
+                    robotKitRequests: JSON.parse(localStorage.getItem('robotKitRequests') || '[]'),
                     customIntroLogo: localStorage.getItem('customIntroLogo') || null,
                     photos: allPhotos,
                     activityPhotos: allActivityPhotos
@@ -3959,6 +4517,7 @@
                     if (Array.isArray(data.robotSchools)) localStorage.setItem('robotSchools', JSON.stringify(data.robotSchools));
                     if (Array.isArray(data.robotCurriculum)) localStorage.setItem('robotCurriculum', JSON.stringify(data.robotCurriculum));
                     if (Array.isArray(data.robotStudents)) localStorage.setItem('robotStudents', JSON.stringify(data.robotStudents));
+                    if (Array.isArray(data.robotKitRequests)) localStorage.setItem('robotKitRequests', JSON.stringify(data.robotKitRequests));
                     if (data.customIntroLogo) localStorage.setItem('customIntroLogo', data.customIntroLogo);
 
                     if (db && Array.isArray(data.photos)) {
@@ -5447,7 +6006,9 @@
             activeSchools.forEach(school => {
                 const schedTxt = formatSchoolScheduleText(school);
                 const subHtml = schedTxt ? `<div style="font-size:1.05rem; color:#005BAC; margin-top:8px; font-weight:bold;">📅 ${schedTxt}</div>` : '';
-                schoolListContainer.innerHTML += `<button class="btn-school" onclick="loadStudentScreen('${school}')">${school}${subHtml}</button>`;
+                const pendingKitCnt = getKitRequestsBySchool(school).filter(r => !r.applied).length;
+                const kitBadgeHtml = pendingKitCnt > 0 ? `<div><span class="school-kit-pending-tag">📦 교구비 신청 미완료 ${pendingKitCnt}건</span></div>` : '';
+                schoolListContainer.innerHTML += `<button class="btn-school" onclick="loadStudentScreen('${school}')">${school}${subHtml}${kitBadgeHtml}</button>`;
             });
             showScreen('screen-school');
         }
@@ -5556,6 +6117,7 @@
             updateSchoolUnappliedFeeSummary();
             renderStudentSessionFilterBar();
             renderStudentList();
+            initSchoolKitRequestPanel();
             
             const stuLayout = document.querySelector('#screen-student .student-layout');
             if (stuLayout) stuLayout.classList.remove('has-selected-student');
@@ -6031,6 +6593,7 @@
             renderStudentRobots();
             updateProgressBars();
             updateActionButtonsText();
+            renderCurrentStudentPaceSummaryCard();
         }
 
         function renderStudentLevels() {
@@ -8443,6 +9006,928 @@
             } catch (err) {
                 alert("활동사진 삭제 중 오류가 발생했습니다.");
             }
+        }
+
+
+        // ==========================================
+        // 📦 학교별 다음 수업 교구신청란 (교구비 신청 미완료 -> 체크박스 클릭 시 신청 완료)
+        // ==========================================
+        let kitReqFilterMode = "ALL"; // "ALL" | "PENDING" | "DONE"
+        let isKitReqBodyCollapsed = false;
+
+        function getKitRequestsList() {
+            try {
+                const raw = JSON.parse(localStorage.getItem('robotKitRequests') || '[]');
+                return Array.isArray(raw) ? raw : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveKitRequestsList(list) {
+            localStorage.setItem('robotKitRequests', JSON.stringify(list));
+            markDataChanged();
+        }
+
+        function getKitRequestsBySchool(schoolName) {
+            const targetNorm = normalizeSchoolName(schoolName);
+            if (!targetNorm) return [];
+            return getKitRequestsList()
+                .filter(req => {
+                    const rNorm = normalizeSchoolName(req.school);
+                    return (req.school === schoolName) || (rNorm && (rNorm === targetNorm || rNorm.includes(targetNorm) || targetNorm.includes(rNorm)));
+                })
+                .sort((a, b) => {
+                    // 미완료 항목을 상단에, 같은 상태 내에서는 최신 등록순 정렬
+                    if (Boolean(a.applied) !== Boolean(b.applied)) {
+                        return a.applied ? 1 : -1;
+                    }
+                    return (Number(b.id) || 0) - (Number(a.id) || 0);
+                });
+        }
+
+        function initSchoolKitRequestPanel() {
+            kitReqFilterMode = "ALL";
+            isKitReqBodyCollapsed = false;
+
+            const lvlSel = document.getElementById('kit-req-level-select');
+            if (lvlSel) {
+                lvlSel.innerHTML = '';
+                curriculumData.forEach(lvl => {
+                    const cleanName = stripOlloPrefix(lvl.levelName);
+                    const opt = document.createElement('option');
+                    opt.value = cleanName;
+                    opt.textContent = cleanName;
+                    lvlSel.appendChild(opt);
+                });
+                if (curriculumData.length === 0) {
+                    const opt = document.createElement('option');
+                    opt.value = "1단계";
+                    opt.textContent = "1단계";
+                    lvlSel.appendChild(opt);
+                }
+            }
+
+            const stuSel = document.getElementById('kit-req-student-select');
+            const customInp = document.getElementById('kit-req-custom-name');
+            if (stuSel) {
+                stuSel.innerHTML = `<option value="">👦 학생 선택</option>`;
+                mockStudents.forEach(stu => {
+                    const opt = document.createElement('option');
+                    opt.value = getStudentUniqueKey(stu);
+                    opt.dataset.name = stu.name;
+                    opt.dataset.display = stu.displayName;
+                    opt.textContent = stu.displayName + (stu.session ? ` (${stu.session})` : '');
+                    stuSel.appendChild(opt);
+                });
+                const directOpt = document.createElement('option');
+                directOpt.value = "__CUSTOM__";
+                directOpt.textContent = "✏️ 학생 이름 직접 입력...";
+                stuSel.appendChild(directOpt);
+            }
+            if (customInp) {
+                customInp.value = "";
+                customInp.style.display = "none";
+            }
+
+            applyKitReqCollapseUI();
+            renderSchoolKitRequestPanel();
+        }
+
+        function onKitReqStudentSelectChange() {
+            const stuSel = document.getElementById('kit-req-student-select');
+            const customInp = document.getElementById('kit-req-custom-name');
+            if (!stuSel || !customInp) return;
+
+            if (stuSel.value === "__CUSTOM__") {
+                customInp.style.display = "block";
+                customInp.focus();
+            } else {
+                customInp.style.display = "none";
+                customInp.value = "";
+                // 선택한 학생의 현재 단계보다 다음 단계(또는 현재 단계)를 자동 추천해 주면 편리함
+                if (stuSel.value) {
+                    const stu = mockStudents.find(s => getStudentUniqueKey(s) === stuSel.value);
+                    const lvlSel = document.getElementById('kit-req-level-select');
+                    if (stu && lvlSel && typeof stu.savedLevelIdx === 'number' && stu.savedLevelIdx >= 0 && stu.savedLevelIdx < curriculumData.length) {
+                        const nextIdx = Math.min(stu.savedLevelIdx + 1, curriculumData.length - 1);
+                        const recName = stripOlloPrefix(curriculumData[nextIdx].levelName);
+                        if ([...lvlSel.options].some(o => o.value === recName)) {
+                            lvlSel.value = recName;
+                        }
+                    }
+                }
+            }
+        }
+
+        function applyKitReqCollapseUI() {
+            const body = document.getElementById('kit-req-body');
+            const btn = document.getElementById('btn-kit-req-collapse');
+            if (body) body.style.display = isKitReqBodyCollapsed ? 'none' : 'block';
+            if (btn) btn.innerText = isKitReqBodyCollapsed ? '▼ 펼치기' : '▲ 접기';
+        }
+
+        function toggleSchoolKitReqBody() {
+            isKitReqBodyCollapsed = !isKitReqBodyCollapsed;
+            applyKitReqCollapseUI();
+        }
+
+        function focusSchoolKitRequestPanel() {
+            isKitReqBodyCollapsed = false;
+            applyKitReqCollapseUI();
+            const panel = document.getElementById('school-kit-req-panel');
+            if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            const stuSel = document.getElementById('kit-req-student-select');
+            if (stuSel) {
+                if (currentStudentInfo) {
+                    const curKey = getStudentUniqueKey(currentStudentInfo);
+                    if ([...stuSel.options].some(o => o.value === curKey)) {
+                        stuSel.value = curKey;
+                        onKitReqStudentSelectChange();
+                    }
+                }
+                stuSel.focus();
+            }
+        }
+
+        function setKitReqFilterMode(mode) {
+            kitReqFilterMode = mode;
+            renderSchoolKitRequestPanel();
+        }
+
+        function addSchoolKitRequest() {
+            if (!currentSelectedSchool) return;
+            const lvlSel = document.getElementById('kit-req-level-select');
+            const stuSel = document.getElementById('kit-req-student-select');
+            const customInp = document.getElementById('kit-req-custom-name');
+
+            const levelName = (lvlSel ? lvlSel.value : "").trim() || "1단계";
+            let studentKey = "";
+            let studentName = "";
+            let studentDisplay = "";
+
+            if (stuSel && stuSel.value === "__CUSTOM__") {
+                studentName = (customInp ? customInp.value : "").trim();
+                studentDisplay = studentName;
+            } else if (stuSel && stuSel.value) {
+                studentKey = stuSel.value;
+                const selOpt = stuSel.options[stuSel.selectedIndex];
+                studentName = selOpt?.dataset?.name || selOpt?.textContent || "";
+                studentDisplay = selOpt?.dataset?.display || studentName;
+            }
+
+            if (!studentName) {
+                alert("교구를 신청할 학생을 선택하거나 이름을 입력해주세요!");
+                if (stuSel && stuSel.value === "__CUSTOM__" && customInp) customInp.focus();
+                else if (stuSel) stuSel.focus();
+                return;
+            }
+
+            const allReqs = getKitRequestsList();
+            const schoolNorm = normalizeSchoolName(currentSelectedSchool);
+            const dupPending = allReqs.find(r =>
+                normalizeSchoolName(r.school) === schoolNorm &&
+                r.levelName === levelName &&
+                !r.applied &&
+                ((studentKey && r.studentKey === studentKey) || (!studentKey && r.studentName === studentName))
+            );
+            if (dupPending) {
+                alert(`이미 [${studentDisplay}] 학생의 [${levelName}] 교구 신청이 '교구비 신청 미완료' 상태로 등록되어 있습니다.`);
+                return;
+            }
+
+            const newReq = {
+                id: Date.now(),
+                school: currentSelectedSchool,
+                levelName: levelName,
+                studentName: studentName,
+                studentKey: studentKey,
+                studentDisplay: studentDisplay,
+                applied: false,
+                createdAt: getTodayDateString(),
+                appliedAt: ""
+            };
+
+            allReqs.push(newReq);
+            saveKitRequestsList(allReqs);
+
+            if (stuSel) stuSel.value = "";
+            if (customInp) {
+                customInp.value = "";
+                customInp.style.display = "none";
+            }
+            kitReqFilterMode = "ALL";
+            renderSchoolKitRequestPanel();
+        }
+
+        function toggleSchoolKitRequestStatus(reqId, isChecked) {
+            const allReqs = getKitRequestsList();
+            const idx = allReqs.findIndex(r => Number(r.id) === Number(reqId));
+            if (idx === -1) return;
+
+            allReqs[idx].applied = Boolean(isChecked);
+            allReqs[idx].appliedAt = isChecked ? getTodayDateString() : "";
+            saveKitRequestsList(allReqs);
+            renderSchoolKitRequestPanel();
+        }
+
+        function deleteSchoolKitRequest(reqId) {
+            const allReqs = getKitRequestsList();
+            const target = allReqs.find(r => Number(r.id) === Number(reqId));
+            if (!target) return;
+            if (!confirm(`[${target.levelName}] ${target.studentDisplay || target.studentName} 학생의 교구 신청 내역을 목록에서 삭제하시겠습니까?`)) return;
+
+            const filtered = allReqs.filter(r => Number(r.id) !== Number(reqId));
+            saveKitRequestsList(filtered);
+            renderSchoolKitRequestPanel();
+        }
+
+        function renderSchoolKitRequestPanel() {
+            const listEl = document.getElementById('school-kit-request-list');
+            const pillEl = document.getElementById('kit-req-pending-pill');
+            const filterEl = document.getElementById('kit-req-filter-row');
+            if (!listEl || !currentSelectedSchool) return;
+
+            const schoolReqs = getKitRequestsBySchool(currentSelectedSchool);
+            const pendingCnt = schoolReqs.filter(r => !r.applied).length;
+            const doneCnt = schoolReqs.length - pendingCnt;
+
+            if (pillEl) {
+                pillEl.classList.remove('all-done', 'empty');
+                if (schoolReqs.length === 0) {
+                    pillEl.classList.add('empty');
+                    pillEl.innerText = "신청 0건";
+                } else if (pendingCnt > 0) {
+                    pillEl.innerText = `미완료 ${pendingCnt}건`;
+                } else {
+                    pillEl.classList.add('all-done');
+                    pillEl.innerText = `전체 신청완료 (${doneCnt}건)`;
+                }
+            }
+
+            if (filterEl) {
+                if (schoolReqs.length === 0) {
+                    filterEl.innerHTML = '';
+                } else {
+                    filterEl.innerHTML = `
+                        <button type="button" class="btn-kit-filter ${kitReqFilterMode === 'ALL' ? 'active' : ''}" onclick="setKitReqFilterMode('ALL')">전체 (${schoolReqs.length})</button>
+                        <button type="button" class="btn-kit-filter ${kitReqFilterMode === 'PENDING' ? 'active' : ''}" onclick="setKitReqFilterMode('PENDING')">미완료 (${pendingCnt})</button>
+                        <button type="button" class="btn-kit-filter ${kitReqFilterMode === 'DONE' ? 'active' : ''}" onclick="setKitReqFilterMode('DONE')">신청완료 (${doneCnt})</button>
+                    `;
+                }
+            }
+
+            let visible = schoolReqs;
+            if (kitReqFilterMode === "PENDING") visible = schoolReqs.filter(r => !r.applied);
+            else if (kitReqFilterMode === "DONE") visible = schoolReqs.filter(r => r.applied);
+
+            if (visible.length === 0) {
+                const emptyMsg = schoolReqs.length === 0
+                    ? "다음 수업에 교구 지급이 필요한 학생과 단계를 위에서 추가해보세요."
+                    : (kitReqFilterMode === "PENDING" ? "✅ 모든 교구비 신청이 완료되었습니다!" : "아직 신청 완료된 항목이 없습니다.");
+                listEl.innerHTML = `<div style="text-align:center; font-size:0.82rem; color:#78350f; padding:0.45rem 0.3rem;">${emptyMsg}</div>`;
+                return;
+            }
+
+            listEl.innerHTML = '';
+            visible.forEach(req => {
+                const row = document.createElement('div');
+                row.className = 'kit-req-item' + (req.applied ? ' is-done' : '');
+
+                const statusLabel = req.applied
+                    ? `교구비 신청 완료${req.appliedAt ? ' (' + req.appliedAt.slice(5) + ')' : ''}`
+                    : '교구비 신청 미완료';
+
+                row.innerHTML = `
+                    <div class="kit-req-item-info">
+                        <span class="kit-req-stage-tag">${req.levelName}</span>
+                        <span class="kit-req-stu-name">${req.studentDisplay || req.studentName}</span>
+                    </div>
+                    <label class="kit-req-check-wrap" title="체크하면 교구비 신청 완료로 바뀝니다">
+                        <span class="kit-req-status-txt">${statusLabel}</span>
+                        <input type="checkbox" class="kit-req-checkbox" ${req.applied ? 'checked' : ''} onchange="toggleSchoolKitRequestStatus(${req.id}, this.checked)">
+                    </label>
+                    <button type="button" class="btn-kit-req-del" title="목록에서 삭제" onclick="deleteSchoolKitRequest(${req.id})">✕</button>
+                `;
+                listEl.appendChild(row);
+            });
+        }
+
+        // ==========================================
+        // ⏱️ 학생별 로봇 완성 소요 기간(다음 로봇 완성까지 걸리는 기간) 분석 엔진
+        // ==========================================
+        let paceReturnScreen = "screen-student";
+        let paceModalTargetStudent = null;
+        let paceModalTargetPhotos = [];
+
+        function parsePhotoCompletionDate(photo) {
+            // 1) photo.id가 Date.now() 타임스탬프(13자리)인 경우 가장 정확한 로컬 날짜/시각 추출
+            const numId = Number(photo && photo.id);
+            if (!isNaN(numId) && numId > 1000000000000 && numId < 9999999999999) {
+                const dt = new Date(numId);
+                if (!isNaN(dt.getTime())) {
+                    const y = dt.getFullYear();
+                    const m = dt.getMonth() + 1;
+                    const d = dt.getDate();
+                    const mid = new Date(y, m - 1, d).getTime();
+                    const iso = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+                    return { ts: numId, dayMs: mid, isoDate: iso };
+                }
+            }
+
+            // 2) 폴백: photo.date 문자열 파싱 ("2026. 12. 23." / "2026-12-23" / "12/23/2026")
+            const raw = String((photo && photo.date) || "").trim();
+            if (raw) {
+                const nums = raw.match(/\d+/g);
+                if (nums && nums.length >= 3) {
+                    let y, m, d;
+                    if (Number(nums[0]) >= 1900) {
+                        y = Number(nums[0]); m = Number(nums[1]); d = Number(nums[2]);
+                    } else {
+                        m = Number(nums[0]); d = Number(nums[1]); y = Number(nums[2]);
+                    }
+                    if (y >= 2000 && m >= 1 && m <= 12 && d >= 1 && d <= 31) {
+                        const mid = new Date(y, m - 1, d).getTime();
+                        const iso = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+                        return { ts: mid + (Number(photo.id) || 0), dayMs: mid, isoDate: iso };
+                    }
+                }
+            }
+            return null;
+        }
+
+        function countClassSessionsBetween(studentObj, prevIso, currIso) {
+            if (!studentObj || !studentObj.attendanceLogs || typeof studentObj.attendanceLogs !== 'object') return 0;
+            let cnt = 0;
+            Object.keys(studentObj.attendanceLogs).forEach(dStr => {
+                const st = studentObj.attendanceLogs[dStr];
+                if ((st === '출석' || st === '보강') && dStr > prevIso && dStr <= currIso) {
+                    cnt++;
+                }
+            });
+            return cnt;
+        }
+
+        function formatDaysWithWeeks(daysVal) {
+            if (daysVal === null || daysVal === undefined || isNaN(daysVal)) return "-";
+            const rounded = Math.round(daysVal * 10) / 10;
+            if (rounded === 0) return "당일 (0일)";
+            const wks = (rounded / 7).toFixed(1);
+            return `${rounded}일 (약 ${wks}주)`;
+        }
+
+        function analyzeStudentRobotPace(studentObj, studentPhotos, includeCreative = false) {
+            const validItems = [];
+            const seenCurriculumRobots = new Map();
+
+            (studentPhotos || []).forEach(p => {
+                if (isPersonalActivityPhoto(p)) return;
+                const isCre = isCreativePhoto(p);
+                if (isCre && !includeCreative) return;
+
+                const dtInfo = parsePhotoCompletionDate(p);
+                if (!dtInfo) return;
+
+                const lvlClean = isCre ? "창작" : stripOlloPrefix(p.levelName || (p.level ? `${p.level}단계` : ""));
+                const robClean = String(p.robotName || (p.robotCount ? `${p.robotCount}번 로봇` : "로봇")).trim();
+                const entry = {
+                    id: p.id,
+                    isCreative: isCre,
+                    levelName: lvlClean,
+                    robotName: robClean,
+                    label: `[${lvlClean}] ${robClean}`,
+                    ts: dtInfo.ts,
+                    dayMs: dtInfo.dayMs,
+                    isoDate: dtInfo.isoDate
+                };
+
+                if (isCre) {
+                    validItems.push(entry);
+                } else {
+                    // 같은 교구 로봇을 여러 번 다시 촬영한 경우 최초 완성 시점 기준으로 중복 제거
+                    const rKey = `${lvlClean}__${robClean}`;
+                    const prev = seenCurriculumRobots.get(rKey);
+                    if (!prev || entry.ts < prev.ts) {
+                        seenCurriculumRobots.set(rKey, entry);
+                    }
+                }
+            });
+
+            seenCurriculumRobots.forEach(v => validItems.push(v));
+            validItems.sort((a, b) => a.ts - b.ts);
+
+            const intervals = [];
+            for (let i = 1; i < validItems.length; i++) {
+                const prev = validItems[i - 1];
+                const curr = validItems[i];
+                const diffDays = Math.max(0, Math.round((curr.dayMs - prev.dayMs) / 86400000));
+                const classSessions = countClassSessionsBetween(studentObj, prev.isoDate, curr.isoDate);
+                intervals.push({
+                    from: prev,
+                    to: curr,
+                    diffDays: diffDays,
+                    classSessions: classSessions
+                });
+            }
+
+            const now = new Date();
+            const todayMid = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+            const lastItem = validItems.length > 0 ? validItems[validItems.length - 1] : null;
+            const daysSinceLast = lastItem ? Math.max(0, Math.round((todayMid - lastItem.dayMs) / 86400000)) : null;
+
+            let avgDays = null;
+            let minDays = null;
+            let maxDays = null;
+            let avgSessions = null;
+
+            if (intervals.length > 0) {
+                const dayArr = intervals.map(iv => iv.diffDays);
+                avgDays = dayArr.reduce((a, b) => a + b, 0) / dayArr.length;
+                minDays = Math.min(...dayArr);
+                maxDays = Math.max(...dayArr);
+
+                const sessVals = intervals.map(iv => iv.classSessions).filter(v => v > 0);
+                if (sessVals.length > 0) {
+                    avgSessions = sessVals.reduce((a, b) => a + b, 0) / sessVals.length;
+                }
+            }
+
+            let statusCode = "none";
+            let statusText = "데이터 부족";
+            if (avgDays !== null) {
+                if (avgDays <= 8.5) {
+                    statusCode = "fast";
+                    statusText = "🚀 빠른 완성 (1주 내외)";
+                } else if (avgDays <= 16) {
+                    statusCode = "normal";
+                    statusText = "✅ 안정적 (1~2주)";
+                } else {
+                    statusCode = "slow";
+                    statusText = "🐢 여유/집중지도 (2주+)";
+                }
+            }
+
+            return {
+                completions: validItems,
+                intervals: intervals,
+                totalCompletions: validItems.length,
+                intervalCount: intervals.length,
+                avgDays: avgDays,
+                minDays: minDays,
+                maxDays: maxDays,
+                avgSessions: avgSessions,
+                lastItem: lastItem,
+                daysSinceLast: daysSinceLast,
+                statusCode: statusCode,
+                statusText: statusText
+            };
+        }
+
+        function renderCurrentStudentPaceSummaryCard() {
+            if (!currentStudentInfo) return;
+            const stats = analyzeStudentRobotPace(currentStudentInfo, currentStudentPhotos, false);
+
+            const badge = document.getElementById('stu-pace-status-badge');
+            const avgVal = document.getElementById('stu-pace-avg-val');
+            const avgSub = document.getElementById('stu-pace-avg-sub');
+            const mmVal = document.getElementById('stu-pace-minmax-val');
+            const ivSub = document.getElementById('stu-pace-interval-sub');
+            const sinceVal = document.getElementById('stu-pace-since-val');
+            const lastSub = document.getElementById('stu-pace-last-robot-sub');
+            const noteEl = document.getElementById('stu-pace-recent-note');
+
+            if (badge) {
+                badge.className = `pace-badge ${stats.statusCode}`;
+                badge.innerText = stats.statusText;
+            }
+
+            if (stats.avgDays !== null) {
+                const avgRound = Math.round(stats.avgDays * 10) / 10;
+                const avgWks = (avgRound / 7).toFixed(1);
+                if (avgVal) avgVal.innerText = `${avgRound}일`;
+                if (avgSub) {
+                    avgSub.innerText = stats.avgSessions !== null
+                        ? `약 ${avgWks}주 · 평균 ${stats.avgSessions.toFixed(1)}회 수업`
+                        : `약 ${avgWks}주 / 로봇 1개`;
+                }
+                if (mmVal) mmVal.innerText = `${stats.minDays}일 ~ ${stats.maxDays}일`;
+                if (ivSub) ivSub.innerText = `총 ${stats.intervalCount}개 완성 구간 분석`;
+            } else {
+                if (avgVal) avgVal.innerText = "-";
+                if (avgSub) avgSub.innerText = `사진인증 ${stats.totalCompletions}개 (2개 이상 시 산출)`;
+                if (mmVal) mmVal.innerText = "-";
+                if (ivSub) ivSub.innerText = "분석 구간 0개";
+            }
+
+            if (stats.lastItem) {
+                if (sinceVal) sinceVal.innerText = stats.daysSinceLast === 0 ? "오늘 완성!" : `${stats.daysSinceLast}일 경과`;
+                if (lastSub) lastSub.innerText = `${stats.lastItem.label} (${stats.lastItem.isoDate})`;
+            } else {
+                if (sinceVal) sinceVal.innerText = "-";
+                if (lastSub) lastSub.innerText = "완성 사진 기록 없음";
+            }
+
+            if (noteEl) {
+                if (stats.intervals.length > 0) {
+                    const lastIv = stats.intervals[stats.intervals.length - 1];
+                    const sessTxt = lastIv.classSessions > 0 ? ` (출석 ${lastIv.classSessions}회)` : '';
+                    noteEl.innerHTML = `📌 <b>직전 완성 구간:</b> ${lastIv.from.label} (${lastIv.from.isoDate}) ➔ ${lastIv.to.label} (${lastIv.to.isoDate}) : <b style="color:#0369a1;">${formatDaysWithWeeks(lastIv.diffDays)}${sessTxt}</b>`;
+                } else if (stats.totalCompletions === 1) {
+                    noteEl.innerHTML = `💡 첫 완성 기록(<b>${stats.lastItem.label}</b>, ${stats.lastItem.isoDate})이 저장되어 있습니다. 다음 로봇을 완성하면 소요 기간이 자동 계산됩니다.`;
+                } else {
+                    noteEl.innerHTML = `💡 로봇 완성 사진을 2개 이상 찍으면 이전 로봇 완성 후 다음 로봇 완성까지 평균 며칠(몇 주)이 걸리는지 자동으로 분석됩니다.`;
+                }
+            }
+        }
+
+        function openCurrentStudentPaceModal() {
+            if (!currentStudentInfo) return;
+            openStudentPaceModalWithData(currentStudentInfo, currentStudentPhotos, false);
+        }
+
+        function openStudentPaceModalWithData(studentObj, studentPhotos, includeCreative = false) {
+            paceModalTargetStudent = studentObj;
+            paceModalTargetPhotos = studentPhotos || [];
+
+            const chk = document.getElementById('chk-pace-modal-creative');
+            if (chk) chk.checked = Boolean(includeCreative);
+
+            rerenderStudentPaceModal();
+            document.getElementById('student-pace-modal').classList.add('active');
+        }
+
+        function rerenderStudentPaceModal() {
+            if (!paceModalTargetStudent) return;
+            const includeCreative = Boolean(document.getElementById('chk-pace-modal-creative')?.checked);
+            const stats = analyzeStudentRobotPace(paceModalTargetStudent, paceModalTargetPhotos, includeCreative);
+
+            const titleEl = document.getElementById('pace-modal-title');
+            const subEl = document.getElementById('pace-modal-subtitle');
+            const kpiEl = document.getElementById('pace-modal-kpi-grid');
+            const tlEl = document.getElementById('pace-modal-timeline');
+
+            if (titleEl) titleEl.innerText = `📊 ${paceModalTargetStudent.shortDisplayName || paceModalTargetStudent.name} 로봇 완성 속도 분석`;
+            if (subEl) {
+                subEl.innerHTML = `${paceModalTargetStudent.school} · ${paceModalTargetStudent.displayName || paceModalTargetStudent.name} &nbsp;<span class="pace-badge ${stats.statusCode}">${stats.statusText}</span>`;
+            }
+
+            if (kpiEl) {
+                const avgTxt = stats.avgDays !== null ? `${(Math.round(stats.avgDays * 10) / 10)}일` : "-";
+                const avgWksTxt = stats.avgDays !== null ? `약 ${(stats.avgDays / 7).toFixed(1)}주` : "2개 이상 필요";
+                const mmTxt = stats.minDays !== null ? `${stats.minDays}~${stats.maxDays}일` : "-";
+                const sinceTxt = stats.daysSinceLast !== null ? (stats.daysSinceLast === 0 ? "오늘" : `${stats.daysSinceLast}일`) : "-";
+                kpiEl.innerHTML = `
+                    <div class="pace-kpi-box">
+                        <div class="pace-kpi-label">총 완성 수</div>
+                        <div class="pace-kpi-value">${stats.totalCompletions}개</div>
+                        <div class="pace-kpi-sub">${includeCreative ? '교구+창작' : '교구 로봇'}</div>
+                    </div>
+                    <div class="pace-kpi-box">
+                        <div class="pace-kpi-label">평균 소요</div>
+                        <div class="pace-kpi-value">${avgTxt}</div>
+                        <div class="pace-kpi-sub">${avgWksTxt}</div>
+                    </div>
+                    <div class="pace-kpi-box">
+                        <div class="pace-kpi-label">최단~최장</div>
+                        <div class="pace-kpi-value">${mmTxt}</div>
+                        <div class="pace-kpi-sub">구간 ${stats.intervalCount}개</div>
+                    </div>
+                    <div class="pace-kpi-box">
+                        <div class="pace-kpi-label">최근 경과</div>
+                        <div class="pace-kpi-value">${sinceTxt}</div>
+                        <div class="pace-kpi-sub">${stats.lastItem ? stats.lastItem.isoDate : '-'}</div>
+                    </div>
+                `;
+            }
+
+            if (tlEl) {
+                if (stats.completions.length === 0) {
+                    tlEl.innerHTML = `<div style="text-align:center; color:#64748b; padding:1.5rem; border:1.5px dashed #cbd5e1; border-radius:12px;">아직 사진 인증된 로봇 완성 기록이 없습니다.</div>`;
+                    return;
+                }
+
+                const maxBarDays = Math.max(14, stats.maxDays || 14);
+                let html = '';
+
+                stats.completions.forEach((comp, idx) => {
+                    if (idx === 0) {
+                        html += `
+                            <div class="pace-timeline-item" style="border-left:5px solid #94a3b8;">
+                                <div class="pace-tl-top">
+                                    <span class="pace-tl-robot">🏁 1. ${comp.label}</span>
+                                    <span class="pace-tl-date">${comp.isoDate} (기준 시작점)</span>
+                                </div>
+                            </div>
+                        `;
+                    } else {
+                        const iv = stats.intervals[idx - 1];
+                        const pct = Math.min(100, Math.max(6, Math.round((iv.diffDays / maxBarDays) * 100)));
+                        const barCls = iv.diffDays <= 8 ? 'fast' : (iv.diffDays >= 15 ? 'slow' : '');
+                        const sessTag = iv.classSessions > 0 ? ` · 출석 ${iv.classSessions}회` : '';
+                        html += `
+                            <div class="pace-timeline-item" style="border-left:5px solid ${iv.diffDays <= 8 ? '#16a34a' : (iv.diffDays >= 15 ? '#ea580c' : '#0284c7')};">
+                                <div class="pace-tl-top">
+                                    <span class="pace-tl-robot">🤖 ${idx + 1}. ${comp.label}</span>
+                                    <span class="pace-tl-date">${comp.isoDate}</span>
+                                </div>
+                                <div class="pace-tl-bar-row">
+                                    <div class="pace-tl-bar-track">
+                                        <div class="pace-tl-bar-fill ${barCls}" style="width:${pct}%;"></div>
+                                    </div>
+                                    <span class="pace-tl-duration">⏱️ ${formatDaysWithWeeks(iv.diffDays)}${sessTag}</span>
+                                </div>
+                            </div>
+                        `;
+                    }
+                });
+
+                if (stats.lastItem && stats.daysSinceLast > 0) {
+                    html += `
+                        <div class="pace-timeline-item" style="background:#fffbeb; border-color:#fcd34d; border-left:5px solid #f59e0b;">
+                            <div class="pace-tl-top">
+                                <span class="pace-tl-robot" style="color:#92400e;">⏳ 현재 다음 로봇 제작 진행 중</span>
+                                <span class="pace-tl-date" style="color:#b45309;">마지막 완성(${stats.lastItem.isoDate}) 후 <b>${stats.daysSinceLast}일 경과</b></span>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                tlEl.innerHTML = html;
+            }
+        }
+
+        function closeStudentPaceModal() {
+            const modal = document.getElementById('student-pace-modal');
+            if (modal) modal.classList.remove('active');
+        }
+
+        // 📊 학교 전체 학생 완성 속도 분석 화면 (#screen-pace)
+        let paceLastAnalyzedRows = [];
+
+        async function openPaceAnalysisScreen() {
+            if (document.getElementById('screen-student').classList.contains('active')) {
+                paceReturnScreen = 'screen-student';
+            } else if (document.getElementById('screen-school').classList.contains('active')) {
+                paceReturnScreen = 'screen-school';
+            } else {
+                paceReturnScreen = 'screen-intro';
+            }
+
+            const schoolSel = document.getElementById('pace-school-select');
+            let savedSchools = [];
+            try { savedSchools = JSON.parse(localStorage.getItem('robotSchools')) || []; } catch (e) {}
+            let activeSchools = savedSchools.filter(s => s !== "");
+
+            let allStudents = [];
+            try { allStudents = JSON.parse(localStorage.getItem('robotStudents')) || []; } catch (e) {}
+            allStudents.forEach(s => {
+                if (s.school && !activeSchools.some(as => normalizeSchoolName(as) === normalizeSchoolName(s.school))) {
+                    activeSchools.push(s.school);
+                }
+            });
+
+            if (activeSchools.length === 0) {
+                alert("관리자 모드(⚙️)에서 출강 학교를 먼저 등록해주세요.");
+                return;
+            }
+
+            schoolSel.innerHTML = '';
+            activeSchools.forEach(sc => {
+                const opt = document.createElement('option');
+                opt.value = sc;
+                opt.textContent = `🏫 ${sc}`;
+                schoolSel.appendChild(opt);
+            });
+
+            if (currentSelectedSchool && activeSchools.includes(currentSelectedSchool)) {
+                schoolSel.value = currentSelectedSchool;
+            } else {
+                schoolSel.value = activeSchools[0];
+            }
+
+            await onPaceSchoolChange();
+            showScreen('screen-pace');
+        }
+
+        function backFromPaceAnalysisScreen() {
+            if (paceReturnScreen === 'screen-student' && currentSelectedSchool) {
+                loadStudentScreen(currentSelectedSchool);
+            } else if (paceReturnScreen === 'screen-school') {
+                goToSchoolSelection();
+            } else {
+                showScreen('screen-intro');
+            }
+        }
+
+        async function onPaceSchoolChange() {
+            const schoolName = document.getElementById('pace-school-select')?.value || "";
+            const sessSel = document.getElementById('pace-session-select');
+            const students = processStudentData(getStudentsBySchool(schoolName));
+            const sessions = [...new Set(students.map(s => normalizeSessionLabel(s.session)).filter(Boolean))].sort();
+
+            if (sessSel) {
+                sessSel.innerHTML = `<option value="">⏰ 전체 부</option>`;
+                sessions.forEach(sec => {
+                    const opt = document.createElement('option');
+                    opt.value = sec;
+                    opt.textContent = sec;
+                    sessSel.appendChild(opt);
+                });
+            }
+            await renderPaceAnalysisTable();
+        }
+
+        function matchPhotosForStudentFromPool(allPhotos, schoolName, stu) {
+            const targetNorm = normalizeSchoolName(schoolName);
+            const stuKey = getStudentUniqueKey(stu);
+            return allPhotos.filter(p => {
+                const pNorm = normalizeSchoolName(p.school);
+                const schoolMatched = (p.school === schoolName) || (pNorm && targetNorm && (pNorm === targetNorm || pNorm.includes(targetNorm) || targetNorm.includes(pNorm)));
+                if (!schoolMatched) return false;
+                if (stuKey && p.studentKey && p.studentKey === stuKey) return true;
+                return p.studentName === stu.displayName || p.studentName === stu.name;
+            });
+        }
+
+        async function renderPaceAnalysisTable() {
+            const schoolName = document.getElementById('pace-school-select')?.value || "";
+            const sessFilter = document.getElementById('pace-session-select')?.value || "";
+            const sortMode = document.getElementById('pace-sort-select')?.value || "avg_desc";
+            const includeCreative = Boolean(document.getElementById('chk-pace-include-creative')?.checked);
+            const titleEl = document.getElementById('pace-screen-title');
+            const stripEl = document.getElementById('pace-school-summary-strip');
+            const wrapper = document.getElementById('pace-table-wrapper');
+
+            if (titleEl) titleEl.innerText = `📊 [${schoolName}] 학생별 로봇 완성 속도 분석`;
+
+            let students = processStudentData(getStudentsBySchool(schoolName));
+            if (sessFilter) {
+                students = students.filter(s => normalizeSessionLabel(s.session) === sessFilter);
+            }
+
+            if (students.length === 0) {
+                paceLastAnalyzedRows = [];
+                if (stripEl) stripEl.innerHTML = '';
+                if (wrapper) wrapper.innerHTML = `<div style="padding:2rem; text-align:center; color:#888; font-weight:bold;">분석할 학생 명단이 없습니다.</div>`;
+                return;
+            }
+
+            const allPhotos = await getAllPhotosFromDB();
+            const rows = students.map(stu => {
+                const stuPhotos = matchPhotosForStudentFromPool(allPhotos, schoolName, stu);
+                const stats = analyzeStudentRobotPace(stu, stuPhotos, includeCreative);
+                return { student: stu, photos: stuPhotos, stats: stats };
+            });
+
+            // 정렬
+            rows.sort((a, b) => {
+                if (sortMode === "avg_desc") {
+                    const avA = a.stats.avgDays === null ? -1 : a.stats.avgDays;
+                    const avB = b.stats.avgDays === null ? -1 : b.stats.avgDays;
+                    if (avB !== avA) return avB - avA;
+                } else if (sortMode === "avg_asc") {
+                    const avA = a.stats.avgDays === null ? 99999 : a.stats.avgDays;
+                    const avB = b.stats.avgDays === null ? 99999 : b.stats.avgDays;
+                    if (avA !== avB) return avA - avB;
+                } else if (sortMode === "since_desc") {
+                    const sA = a.stats.daysSinceLast === null ? -1 : a.stats.daysSinceLast;
+                    const sB = b.stats.daysSinceLast === null ? -1 : b.stats.daysSinceLast;
+                    if (sB !== sA) return sB - sA;
+                } else if (sortMode === "count_desc") {
+                    if (b.stats.totalCompletions !== a.stats.totalCompletions) return b.stats.totalCompletions - a.stats.totalCompletions;
+                }
+                // 기본/동률 시 학년·반·이름 순
+                const gA = a.student.grade || 99, gB = b.student.grade || 99;
+                if (gA !== gB) return gA - gB;
+                if (a.student.classNum !== b.student.classNum) return a.student.classNum - b.student.classNum;
+                return a.student.name.localeCompare(b.student.name);
+            });
+
+            paceLastAnalyzedRows = rows;
+
+            // 학교 전체 요약 스트립
+            const validAvgs = rows.map(r => r.stats.avgDays).filter(v => v !== null);
+            const schoolAvgDays = validAvgs.length > 0 ? (validAvgs.reduce((a, b) => a + b, 0) / validAvgs.length) : null;
+            const fastCnt = rows.filter(r => r.stats.statusCode === 'fast').length;
+            const slowCnt = rows.filter(r => r.stats.statusCode === 'slow').length;
+
+            if (stripEl) {
+                stripEl.innerHTML = `
+                    <div class="pace-kpi-box">
+                        <div class="pace-kpi-label">분석 대상 학생</div>
+                        <div class="pace-kpi-value">${rows.length}명</div>
+                        <div class="pace-kpi-sub">속도 산출 가능 ${validAvgs.length}명</div>
+                    </div>
+                    <div class="pace-kpi-box">
+                        <div class="pace-kpi-label">학교 평균 소요</div>
+                        <div class="pace-kpi-value">${schoolAvgDays !== null ? (Math.round(schoolAvgDays * 10) / 10) + '일' : '-'}</div>
+                        <div class="pace-kpi-sub">${schoolAvgDays !== null ? '약 ' + (schoolAvgDays / 7).toFixed(1) + '주 / 1개' : '데이터 부족'}</div>
+                    </div>
+                    <div class="pace-kpi-box">
+                        <div class="pace-kpi-label">🚀 빠른 편 (1주 내외)</div>
+                        <div class="pace-kpi-value" style="color:#15803d;">${fastCnt}명</div>
+                        <div class="pace-kpi-sub">평균 8.5일 이하</div>
+                    </div>
+                    <div class="pace-kpi-box">
+                        <div class="pace-kpi-label">🐢 집중지도 관심 (2주+)</div>
+                        <div class="pace-kpi-value" style="color:#b45309;">${slowCnt}명</div>
+                        <div class="pace-kpi-sub">평균 16일 초과</div>
+                    </div>
+                `;
+            }
+
+            let html = `<table class="att-book-table"><thead><tr>`;
+            html += `<th class="sticky-col">학년·반 / 이름 (부)</th>`;
+            html += `<th>완성 수</th>`;
+            html += `<th>평균 소요 기간</th>`;
+            html += `<th>평균 수업 횟수</th>`;
+            html += `<th>최단 ~ 최장</th>`;
+            html += `<th>최근 완성 로봇 (날짜)</th>`;
+            html += `<th>최근 경과</th>`;
+            html += `<th>속도 구분</th>`;
+            html += `</tr></thead><tbody>`;
+
+            rows.forEach((item, idx) => {
+                const stu = item.student;
+                const st = item.stats;
+                const sessTag = stu.session ? ` (${stu.session})` : '';
+                const avgTxt = st.avgDays !== null ? formatDaysWithWeeks(st.avgDays) : '-';
+                const sessAvgTxt = st.avgSessions !== null ? `${st.avgSessions.toFixed(1)}회` : '-';
+                const mmTxt = st.minDays !== null ? `${st.minDays}일 ~ ${st.maxDays}일` : '-';
+                const lastTxt = st.lastItem ? `${st.lastItem.label} (${st.lastItem.isoDate})` : '-';
+                const sinceTxt = st.daysSinceLast !== null
+                    ? (st.daysSinceLast === 0 ? '오늘' : `${st.daysSinceLast}일 경과`)
+                    : '-';
+                const sinceColor = (st.daysSinceLast !== null && st.daysSinceLast >= 21) ? 'color:#dc2626; font-weight:900;' : '';
+
+                html += `<tr class="pace-table-row-click" onclick="openPaceModalFromTableRow(${idx})">`;
+                html += `<td class="sticky-col">${stu.displayName}${sessTag}</td>`;
+                html += `<td style="font-weight:900;">${st.totalCompletions}개</td>`;
+                html += `<td style="font-weight:900; color:#0369a1;">${avgTxt}</td>`;
+                html += `<td>${sessAvgTxt}</td>`;
+                html += `<td>${mmTxt}</td>`;
+                html += `<td style="text-align:left;">${lastTxt}</td>`;
+                html += `<td style="${sinceColor}">${sinceTxt}</td>`;
+                html += `<td><span class="pace-badge ${st.statusCode}">${st.statusText}</span></td>`;
+                html += `</tr>`;
+            });
+
+            html += `</tbody></table>`;
+            if (wrapper) wrapper.innerHTML = html;
+        }
+
+        function openPaceModalFromTableRow(idx) {
+            const item = paceLastAnalyzedRows[idx];
+            if (!item) return;
+            const includeCreative = Boolean(document.getElementById('chk-pace-include-creative')?.checked);
+            openStudentPaceModalWithData(item.student, item.photos, includeCreative);
+        }
+
+        function exportPaceAnalysisCSV() {
+            if (!paceLastAnalyzedRows || paceLastAnalyzedRows.length === 0) {
+                alert("내보낼 분석 데이터가 없습니다.");
+                return;
+            }
+            const schoolName = document.getElementById('pace-school-select')?.value || "학교";
+            const header = ["학교명", "학년", "반", "번호", "이름", "부", "총완성수", "분석구간수", "평균소요일(일)", "평균소요주(주)", "평균수업횟수", "최단(일)", "최장(일)", "최근완성로봇", "최근완성일", "최근완성후경과(일)", "속도구분"];
+            const csvLines = ["\uFEFF" + header.map(h => `"${h}"`).join(",")];
+
+            paceLastAnalyzedRows.forEach(({ student, stats }) => {
+                const avgD = stats.avgDays !== null ? (Math.round(stats.avgDays * 10) / 10) : "";
+                const avgW = stats.avgDays !== null ? (stats.avgDays / 7).toFixed(1) : "";
+                const avgS = stats.avgSessions !== null ? stats.avgSessions.toFixed(1) : "";
+                const cols = [
+                    student.school,
+                    student.grade || "",
+                    student.classNum || "",
+                    student.studentNum || "",
+                    student.name,
+                    student.session || "",
+                    stats.totalCompletions,
+                    stats.intervalCount,
+                    avgD,
+                    avgW,
+                    avgS,
+                    stats.minDays !== null ? stats.minDays : "",
+                    stats.maxDays !== null ? stats.maxDays : "",
+                    stats.lastItem ? stats.lastItem.label : "",
+                    stats.lastItem ? stats.lastItem.isoDate : "",
+                    stats.daysSinceLast !== null ? stats.daysSinceLast : "",
+                    stats.statusText
+                ];
+                csvLines.push(cols.map(v => `"${v}"`).join(","));
+            });
+
+            const blob = new Blob([csvLines.join("\n")], { type: "text/csv;charset=utf-8" });
+            const fileName = `로봇교실_학생별완성속도분석_${schoolName}_${getTodayDateString()}.csv`;
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = fileName;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            setTimeout(() => URL.revokeObjectURL(url), 3000);
         }
 
         window.onload = initApp;
